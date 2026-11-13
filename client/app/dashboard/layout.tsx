@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import Sidebar from "@/components/dashboard/Sidebar";
@@ -8,9 +11,18 @@ interface DashboardLayoutProps {
 }
 
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
+    const [isOpen, setIsOpen] = useState(false);
+
+    const toggleSidebar = () => {
+        setIsOpen((prev) => !prev);
+    };
+
     return (
         <main className={styles.dashboardLayout}>
-            <Sidebar />
+            <Sidebar
+                isOpen={isOpen}
+                onToggle={toggleSidebar}
+            />
 
             <section className={styles.dashboardContent}>
                 {children}

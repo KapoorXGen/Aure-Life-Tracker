@@ -1,0 +1,240 @@
+/* Sidebar */
+.sidebar {
+    position: relative;
+    width: 0;
+    height: 100svh;
+    box-sizing: border-box;
+    padding: 28px 0;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 0;
+    background-color: #000000;
+    color: #ffffff;
+    overflow: hidden;
+    transition:
+        width 0.4s ease,
+        flex-basis 0.4s ease,
+        padding 0.4s ease;
+}
+
+/* Sidebar Open */
+.sidebarOpen {
+    width: 280px;
+    flex-basis: 280px;
+    padding: 28px 24px;
+}
+
+/* Sidebar Header */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+/* Logo */
+.logo {
+    margin: 0;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 5px;
+}
+
+/* Toggle Button */
+.toggleButton {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    z-index: 101;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: left 0.4s ease;
+}
+
+/* Hamburger Lines */
+.line {
+    width: 22px;
+    height: 2px;
+    display: block;
+    background-color: #000000;
+    border-radius: 2px;
+    transition:
+        transform 0.3s ease,
+        background-color 0.3s ease;
+}
+
+/* Open Button Position */
+.isOpen {
+    left: 220px;
+}
+
+/* Open State - Cross Animation */
+.isOpen .line:first-child {
+    background-color: #ffffff;
+    transform: translateY(2px) rotate(45deg);
+}
+
+.isOpen .line:last-child {
+    background-color: #ffffff;
+    transform: translateY(-2px) rotate(-45deg);
+}
+
+/* Navigation */
+.navigation {
+    width: 100%;
+    min-height: 0;
+    margin-top: 48px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 28px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #444444 transparent;
+}
+
+/* Navigation Groups */
+.navGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Group Heading */
+.groupTitle {
+    margin: 0 0 6px;
+    color: #b3b3b3;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+/* Navigation Item */
+.navItem {
+    position: relative;
+    min-height: 40px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 8px 10px 8px 20px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 400;
+    text-decoration: none;
+}
+
+/* Navigation Indicator */
+.navItem::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    transform: translateY(-50%) scale(0);
+    transition: transform 0.2s ease;
+}
+
+/* Hover Indicator */
+.navItem:hover::before {
+    transform: translateY(-50%) scale(1);
+}
+
+/* Active Navigation */
+.active {
+    font-weight: 500;
+}
+
+.active::before {
+    transform: translateY(-50%) scale(1);
+}
+
+/* Hide Active Indicator When Another Item Is Hovered */
+.navigation:has(.navItem:hover) .active:not(:hover)::before {
+    transform: translateY(-50%) scale(0);
+}
+
+/* Navigation Icons */
+.navIcon {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    color: #ffffff;
+    stroke-width: 1.8;
+}
+
+/* User Profile */
+.profile {
+    margin-top: 20px;
+    padding: 12px 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+/* Profile Image */
+.profileImage {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+/* Profile Name */
+.profileName {
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Keyboard Focus */
+.toggleButton:focus-visible,
+.navItem:focus-visible,
+.profile:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .toggleButton,
+    .line,
+    .navItem::before {
+        transition: none;
+    }
+}
+
+/* Mobile */
+@media (max-width: 800px) {
+    .sidebarOpen {
+        width: 100%;
+        flex-basis: 100%;
+    }
+
+    .isOpen {
+        left: calc(100% - 60px);
+    }
+}
