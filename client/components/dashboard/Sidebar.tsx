@@ -154,6 +154,14 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
 
     return (
         <>
+            {/* Mobile Backdrop */}
+            {isMobile && isOpen && (
+                <div
+                    className={styles.backdrop}
+                    onClick={onToggle}
+                    aria-hidden="true"
+                />
+            )}
             {/* Sidebar */}
             <aside
                 id="aure-sidebar"
