@@ -157,9 +157,8 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
             {/* Sidebar */}
             <aside
                 id="aure-sidebar"
-                className={`${styles.sidebar} ${
-                    isOpen ? styles.sidebarOpen : ""
-                }`}
+                className={`${styles.sidebar} ${isOpen ? styles.sidebarOpen : ""
+                    }`}
                 aria-hidden={!isOpen}
                 inert={!isOpen}
             >
@@ -181,15 +180,17 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
 
                             {group.items.map((item) => {
                                 const Icon = item.icon;
-                                const isActive = pathname === item.href;
+                                const isActive =
+                                    pathname === item.href ||
+                                    (item.href !== "/dashboard" &&
+                                        pathname.startsWith(`${item.href}/`));
 
                                 return (
                                     <Link
                                         href={item.href}
                                         key={item.href}
-                                        className={`${styles.navItem} ${
-                                            isActive ? styles.active : ""
-                                        }`}
+                                        className={`${styles.navItem} ${isActive ? styles.active : ""
+                                            }`}
                                         onClick={handleNavigation}
                                         aria-current={
                                             isActive ? "page" : undefined
@@ -224,9 +225,8 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
             {/* Toggle Button */}
             <button
                 type="button"
-                className={`${styles.toggleButton} ${
-                    isOpen ? styles.isOpen : ""
-                }`}
+                className={`${styles.toggleButton} ${isOpen ? styles.isOpen : ""
+                    }`}
                 onClick={onToggle}
                 aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
                 aria-expanded={isOpen}

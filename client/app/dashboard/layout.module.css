@@ -1,7 +1,7 @@
 /* Dashboard Layout */
 .dashboardLayout {
     width: 100%;
-    min-height: 100svh;
+    height: 100svh;
     display: flex;
     overflow: hidden;
     background-color: #ffffff;
@@ -9,8 +9,10 @@
 
 /* Dashboard Content */
 .dashboardContent {
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
-    min-height: 100svh;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
     background-color: #ffffff;
 }
