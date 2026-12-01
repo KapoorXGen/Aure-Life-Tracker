@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { useState } from "react";
+
 import {
   Laptop,
   BookOpen,
@@ -8,16 +10,13 @@ import {
   Droplet,
   CalendarCheck,
   Plus,
-  Pencil,
-  Trash2,
-  Check,
-  Square,
 } from "lucide-react";
 
-import { useState } from "react";
 import styles from "./page.module.css";
+
 import ProgressCircle from "../../../components/ui/ProgressCircle";
 import TaskFilters from "../../../components/ui/TaskFilters";
+import TaskItem from "../../../components/ui/TaskItem";
 
 // Sample Todo Data
 const tasks = [
@@ -138,6 +137,7 @@ const TodoPage = () => {
           activeFilter={activeFilter}
           onFilterChange={setActiveFilter}
         />
+
         <button type="button" className={styles.addTaskButton}>
           <Plus />
           <span>Add Task</span>
@@ -155,66 +155,20 @@ const TodoPage = () => {
         </div>
 
         <div className={styles.taskList}>
-          {tasks.map((task) => {
-            const Icon = task.icon;
-
-            return (
-              <article className={styles.taskItem} key={task.id}>
-                {/* Completion Status */}
-                <button
-                  type="button"
-                  className={styles.checkbox}
-                  aria-label={
-                    task.completed ? "Completed task" : "Incomplete task"
-                  }
-                >
-                  {task.completed ? <Check /> : <Square />}
-                </button>
-
-                {/* Task Icon */}
-                <Icon className={styles.taskIcon} />
-
-                {/* Task Title */}
-                <div className={styles.taskDetails}>
-                  <p
-                    className={
-                      task.completed ? styles.completedTask : styles.taskTitle
-                    }
-                  >
-                    {task.title}
-                  </p>
-                </div>
-
-                {/* Category */}
-                <span
-                  className={`${styles.category} ${
-                    styles[
-                      `category${task.category.replace(
-                        /\s+/g,
-                        "",
-                      )}` as keyof typeof styles
-                    ]
-                  }`}
-                >
-                  {task.category}
-                </span>
-
-                {/* Edit and Delete */}
-                <div className={styles.taskActions}>
-                  <button type="button" aria-label={`Edit ${task.title}`}>
-                    <Pencil />
-                  </button>
-
-                  <button type="button" aria-label={`Delete ${task.title}`}>
-                    <Trash2 />
-                  </button>
-                </div>
-
-                {/* Task Time */}
-                <span className={styles.taskTime}>{task.time}</span>
-              </article>
-            );
-          })}
+          {tasks.map((task) => (
+            <TaskItem
+              key={task.id}
+              id={task.id}
+              title={task.title}
+              category={task.category}
+              time={task.time}
+              completed={task.completed}
+              icon={task.icon}
+              onToggle={(id) => console.log("Toggle task:", id)}
+              onEdit={(id) => console.log("Edit task:", id)}
+              onDelete={(id) => console.log("Delete task:", id)}
+            />
+          ))}
         </div>
       </section>
     </main>

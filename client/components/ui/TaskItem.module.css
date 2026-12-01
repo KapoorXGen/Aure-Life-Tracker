@@ -1,0 +1,224 @@
+/* Individual Task */
+.taskItem {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  border-bottom: 1px solid #e9e9e9;
+}
+
+.taskItem:last-child {
+  border-bottom: none;
+}
+
+/* Completion Checkbox */
+.checkbox {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #000000;
+  border-radius: 5px;
+  background-color: #ffffff;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.checkbox svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Task Icon */
+.taskIcon {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  color: #000000;
+  stroke-width: 1.8;
+}
+
+/* Task Details */
+.taskDetails {
+  flex: 1;
+  min-width: 0;
+}
+
+.taskTitle,
+.completedTask {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.completedTask {
+  color: #555555;
+  text-decoration: line-through;
+}
+
+/* Category */
+.category {
+  min-width: 100px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.categoryWork {
+  background-color: #f4e3e5;
+  color: #333333;
+}
+
+.categoryStudy,
+.categoryDSA {
+  background-color: #e3edf6;
+  color: #25445e;
+}
+
+.categoryFitness,
+.categoryHealth {
+  background-color: #e1eee3;
+  color: #294b32;
+}
+
+.categoryProject {
+  background-color: #eae6f5;
+  color: #423963;
+}
+
+.categoryPlanning {
+  background-color: #f7ead8;
+  color: #59462e;
+}
+
+/* Edit and Delete */
+.taskActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.taskActions button {
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #777777;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.taskActions button:hover {
+  background-color: #f1f1f1;
+  color: #000000;
+}
+
+.taskActions svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Task Time */
+.taskTime {
+  width: 90px;
+  flex-shrink: 0;
+  color: #555555;
+  font-size: 15px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .taskItem {
+    gap: 14px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .taskItem {
+    min-height: 60px;
+    gap: 6px;
+  }
+
+  .checkbox {
+    width: 23px;
+    height: 23px;
+  }
+
+  .checkbox svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .taskIcon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .taskTitle,
+  .completedTask {
+    font-size: 15px;
+  }
+
+  .category {
+    display: none;
+  }
+
+  .taskActions {
+    gap: 10px;
+  }
+
+  .taskActions button {
+    width: 25px;
+    height: 25px;
+    padding: 4px;
+  }
+
+  .taskActions svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .taskTime {
+    display: none;
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 400px) {
+  .taskItem {
+    gap: 5px;
+  }
+
+  .taskIcon {
+    display: none;
+  }
+
+  .taskTitle,
+  .completedTask {
+    font-size: 12px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .taskActions button {
+    transition: none;
+  }
+}
