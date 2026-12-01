@@ -17,6 +17,7 @@ import styles from "./page.module.css";
 import ProgressCircle from "../../../components/ui/ProgressCircle";
 import TaskFilters from "../../../components/ui/TaskFilters";
 import TaskItem from "../../../components/ui/TaskItem";
+import AddTaskModal from "../../../components/ui/AddTaskModal";
 
 // Sample Todo Data
 const tasks = [
@@ -98,6 +99,7 @@ const TodoPage = () => {
   const [activeFilter, setActiveFilter] = useState<
     "Today" | "Upcoming" | "All Tasks"
   >("Today");
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <main className={styles.todoPage}>
@@ -138,7 +140,11 @@ const TodoPage = () => {
           onFilterChange={setActiveFilter}
         />
 
-        <button type="button" className={styles.addTaskButton}>
+        <button
+          type="button"
+          className={styles.addTaskButton}
+          onClick={() => setIsModalOpen(true)}
+        >
           <Plus />
           <span>Add Task</span>
         </button>
@@ -171,6 +177,14 @@ const TodoPage = () => {
           ))}
         </div>
       </section>
+      <AddTaskModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={(task) => {
+          console.log("New Task:", task);
+          setIsModalOpen(false);
+        }}
+      />
     </main>
   );
 };

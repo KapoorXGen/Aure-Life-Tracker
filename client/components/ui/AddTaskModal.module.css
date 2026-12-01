@@ -1,0 +1,232 @@
+/* Modal Overlay */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Modal Container */
+.modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  box-sizing: border-box;
+  padding: 28px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+
+  /* Prevent text selection inside modal */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Allow selection in form controls */
+.modal input,
+.modal textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Modal Header */
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.modalHeader h2 {
+  margin: 0;
+  color: #111;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.modalHeader button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #555;
+  font-size: 27px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.modalHeader button:hover {
+  background: #f1f1f1;
+  color: #000;
+}
+
+/* Form Layout */
+.formGroup {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.formGroup label {
+  color: #222;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Inputs and Dropdowns */
+.formGroup input,
+.formGroup select,
+.formGroup textarea {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #d9d9d9;
+  border-radius: 9px;
+  outline: none;
+  background-color: #fff;
+  color: #111;
+  font-family: inherit;
+  font-size: 14px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.formGroup input:focus,
+.formGroup select:focus,
+.formGroup textarea:focus {
+  border-color: #555;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Dropdown */
+.formGroup select {
+  cursor: pointer;
+  padding-right: 42px;
+  appearance: auto;
+}
+
+/* Dropdown Options */
+.formGroup select option {
+  padding: 10px;
+  background: #fff;
+  color: #111;
+}
+
+.formGroup textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* Two Column Fields */
+.formRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+/* Modal Actions */
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.modalActions button {
+  min-height: 46px;
+  padding: 11px 24px;
+  border: 1px solid #d9d9d9;
+  border-radius: 9px;
+  background: #fff;
+  color: #222;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.modalActions button:hover {
+  background: #f1f1f1;
+}
+
+.modalActions button[type="submit"] {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+
+.modalActions button[type="submit"]:hover {
+  background: #333;
+}
+
+/* Priority Note */
+.fieldNote {
+  width: 100%;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #eaeaea;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Mobile */
+@media (max-width: 500px) {
+  .modal {
+    padding: 22px 18px;
+    border-radius: 14px;
+  }
+
+  .modalHeader {
+    margin-bottom: 24px;
+  }
+
+  .modalHeader h2 {
+    font-size: 21px;
+  }
+
+  .formRow {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .formGroup {
+    margin-bottom: 18px;
+  }
+
+  .modalActions button {
+    flex: 1;
+    padding: 10px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .modalHeader button,
+  .formGroup input,
+  .formGroup select,
+  .formGroup textarea,
+  .modalActions button {
+    transition: none;
+  }
+}
