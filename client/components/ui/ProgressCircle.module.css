@@ -1,0 +1,48 @@
+.progressRing {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+}
+
+.progressRing svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.progressTrack,
+.progressValue {
+    fill: none;
+    stroke-width: 4;
+}
+
+.progressTrack {
+    stroke: #eeeeee;
+}
+
+.progressValue {
+    stroke: #000000;
+    stroke-linecap: round;
+}
+
+.progressCount {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    font-weight: 500;
+}
+
+@media (max-width: 700px) {
+    .progressRing {
+        width: 76px;
+        height: 76px;
+    }
+
+    .progressCount {
+        font-size: 17px;
+    }
+}

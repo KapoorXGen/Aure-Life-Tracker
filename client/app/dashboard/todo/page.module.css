@@ -1,4 +1,3 @@
-
 /* Main Page */
 .todoPage {
     width: 100%;
@@ -68,44 +67,6 @@
     gap: 32px;
     border: 1px solid #dedede;
     border-radius: 24px;
-}
-
-.progressRing {
-    position: relative;
-    width: 112px;
-    height: 112px;
-    flex-shrink: 0;
-}
-
-.progressRing svg {
-    width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
-}
-
-.progressTrack,
-.progressValue {
-    fill: none;
-    stroke-width: 4;
-}
-
-.progressTrack {
-    stroke: #eeeeee;
-}
-
-.progressValue {
-    stroke: #000000;
-    stroke-linecap: round;
-}
-
-.progressCount {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 23px;
-    font-weight: 500;
 }
 
 .progressInfo {
@@ -474,15 +435,6 @@
         border-radius: 16px;
     }
 
-    .progressRing {
-        width: 76px;
-        height: 76px;
-    }
-
-    .progressCount {
-        font-size: 17px;
-    }
-
     .progressInfo h2 {
         font-size: 15px;
     }
@@ -570,7 +522,7 @@
     }
 
     .category {
-     display: none;
+        display: none;
     }
 
     .taskActions {
@@ -606,10 +558,6 @@
     .taskTitle,
     .completedTask {
         font-size: 12px;
-    }
-
-    .category {
-        font-size: 10px;
     }
 }
 
