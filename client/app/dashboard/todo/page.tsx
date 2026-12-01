@@ -1,4 +1,6 @@
-﻿import {
+﻿"use client";
+
+import {
   Laptop,
   BookOpen,
   Code2,
@@ -12,8 +14,10 @@
   Square,
 } from "lucide-react";
 
+import { useState } from "react";
 import styles from "./page.module.css";
 import ProgressCircle from "../../../components/ui/ProgressCircle";
+import TaskFilters from "../../../components/ui/TaskFilters";
 
 // Sample Todo Data
 const tasks = [
@@ -92,6 +96,10 @@ const tasks = [
 ];
 
 const TodoPage = () => {
+  const [activeFilter, setActiveFilter] = useState<
+    "Today" | "Upcoming" | "All Tasks"
+  >("Today");
+
   return (
     <main className={styles.todoPage}>
       {/* Page Heading and Progress */}
@@ -126,16 +134,10 @@ const TodoPage = () => {
 
       {/* Filters and Add Task */}
       <section className={styles.toolbar}>
-        <nav className={styles.filters}>
-          <button type="button" className={styles.activeFilter}>
-            Today
-          </button>
-
-          <button type="button">Upcoming</button>
-
-          <button type="button">All Tasks</button>
-        </nav>
-
+        <TaskFilters
+          activeFilter={activeFilter}
+          onFilterChange={setActiveFilter}
+        />
         <button type="button" className={styles.addTaskButton}>
           <Plus />
           <span>Add Task</span>
