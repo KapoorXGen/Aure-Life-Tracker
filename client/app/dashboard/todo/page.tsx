@@ -100,29 +100,26 @@ const TodoPage = () => {
     return task.completed;
   };
 
-  const totalTasks = taskList.length;
+  const todayTasks = taskList
+    .filter((task) => {
+      return task.repeat === "Daily" || !task.dueDate || task.dueDate <= today;
+    })
+    .sort((a, b) => b.priority - a.priority);
 
-  const completedTasks = taskList.filter(isTaskCompleted).length;
+  const upcomingTasks = taskList
+    .filter((task) => {
+      return task.repeat === "Daily" || task.dueDate > today;
+    })
+    .sort((a, b) => b.priority - a.priority);
+
+  const filteredTasks = activeFilter === "Today" ? todayTasks : upcomingTasks;
+
+  const totalTasks = todayTasks.length;
+
+  const completedTasks = todayTasks.filter(isTaskCompleted).length;
 
   const progressPercentage =
     totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
-
-  const filteredTasks = taskList
-    .filter((task) => {
-      switch (activeFilter) {
-        case "Today":
-          return (
-            task.repeat === "Daily" || !task.dueDate || task.dueDate <= today
-          );
-
-        case "Upcoming":
-          return task.repeat === "Daily" || task.dueDate > today;
-
-        default:
-          return true;
-      }
-    })
-    .sort((a, b) => b.priority - a.priority);
 
   const filteredCompletedTasks = filteredTasks.filter(isTaskCompleted).length;
 
