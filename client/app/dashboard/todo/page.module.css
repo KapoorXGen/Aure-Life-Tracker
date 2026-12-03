@@ -203,6 +203,27 @@
   border-radius: 10px;
 }
 
+/* Empty State */
+.emptyState {
+  padding: 40px 20px;
+  text-align: center;
+  border: 1px dashed #d4d4d4;
+  border-radius: 10px;
+  margin-top: 16px;
+}
+
+.emptyState h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #171717;
+  margin-bottom: 8px;
+}
+
+.emptyState p {
+  font-size: 13px;
+  color: #737373;
+}
+
 /* Tablet */
 @media (max-width: 1100px) {
   .overview {

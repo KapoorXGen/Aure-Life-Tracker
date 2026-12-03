@@ -29,7 +29,7 @@
 }
 
 /* Active Filter */
-.activeFilter {
+.filters button.activeFilter {
   border-color: #000000;
   background-color: #000000;
   color: #ffffff;

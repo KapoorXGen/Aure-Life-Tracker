@@ -25,11 +25,22 @@
   background-color: #ffffff;
   color: #ffffff;
   cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Completed Checkbox */
+.checkboxCompleted {
+  background-color: #000000;
+  border-color: #000000;
+  color: #ffffff;
 }
 
 .checkbox svg {
   width: 19px;
   height: 19px;
+  stroke-width: 2.5;
 }
 
 /* Task Icon */
@@ -218,6 +229,7 @@
 
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
+  .checkbox,
   .taskActions button {
     transition: none;
   }

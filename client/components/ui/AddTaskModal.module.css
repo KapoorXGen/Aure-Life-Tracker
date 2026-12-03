@@ -133,6 +133,21 @@
   resize: vertical;
 }
 
+/* Remove Number Input Spinner */
+
+/* Chrome, Safari, Edge */
+.formGroup input[type="number"]::-webkit-inner-spin-button,
+.formGroup input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+.formGroup input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 /* Two Column Fields */
 .formRow {
   display: flex;

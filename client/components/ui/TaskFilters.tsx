@@ -1,12 +1,12 @@
 import styles from "./TaskFilters.module.css";
 
 interface TaskFiltersProps {
-  activeFilter: "Today" | "Upcoming" | "All Tasks";
-  onFilterChange: (filter: "Today" | "Upcoming" | "All Tasks") => void;
+  activeFilter: "Today" | "Upcoming";
+  onFilterChange: (filter: "Today" | "Upcoming") => void;
 }
 
 const TaskFilters = ({ activeFilter, onFilterChange }: TaskFiltersProps) => {
-  const filters = ["Today", "Upcoming", "All Tasks"] as const;
+  const filters = ["Today", "Upcoming"] as const;
 
   return (
     <nav className={styles.filters}>

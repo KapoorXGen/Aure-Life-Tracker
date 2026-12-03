@@ -1,4 +1,4 @@
-import { Check, Square, Pencil, Trash2, type LucideIcon } from "lucide-react";
+import { Check, Pencil, Trash2, type LucideIcon } from "lucide-react";
 
 import styles from "./TaskItem.module.css";
 
@@ -9,6 +9,8 @@ interface TaskItemProps {
   time: string;
   completed: boolean;
   icon: LucideIcon;
+  showCheckbox?: boolean;
+  readOnly?: boolean;
   onToggle: (id: number) => void;
   onEdit: (id: number) => void;
   onDelete: (id: number) => void;
@@ -21,61 +23,70 @@ const TaskItem = ({
   time,
   completed,
   icon: Icon,
+  showCheckbox = true,
+  readOnly = false,
   onToggle,
   onEdit,
   onDelete,
 }: TaskItemProps) => {
+  const showCompletedStyle = completed && showCheckbox;
+
   return (
     <article className={styles.taskItem}>
-      {/* Completion Status */}
-      <button
-        type="button"
-        className={styles.checkbox}
-        aria-label={completed ? "Mark as incomplete" : "Mark as complete"}
-        onClick={() => onToggle(id)}
-      >
-        {completed ? <Check /> : <Square />}
-      </button>
+      {showCheckbox && (
+        <button
+          type="button"
+          className={`${styles.checkbox} ${
+            completed ? styles.checkboxCompleted : ""
+          }`}
+          aria-label={completed ? "Mark as incomplete" : "Mark as complete"}
+          aria-pressed={completed}
+          onClick={() => onToggle(id)}
+        >
+          {completed && <Check />}
+        </button>
+      )}
 
-      {/* Task Icon */}
       <Icon className={styles.taskIcon} />
 
-      {/* Task Title */}
       <div className={styles.taskDetails}>
-        <p className={completed ? styles.completedTask : styles.taskTitle}>
+        <p
+          className={
+            showCompletedStyle ? styles.completedTask : styles.taskTitle
+          }
+        >
           {title}
         </p>
       </div>
 
-      {/* Category */}
       <span
         className={`${styles.category} ${
-          styles[`category${category.replace(/\s+/g, "") as string}`]
+          styles[`category${category.replace(/\s+/g, "")}`]
         }`}
       >
         {category}
       </span>
 
-      {/* Edit and Delete */}
-      <div className={styles.taskActions}>
-        <button
-          type="button"
-          aria-label={`Edit ${title}`}
-          onClick={() => onEdit(id)}
-        >
-          <Pencil />
-        </button>
+      {!readOnly && (
+        <div className={styles.taskActions}>
+          <button
+            type="button"
+            aria-label={`Edit ${title}`}
+            onClick={() => onEdit(id)}
+          >
+            <Pencil />
+          </button>
 
-        <button
-          type="button"
-          aria-label={`Delete ${title}`}
-          onClick={() => onDelete(id)}
-        >
-          <Trash2 />
-        </button>
-      </div>
+          <button
+            type="button"
+            aria-label={`Delete ${title}`}
+            onClick={() => onDelete(id)}
+          >
+            <Trash2 />
+          </button>
+        </div>
+      )}
 
-      {/* Task Time */}
       <span className={styles.taskTime}>{time}</span>
     </article>
   );
