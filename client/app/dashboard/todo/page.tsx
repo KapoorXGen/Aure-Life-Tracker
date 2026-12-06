@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   Laptop,
@@ -16,6 +16,8 @@ import {
 
 import styles from "./page.module.css";
 
+import API_BASE_URL from "@/lib/api";
+
 import ProgressCircle from "../../../components/ui/ProgressCircle";
 import TaskFilters from "../../../components/ui/TaskFilters";
 import TaskItem from "../../../components/ui/TaskItem";
@@ -24,7 +26,7 @@ import AddTaskModal, {
 } from "../../../components/ui/AddTaskModal";
 
 interface Task {
-  id: number;
+  id: string;
   title: string;
   category: string;
   time: string;
@@ -34,6 +36,27 @@ interface Task {
   completedDate?: string;
   repeat: "Once" | "Daily" | "Custom";
   dueDate: string;
+  sourceType: "manual" | "water" | "workout" | "nutrition";
+}
+
+interface ApiTask {
+  _id: string;
+  title: string;
+  category: string;
+  time?: string;
+  priority: number;
+  completed: boolean;
+  completedDate?: string;
+  repeat: "Once" | "Daily" | "Custom";
+  dueDate: string;
+  sourceType?: "manual" | "water" | "workout" | "nutrition";
+}
+
+interface ApiResponse<T> {
+  success: boolean;
+  message?: string;
+  tasks?: T[];
+  task?: T;
 }
 
 type TaskFilter = "Today" | "Upcoming";
@@ -48,20 +71,6 @@ const categoryIcons: Record<string, LucideIcon> = {
   Planning: CalendarCheck,
   Other: Ellipsis,
 };
-
-const initialTasks: Task[] = [
-  {
-    id: 1,
-    title: "Finish AURE dashboard module",
-    category: "Work",
-    time: "10:00 AM",
-    priority: 8,
-    icon: Laptop,
-    completed: true,
-    repeat: "Once",
-    dueDate: "",
-  },
-];
 
 const getLocalDate = (): string => {
   const now = new Date();
@@ -84,14 +93,77 @@ const getFormattedDate = (): string => {
     .toUpperCase();
 };
 
+const mapApiTask = (apiTask: ApiTask): Task => ({
+  id: apiTask._id,
+  title: apiTask.title,
+  category: apiTask.category,
+  time: apiTask.time || "—",
+  priority: apiTask.priority,
+  icon: categoryIcons[apiTask.category] ?? CalendarCheck,
+  completed: apiTask.completed,
+  completedDate: apiTask.completedDate || "",
+  repeat: apiTask.repeat,
+  dueDate: apiTask.dueDate || "",
+  sourceType: apiTask.sourceType || "manual",
+});
+
 const TodoPage = () => {
   const [activeFilter, setActiveFilter] = useState<TaskFilter>("Today");
-  const [taskList, setTaskList] = useState<Task[]>(initialTasks);
+  const [taskList, setTaskList] = useState<Task[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
   const today = getLocalDate();
 
+  // Fetch tasks from backend
+  useEffect(() => {
+    const fetchTasks = async () => {
+      try {
+        setIsLoading(true);
+        setErrorMessage("");
+
+        const response = await fetch(`${API_BASE_URL}/todos`, {
+          method: "GET",
+          credentials: "include",
+        });
+
+        const data: ApiResponse<ApiTask> = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.message ||
+              (response.status === 401
+                ? "Please log in to access your tasks."
+                : "Unable to fetch tasks."),
+          );
+        }
+
+        setTaskList(
+          (data.tasks ?? [])
+            .map(mapApiTask)
+            .sort((a, b) => b.priority - a.priority),
+        );
+      } catch (error) {
+        console.error("Fetch tasks error:", error);
+
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "Unable to connect to the server.",
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchTasks();
+  }, []);
+
+  // Check task completion
   const isTaskCompleted = (task: Task): boolean => {
     if (task.repeat === "Daily") {
       return task.completedDate === today;
@@ -100,12 +172,14 @@ const TodoPage = () => {
     return task.completed;
   };
 
+  // Today's tasks
   const todayTasks = taskList
     .filter((task) => {
       return task.repeat === "Daily" || !task.dueDate || task.dueDate <= today;
     })
     .sort((a, b) => b.priority - a.priority);
 
+  // Upcoming tasks
   const upcomingTasks = taskList
     .filter((task) => {
       return task.repeat === "Daily" || task.dueDate > today;
@@ -114,6 +188,7 @@ const TodoPage = () => {
 
   const filteredTasks = activeFilter === "Today" ? todayTasks : upcomingTasks;
 
+  // Progress calculations
   const totalTasks = todayTasks.length;
 
   const completedTasks = todayTasks.filter(isTaskCompleted).length;
@@ -123,87 +198,176 @@ const TodoPage = () => {
 
   const filteredCompletedTasks = filteredTasks.filter(isTaskCompleted).length;
 
-  const handleAddTask = (task: TaskFormData) => {
-    const newTask: Task = {
-      id: Date.now(),
-      title: task.title,
-      category: task.category,
-      time: "—",
-      priority: task.priority,
-      icon: categoryIcons[task.category] ?? CalendarCheck,
-      completed: false,
-      repeat: task.repeat,
-      dueDate: task.dueDate,
-    };
+  // Add task
+  const handleAddTask = async (task: TaskFormData) => {
+    try {
+      setIsSaving(true);
+      setErrorMessage("");
 
-    setTaskList((previousTasks) =>
-      [...previousTasks, newTask].sort((a, b) => b.priority - a.priority),
-    );
+      const response = await fetch(`${API_BASE_URL}/todos`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(task),
+      });
 
-    setIsModalOpen(false);
+      const data: ApiResponse<ApiTask> = await response.json();
+
+      if (!response.ok || !data.task) {
+        throw new Error(data.message || "Unable to create task.");
+      }
+
+      const newTask = mapApiTask(data.task);
+
+      setTaskList((previousTasks) =>
+        [...previousTasks, newTask].sort((a, b) => b.priority - a.priority),
+      );
+
+      setIsModalOpen(false);
+    } catch (error) {
+      console.error("Create task error:", error);
+
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to create task.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleToggleTask = (id: number) => {
-    setTaskList((previousTasks) =>
-      previousTasks.map((task) => {
-        if (task.id !== id) return task;
-
-        if (task.repeat === "Daily") {
-          return {
-            ...task,
-            completedDate: isTaskCompleted(task) ? "" : today,
-          };
-        }
-
-        return {
-          ...task,
-          completed: !task.completed,
-        };
-      }),
-    );
-  };
-
-  const handleDeleteTask = (id: number) => {
-    setTaskList((previousTasks) =>
-      previousTasks.filter((task) => task.id !== id),
-    );
-  };
-
-  const handleEditTask = (id: number) => {
+  // Toggle task completion
+  const handleToggleTask = async (id: string) => {
     const selectedTask = taskList.find((task) => task.id === id);
 
-    if (!selectedTask) return;
+    if (!selectedTask || selectedTask.sourceType !== "manual") return;
+
+    const nextCompleted = !isTaskCompleted(selectedTask);
+
+    try {
+      setErrorMessage("");
+
+      const response = await fetch(`${API_BASE_URL}/todos/${id}/toggle`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          completed: nextCompleted,
+          date: today,
+        }),
+      });
+
+      const data: ApiResponse<ApiTask> = await response.json();
+
+      if (!response.ok || !data.task) {
+        throw new Error(data.message || "Unable to update task completion.");
+      }
+
+      const updatedTask = mapApiTask(data.task);
+
+      setTaskList((previousTasks) =>
+        previousTasks.map((task) => (task.id === id ? updatedTask : task)),
+      );
+    } catch (error) {
+      console.error("Toggle task error:", error);
+
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to update task completion.",
+      );
+    }
+  };
+
+  // Delete task
+  const handleDeleteTask = async (id: string) => {
+    try {
+      setErrorMessage("");
+
+      const response = await fetch(`${API_BASE_URL}/todos/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      const data: ApiResponse<ApiTask> = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to delete task.");
+      }
+
+      setTaskList((previousTasks) =>
+        previousTasks.filter((task) => task.id !== id),
+      );
+    } catch (error) {
+      console.error("Delete task error:", error);
+
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to delete task.",
+      );
+    }
+  };
+
+  // Select task for editing
+  const handleEditTask = (id: string) => {
+    const selectedTask = taskList.find((task) => task.id === id);
+
+    if (!selectedTask || selectedTask.sourceType !== "manual") return;
 
     setEditingTask(selectedTask);
     setIsModalOpen(true);
   };
 
-  const handleUpdateTask = (updatedTask: TaskFormData) => {
+  // Update task
+  const handleUpdateTask = async (updatedTask: TaskFormData) => {
     if (!editingTask) return;
 
-    setTaskList((previousTasks) =>
-      previousTasks
-        .map((task) =>
-          task.id === editingTask.id
-            ? {
-                ...task,
-                ...updatedTask,
-                icon: categoryIcons[updatedTask.category] ?? CalendarCheck,
-                completedDate:
-                  updatedTask.repeat === "Daily"
-                    ? task.completedDate
-                    : undefined,
-              }
-            : task,
-        )
-        .sort((a, b) => b.priority - a.priority),
-    );
+    try {
+      setIsSaving(true);
+      setErrorMessage("");
 
-    setEditingTask(null);
-    setIsModalOpen(false);
+      const response = await fetch(`${API_BASE_URL}/todos/${editingTask.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(updatedTask),
+      });
+
+      const data: ApiResponse<ApiTask> = await response.json();
+
+      if (!response.ok || !data.task) {
+        throw new Error(data.message || "Unable to update task.");
+      }
+
+      const updated = mapApiTask(data.task);
+
+      setTaskList((previousTasks) =>
+        previousTasks
+          .map((task) => (task.id === updated.id ? updated : task))
+          .sort((a, b) => b.priority - a.priority),
+      );
+
+      setEditingTask(null);
+      setIsModalOpen(false);
+    } catch (error) {
+      console.error("Update task error:", error);
+
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to update task.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
+  // Close modal
   const handleCloseModal = () => {
+    if (isSaving) return;
+
     setIsModalOpen(false);
     setEditingTask(null);
   };
@@ -273,26 +437,41 @@ const TodoPage = () => {
           )}
         </div>
 
+        {errorMessage && (
+          <p role="alert" className={styles.emptyState}>
+            {errorMessage}
+          </p>
+        )}
+
         <div className={styles.taskList}>
-          {filteredTasks.length > 0 ? (
-            filteredTasks.map((task) => (
-              <TaskItem
-                key={task.id}
-                id={task.id}
-                title={task.title}
-                category={task.category}
-                time={task.time}
-                completed={isTaskCompleted(task)}
-                icon={task.icon}
-                showCheckbox={activeFilter === "Today"}
-                readOnly={
-                  activeFilter === "Upcoming" && task.repeat === "Daily"
-                }
-                onToggle={handleToggleTask}
-                onEdit={handleEditTask}
-                onDelete={handleDeleteTask}
-              />
-            ))
+          {isLoading ? (
+            <div className={styles.emptyState}>
+              <h3>Loading tasks...</h3>
+            </div>
+          ) : filteredTasks.length > 0 ? (
+            filteredTasks.map((task) => {
+              const isModuleTask = task.sourceType !== "manual";
+
+              return (
+                <TaskItem
+                  key={task.id}
+                  id={task.id}
+                  title={task.title}
+                  category={task.category}
+                  time={task.time}
+                  completed={isTaskCompleted(task)}
+                  icon={task.icon}
+                  showCheckbox={activeFilter === "Today" && !isModuleTask}
+                  readOnly={
+                    isModuleTask ||
+                    (activeFilter === "Upcoming" && task.repeat === "Daily")
+                  }
+                  onToggle={handleToggleTask}
+                  onEdit={handleEditTask}
+                  onDelete={handleDeleteTask}
+                />
+              );
+            })
           ) : (
             <div className={styles.emptyState}>
               <h3>No tasks found</h3>

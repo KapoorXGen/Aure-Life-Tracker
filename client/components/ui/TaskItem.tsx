@@ -3,7 +3,7 @@ import { Check, Pencil, Trash2, type LucideIcon } from "lucide-react";
 import styles from "./TaskItem.module.css";
 
 interface TaskItemProps {
-  id: number;
+  id: string;
   title: string;
   category: string;
   time: string;
@@ -11,9 +11,9 @@ interface TaskItemProps {
   icon: LucideIcon;
   showCheckbox?: boolean;
   readOnly?: boolean;
-  onToggle: (id: number) => void;
-  onEdit: (id: number) => void;
-  onDelete: (id: number) => void;
+  onToggle: (id: string) => void;
+  onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
 const TaskItem = ({
@@ -42,6 +42,7 @@ const TaskItem = ({
           aria-label={completed ? "Mark as incomplete" : "Mark as complete"}
           aria-pressed={completed}
           onClick={() => onToggle(id)}
+          disabled={readOnly}
         >
           {completed && <Check />}
         </button>
