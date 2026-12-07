@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import styles from "./AddTaskModal.module.css";
 
 export interface TaskFormData {
@@ -10,34 +10,25 @@ export interface TaskFormData {
 }
 
 interface AddTaskModalProps {
-  isOpen: boolean;
   onClose: () => void;
   onSubmit: (task: TaskFormData) => void;
   initialTask?: TaskFormData | null;
 }
 
 const AddTaskModal = ({
-  isOpen,
   onClose,
   onSubmit,
   initialTask = null,
 }: AddTaskModalProps) => {
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("");
-  const [priority, setPriority] = useState("1");
-  const [repeat, setRepeat] = useState<"Once" | "Daily" | "Custom">("Once");
-  const [dueDate, setDueDate] = useState("");
-
-  // Populate form when adding or editing a task
-  useEffect(() => {
-    if (!isOpen) return;
-
-    setTitle(initialTask?.title ?? "");
-    setCategory(initialTask?.category ?? "");
-    setPriority(String(initialTask?.priority ?? 1));
-    setRepeat(initialTask?.repeat ?? "Once");
-    setDueDate(initialTask?.dueDate ?? "");
-  }, [isOpen, initialTask]);
+  const [title, setTitle] = useState(initialTask?.title ?? "");
+  const [category, setCategory] = useState(initialTask?.category ?? "");
+  const [priority, setPriority] = useState(
+    String(initialTask?.priority ?? 1),
+  );
+  const [repeat, setRepeat] = useState<"Once" | "Daily" | "Custom">(
+    initialTask?.repeat ?? "Once",
+  );
+  const [dueDate, setDueDate] = useState(initialTask?.dueDate ?? "");
 
   // Handle repeat selection
   const handleRepeatChange = (value: "Once" | "Daily" | "Custom") => {
@@ -90,8 +81,6 @@ const AddTaskModal = ({
       dueDate,
     });
   };
-
-  if (!isOpen) return null;
 
   return (
     <div className={styles.modalOverlay}>

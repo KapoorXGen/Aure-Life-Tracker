@@ -123,34 +123,33 @@ export default function WaterIntakePage() {
   const periodTriggerRef = useRef<HTMLButtonElement>(null);
   const periodOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const loadDashboard = useCallback(async () => {
+  const fetchDashboard = useCallback(async () => {
     const response = await fetch(`${API_BASE_URL}/water?date=${today}`, {
       credentials: "include",
     });
 
-    const data = await response.json();
+    const data: DashboardData & { message?: string } = await response.json();
 
     if (!response.ok) {
       throw new Error(data.message || "Unable to load water intake.");
     }
 
-    setDashboard(data);
-    setNewGoal(String(data.goal.targetMl));
+    return data;
   }, [today]);
 
-  const loadOverview = useCallback(async () => {
+  const fetchOverview = useCallback(async () => {
     const response = await fetch(
       `${API_BASE_URL}/water/overview?period=${period}&date=${today}`,
       { credentials: "include" },
     );
 
-    const data = await response.json();
+    const data: OverviewData & { message?: string } = await response.json();
 
     if (!response.ok) {
       throw new Error(data.message || "Unable to load overview.");
     }
 
-    setOverview(data);
+    return data;
   }, [period, today]);
 
   const refreshData = useCallback(async () => {
@@ -158,17 +157,52 @@ export default function WaterIntakePage() {
     setError("");
 
     try {
-      await Promise.all([loadDashboard(), loadOverview()]);
+      const [dashboardData, overviewData] = await Promise.all([
+        fetchDashboard(),
+        fetchOverview(),
+      ]);
+
+      setDashboard(dashboardData);
+      setNewGoal(String(dashboardData.goal.targetMl));
+      setOverview(overviewData);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setLoading(false);
     }
-  }, [loadDashboard, loadOverview]);
+  }, [fetchDashboard, fetchOverview]);
 
   useEffect(() => {
-    refreshData();
-  }, [refreshData]);
+    let active = true;
+
+    const loadInitialData = async () => {
+      try {
+        const [dashboardData, overviewData] = await Promise.all([
+          fetchDashboard(),
+          fetchOverview(),
+        ]);
+
+        if (!active) return;
+
+        setDashboard(dashboardData);
+        setNewGoal(String(dashboardData.goal.targetMl));
+        setOverview(overviewData);
+        setError("");
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Something went wrong.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadInitialData();
+
+    return () => {
+      active = false;
+    };
+  }, [fetchDashboard, fetchOverview]);
 
   useEffect(() => {
     if (!periodMenuOpen) return;
@@ -389,7 +423,7 @@ export default function WaterIntakePage() {
   const circumference = 2 * Math.PI * 145;
   const ringOffset = circumference - (progress / 100) * circumference;
 
-  const bars = overview?.bars ?? [];
+  const bars = useMemo(() => overview?.bars ?? [], [overview]);
 
   const chartMax = useMemo(() => {
     const max = Math.max(100, ...bars.map((bar) => bar.completionPercentage));

@@ -378,7 +378,7 @@ const TodoPage = () => {
         <div className={styles.pageHeading}>
           <p className={styles.date}>{getFormattedDate()}</p>
 
-          <h1>Today's Tasks</h1>
+          <h1>Today&apos;s Tasks</h1>
 
           <p className={styles.subtitle}>
             Stay focused. Get the important things done.
@@ -391,7 +391,7 @@ const TodoPage = () => {
           <ProgressCircle completed={completedTasks} total={totalTasks} />
 
           <div className={styles.progressInfo}>
-            <h2>Today's Progress</h2>
+            <h2>Today&apos;s Progress</h2>
 
             <p>
               {completedTasks} of {totalTasks} tasks completed
@@ -486,12 +486,14 @@ const TodoPage = () => {
         </div>
       </section>
 
-      <AddTaskModal
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        initialTask={editingTask}
-        onSubmit={editingTask ? handleUpdateTask : handleAddTask}
-      />
+      {isModalOpen && (
+        <AddTaskModal
+          key={editingTask?.id ?? "new-task"}
+          onClose={handleCloseModal}
+          initialTask={editingTask}
+          onSubmit={editingTask ? handleUpdateTask : handleAddTask}
+        />
+      )}
     </main>
   );
 };

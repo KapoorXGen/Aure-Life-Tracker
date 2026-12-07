@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { Lock } from "lucide-react";
@@ -244,4 +244,10 @@ const ResetPassword = () => {
     );
 };
 
-export default ResetPassword;
+const ResetPasswordPage = () => (
+    <Suspense fallback={<main className={styles.main} aria-busy="true" />}>
+        <ResetPassword />
+    </Suspense>
+);
+
+export default ResetPasswordPage;
