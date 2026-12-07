@@ -5,18 +5,26 @@ interface WaterHistoryPageProps {
     startDate: string;
     endDate: string;
   }>;
+  searchParams: Promise<{
+    view?: string;
+  }>;
 }
 
 export default async function WaterHistoryPage({
   params,
+  searchParams,
 }: WaterHistoryPageProps) {
-  const { startDate, endDate } = await params;
+  const [{ startDate, endDate }, { view }] = await Promise.all([
+    params,
+    searchParams,
+  ]);
 
   return (
     <WaterHistoryView
-      key={`${startDate}-${endDate}`}
+      key={`${startDate}-${endDate}-${view}`}
       startDate={startDate}
       endDate={endDate}
+      summaryOnly={view === "summary"}
     />
   );
 }

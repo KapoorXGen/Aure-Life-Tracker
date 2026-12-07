@@ -1161,7 +1161,7 @@
 
 @media (min-width: 1200px) and (min-height: 600px) and (max-height: 1062px) {
   .page {
-    height: 100%;
+    height: calc(100svh - 72px);
     min-height: 0;
     padding: 6px 24px 8px;
     display: flex;

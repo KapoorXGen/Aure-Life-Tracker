@@ -715,9 +715,6 @@ export default function WaterIntakePage() {
                   3,
                   Math.min(100, (bar.completionPercentage / chartMax) * 100),
                 );
-                const canViewRecord = bar.startDate <= today;
-                const historyEndDate =
-                  bar.endDate > today ? today : bar.endDate;
                 const dateLabel = new Date(
                   `${bar.startDate}T00:00:00.000Z`,
                 ).toLocaleDateString("en-IN", {
@@ -728,10 +725,10 @@ export default function WaterIntakePage() {
                   timeZone: "UTC",
                 });
                 const historyDateLabel =
-                  bar.startDate === historyEndDate
+                  bar.startDate === bar.endDate
                     ? dateLabel
                     : `${dateLabel} through ${new Date(
-                        `${historyEndDate}T00:00:00.000Z`,
+                        `${bar.endDate}T00:00:00.000Z`,
                       ).toLocaleDateString("en-IN", {
                         day: "numeric",
                         month: "long",
@@ -761,23 +758,14 @@ export default function WaterIntakePage() {
                     </span>
                   </>
                 );
-
-                if (!canViewRecord) {
-                  return (
-                    <div
-                      className={styles.barColumn}
-                      key={`${bar.startDate}-${index}`}
-                      aria-label={`${bar.label}: upcoming`}
-                    >
-                      {barContent}
-                    </div>
-                  );
-                }
+                const historyHref = `/dashboard/water-intake/history/${bar.startDate}/${bar.endDate}${
+                  period === "monthly" ? "?view=summary" : ""
+                }`;
 
                 return (
                   <Link
                     className={`${styles.barColumn} ${styles.barColumnLink}`}
-                    href={`/dashboard/water-intake/history/${bar.startDate}/${historyEndDate}`}
+                    href={historyHref}
                     key={`${bar.startDate}-${index}`}
                     aria-label={`View water intake record for ${historyDateLabel}`}
                     title={`View water intake record for ${historyDateLabel}`}

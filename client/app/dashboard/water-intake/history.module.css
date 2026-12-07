@@ -87,6 +87,101 @@
   gap: 12px;
 }
 
+.calendarSection {
+  display: grid;
+  gap: 14px;
+}
+
+.calendarHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.calendarHeader h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.calendarHeader p,
+.calendarHint {
+  color: #777;
+  font-size: 13px;
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #dedede;
+  border-radius: 17px;
+  background: #fff;
+}
+
+.weekdayLabel {
+  padding: 0 0 4px;
+  color: #777;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.calendarBlank,
+.calendarDay {
+  min-height: 48px;
+}
+
+.calendarDay {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #f5f5f5;
+  color: #171717;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.calendarDay:hover {
+  border-color: #171717;
+  background: #171717;
+  color: #fff;
+}
+
+.calendarDay:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 2px;
+}
+
+.calendarDaySelected {
+  border-color: #171717;
+  background: #171717;
+  color: #fff;
+}
+
+.calendarDayHasIntake::after {
+  position: absolute;
+  bottom: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.calendarHint {
+  margin: 0;
+}
+
 .recordsHeader {
   display: flex;
   justify-content: space-between;
@@ -172,6 +267,67 @@
   display: block;
   border-radius: inherit;
   background: #171717;
+}
+
+.selectedDayCard {
+  padding: 18px 20px;
+  border: 1px solid #dedede;
+  border-radius: 17px;
+  background: #fff;
+}
+
+.selectedDayHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.selectedDayHeader > div {
+  display: grid;
+  gap: 4px;
+}
+
+.selectedDayHeader time {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.selectedDayHeader span {
+  color: #777;
+  font-size: 12px;
+}
+
+.selectedDayHeader > strong {
+  flex-shrink: 0;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.selectedDayMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.selectedDayMetrics > div {
+  display: grid;
+  gap: 5px;
+}
+
+.selectedDayMetrics span {
+  color: #777;
+  font-size: 12px;
+}
+
+.selectedDayMetrics strong {
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.selectedDayCard .progressTrack {
+  margin-top: 14px;
 }
 
 .logList {
@@ -386,8 +542,39 @@
     padding: 15px 13px;
   }
 
+  .calendarHeader {
+    display: grid;
+    gap: 4px;
+  }
+
+  .calendarHeader h2 {
+    font-size: 19px;
+  }
+
+  .calendarGrid {
+    gap: 5px;
+    padding: 10px;
+  }
+
+  .calendarBlank,
+  .calendarDay {
+    min-height: 40px;
+  }
+
+  .selectedDayCard {
+    padding: 15px 13px;
+  }
+
   .dayHeader time {
     font-size: 14px;
+  }
+
+  .selectedDayHeader time {
+    font-size: 14px;
+  }
+
+  .selectedDayMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .logItem {

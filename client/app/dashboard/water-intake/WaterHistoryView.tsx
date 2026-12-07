@@ -33,7 +33,10 @@ interface WaterHistoryResponse {
 interface WaterHistoryViewProps {
   startDate: string;
   endDate: string;
+  summaryOnly?: boolean;
 }
+
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const formatDate = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(`${date}T00:00:00.000Z`).toLocaleDateString("en-IN", {
@@ -59,9 +62,62 @@ const getLocalDate = () => {
   )}-${String(now.getDate()).padStart(2, "0")}`;
 };
 
+const DailySummaryCard = ({ day }: { day: WaterHistoryDay }) => (
+  <article className={styles.selectedDayCard} aria-live="polite">
+    <header className={styles.selectedDayHeader}>
+      <div>
+        <time dateTime={day.date}>
+          {formatDate(day.date, {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
+        </time>
+        <span>{day.completed ? "Daily goal reached" : "Daily summary"}</span>
+      </div>
+      <strong>{day.percentage}%</strong>
+    </header>
+
+    <div className={styles.selectedDayMetrics}>
+      <div>
+        <span>Total intake</span>
+        <strong>{formatLitres(day.totalMl)}</strong>
+      </div>
+      <div>
+        <span>Daily goal</span>
+        <strong>{formatLitres(day.targetMl)}</strong>
+      </div>
+      <div>
+        <span>Glasses</span>
+        <strong>{day.glasses}</strong>
+      </div>
+    </div>
+
+    <div
+      className={styles.progressTrack}
+      role="progressbar"
+      aria-label={`Water goal progress for ${formatDate(day.date, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      })}`}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.min(day.percentage, 100)}
+    >
+      <span
+        className={styles.progressFill}
+        style={{ width: `${Math.min(day.percentage, 100)}%` }}
+      />
+    </div>
+  </article>
+);
+
 export default function WaterHistoryView({
   startDate,
   endDate,
+  summaryOnly = false,
 }: WaterHistoryViewProps) {
   const [days, setDays] = useState<WaterHistoryDay[]>([]);
   const [loading, setLoading] = useState(true);
@@ -191,6 +247,11 @@ export default function WaterHistoryView({
   const completionPercentage =
     totalGoalMl > 0 ? Math.round((totalIntakeMl / totalGoalMl) * 100) : 0;
   const isSingleDay = startDate === endDate;
+  const isDateRange = !isSingleDay;
+  const firstDayOfWeek =
+    (new Date(`${startDate}T00:00:00.000Z`).getUTCDay() + 6) % 7;
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const selectedDay = days.find((day) => day.date === selectedDate);
   const rangeLabel = isSingleDay
     ? formatDate(startDate, {
         weekday: "long",
@@ -218,7 +279,13 @@ export default function WaterHistoryView({
       <header className={styles.header}>
         <span className={styles.eyebrow}>WATER INTAKE HISTORY</span>
         <h1>{rangeLabel}</h1>
-        <p>Review your intake and goal progress for this period.</p>
+        <p>
+          {isDateRange
+            ? "Choose a date below to view its daily total."
+            : summaryOnly
+              ? "Daily intake summary."
+              : "Review your intake and goal progress for this day."}
+        </p>
       </header>
 
       {loading ? (
@@ -232,183 +299,250 @@ export default function WaterHistoryView({
         </div>
       ) : (
         <>
-          <section className={styles.summary} aria-label="Period summary">
-            <div className={styles.summaryCard}>
-              <span>Total intake</span>
-              <strong>{formatLitres(totalIntakeMl)}</strong>
-            </div>
-            <div className={styles.summaryCard}>
-              <span>Average daily intake</span>
-              <strong>
-                {formatLitres(
-                  days.length ? Math.round(totalIntakeMl / days.length) : 0,
-                )}
-              </strong>
-            </div>
-            <div className={styles.summaryCard}>
-              <span>Daily goal completion</span>
-              <strong>
-                {completedDays} / {days.length} days
-              </strong>
-            </div>
-          </section>
+          {!summaryOnly && (
+            <section className={styles.summary} aria-label="Period summary">
+              <div className={styles.summaryCard}>
+                <span>Total intake</span>
+                <strong>{formatLitres(totalIntakeMl)}</strong>
+              </div>
+              <div className={styles.summaryCard}>
+                <span>Average daily intake</span>
+                <strong>
+                  {formatLitres(
+                    days.length ? Math.round(totalIntakeMl / days.length) : 0,
+                  )}
+                </strong>
+              </div>
+              <div className={styles.summaryCard}>
+                <span>Daily goal completion</span>
+                <strong>
+                  {completedDays} / {days.length} days
+                </strong>
+              </div>
+            </section>
+          )}
 
-          <section className={styles.records}>
-            {actionError && (
-              <p className={styles.actionError} role="alert">
-                {actionError}
-              </p>
-            )}
+          {isDateRange ? (
+            <section className={styles.calendarSection}>
+              <header className={styles.calendarHeader}>
+                <h2>
+                  Dates in{" "}
+                  {formatDate(startDate, { month: "long", year: "numeric" })}
+                </h2>
+                <p>Select a date to view its total intake.</p>
+              </header>
 
-            <div className={styles.recordsHeader}>
-              <h2>{isSingleDay ? "Daily record" : "Daily records"}</h2>
-              <span>{completionPercentage}% overall</span>
-            </div>
-
-            {days.map((day) => (
-              <article className={styles.dayCard} key={day.date}>
-                <header className={styles.dayHeader}>
-                  <div>
-                    <time dateTime={day.date}>
-                      {formatDate(day.date, {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </time>
-                    <span>
-                      {day.completed ? "Daily goal reached" : "Daily goal progress"}
-                    </span>
-                  </div>
-                  <strong className={styles.dayPercentage}>
-                    {day.percentage}%
-                  </strong>
-                </header>
-
-                <div className={styles.intakeSummary}>
-                  <div>
-                    <strong>{formatLitres(day.totalMl)}</strong>
-                    <span> of {formatLitres(day.targetMl)}</span>
-                  </div>
-                  <span>{day.glasses} glasses</span>
-                </div>
-
-                <div
-                  className={styles.progressTrack}
-                  role="progressbar"
-                  aria-label={`Water goal progress for ${formatDate(day.date, {
-                    weekday: "long",
-                    month: "long",
-                    day: "numeric",
-                  })}`}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.min(day.percentage, 100)}
-                >
+              <div
+                className={styles.calendarGrid}
+                role="group"
+                aria-label={`Dates in ${rangeLabel}`}
+              >
+                {WEEKDAYS.map((weekday) => (
+                  <span className={styles.weekdayLabel} key={weekday}>
+                    {weekday}
+                  </span>
+                ))}
+                {Array.from({ length: firstDayOfWeek }, (_, index) => (
                   <span
-                    className={styles.progressFill}
-                    style={{ width: `${Math.min(day.percentage, 100)}%` }}
+                    className={styles.calendarBlank}
+                    key={`blank-${index}`}
+                    aria-hidden="true"
                   />
-                </div>
+                ))}
+                {days.map((day) => (
+                  <button
+                    className={`${styles.calendarDay} ${
+                      selectedDate === day.date ? styles.calendarDaySelected : ""
+                    } ${
+                      day.totalMl > 0 ? styles.calendarDayHasIntake : ""
+                    }`}
+                    type="button"
+                    key={day.date}
+                    aria-label={`${formatDate(day.date, {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                    })}: ${formatLitres(day.totalMl)} intake`}
+                    aria-pressed={selectedDate === day.date}
+                    onClick={() => setSelectedDate(day.date)}
+                  >
+                    {Number(day.date.slice(-2))}
+                  </button>
+                ))}
+              </div>
 
-                {day.logs.length ? (
-                  <ul className={styles.logList}>
-                    {day.logs.map((log) => (
-                      <li className={styles.logItem} key={log._id}>
-                        <div className={styles.logDetails}>
-                          <span className={styles.logTime}>
-                            <GlassWater size={16} aria-hidden="true" />
-                            {formatTime(log.loggedAt)}
-                          </span>
-                          {editingLogId === log._id ? (
-                            <form
-                              className={styles.editForm}
-                              onSubmit={(event) => {
-                                event.preventDefault();
-                                void saveEditedLog();
-                              }}
-                            >
-                              <input
-                                className={styles.editInput}
-                                type="number"
-                                min="1"
-                                max="10000"
-                                inputMode="numeric"
-                                aria-label="Water amount in millilitres"
-                                value={editAmount}
-                                onChange={(event) =>
-                                  setEditAmount(event.target.value)
-                                }
-                                autoFocus
-                              />
-                              <span>ml</span>
-                              <button
-                                className={styles.saveButton}
-                                type="submit"
-                                disabled={savingLog}
-                              >
-                                {savingLog ? "Saving..." : "Save"}
-                              </button>
-                              <button
-                                className={styles.cancelButton}
-                                type="button"
-                                disabled={savingLog}
-                                onClick={() => {
-                                  setEditingLogId(null);
-                                  setActionError("");
+              {selectedDay ? (
+                <DailySummaryCard day={selectedDay} />
+              ) : (
+                <p className={styles.calendarHint}>
+                  Choose a date above to see its daily summary.
+                </p>
+              )}
+            </section>
+          ) : summaryOnly && days[0] ? (
+            <DailySummaryCard day={days[0]} />
+          ) : (
+            <section className={styles.records}>
+              {actionError && (
+                <p className={styles.actionError} role="alert">
+                  {actionError}
+                </p>
+              )}
+
+              <div className={styles.recordsHeader}>
+                <h2>Daily record</h2>
+                <span>{completionPercentage}% overall</span>
+              </div>
+
+              {days.map((day) => (
+                <article className={styles.dayCard} key={day.date}>
+                  <header className={styles.dayHeader}>
+                    <div>
+                      <time dateTime={day.date}>
+                        {formatDate(day.date, {
+                          weekday: "long",
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })}
+                      </time>
+                      <span>
+                        {day.completed
+                          ? "Daily goal reached"
+                          : "Daily goal progress"}
+                      </span>
+                    </div>
+                    <strong className={styles.dayPercentage}>
+                      {day.percentage}%
+                    </strong>
+                  </header>
+
+                  <div className={styles.intakeSummary}>
+                    <div>
+                      <strong>{formatLitres(day.totalMl)}</strong>
+                      <span> of {formatLitres(day.targetMl)}</span>
+                    </div>
+                    <span>{day.glasses} glasses</span>
+                  </div>
+
+                  <div
+                    className={styles.progressTrack}
+                    role="progressbar"
+                    aria-label={`Water goal progress for ${formatDate(day.date, {
+                      weekday: "long",
+                      month: "long",
+                      day: "numeric",
+                    })}`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.min(day.percentage, 100)}
+                  >
+                    <span
+                      className={styles.progressFill}
+                      style={{ width: `${Math.min(day.percentage, 100)}%` }}
+                    />
+                  </div>
+
+                  {day.logs.length ? (
+                    <ul className={styles.logList}>
+                      {day.logs.map((log) => (
+                        <li className={styles.logItem} key={log._id}>
+                          <div className={styles.logDetails}>
+                            <span className={styles.logTime}>
+                              <GlassWater size={16} aria-hidden="true" />
+                              {formatTime(log.loggedAt)}
+                            </span>
+                            {editingLogId === log._id ? (
+                              <form
+                                className={styles.editForm}
+                                onSubmit={(event) => {
+                                  event.preventDefault();
+                                  void saveEditedLog();
                                 }}
                               >
-                                Cancel
-                              </button>
-                            </form>
-                          ) : (
-                            <>
-                              <strong>
-                                {log.amountMl.toLocaleString("en-IN")} ml
-                              </strong>
-                              <div className={styles.logActions}>
+                                <input
+                                  className={styles.editInput}
+                                  type="number"
+                                  min="1"
+                                  max="10000"
+                                  inputMode="numeric"
+                                  aria-label="Water amount in millilitres"
+                                  value={editAmount}
+                                  onChange={(event) =>
+                                    setEditAmount(event.target.value)
+                                  }
+                                  autoFocus
+                                />
+                                <span>ml</span>
                                 <button
-                                  className={styles.logActionButton}
+                                  className={styles.saveButton}
+                                  type="submit"
+                                  disabled={savingLog}
+                                >
+                                  {savingLog ? "Saving..." : "Save"}
+                                </button>
+                                <button
+                                  className={styles.cancelButton}
                                   type="button"
-                                  title="Edit entry"
-                                  aria-label={`Edit ${log.amountMl} ml entry at ${formatTime(
-                                    log.loggedAt,
-                                  )}`}
                                   disabled={savingLog}
                                   onClick={() => {
-                                    setEditingLogId(log._id);
-                                    setEditAmount(String(log.amountMl));
+                                    setEditingLogId(null);
                                     setActionError("");
                                   }}
                                 >
-                                  <Pencil size={15} aria-hidden="true" />
+                                  Cancel
                                 </button>
-                                <button
-                                  className={styles.logActionButton}
-                                  type="button"
-                                  title="Delete entry"
-                                  aria-label={`Delete ${log.amountMl} ml entry at ${formatTime(
-                                    log.loggedAt,
-                                  )}`}
-                                  disabled={savingLog}
-                                  onClick={() => void deleteLog(log._id)}
-                                >
-                                  <Trash2 size={15} aria-hidden="true" />
-                                </button>
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className={styles.emptyDay}>No water logged on this day.</p>
-                )}
-              </article>
-            ))}
-          </section>
+                              </form>
+                            ) : (
+                              <>
+                                <strong>
+                                  {log.amountMl.toLocaleString("en-IN")} ml
+                                </strong>
+                                <div className={styles.logActions}>
+                                  <button
+                                    className={styles.logActionButton}
+                                    type="button"
+                                    title="Edit entry"
+                                    aria-label={`Edit ${log.amountMl} ml entry at ${formatTime(
+                                      log.loggedAt,
+                                    )}`}
+                                    disabled={savingLog}
+                                    onClick={() => {
+                                      setEditingLogId(log._id);
+                                      setEditAmount(String(log.amountMl));
+                                      setActionError("");
+                                    }}
+                                  >
+                                    <Pencil size={15} aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    className={styles.logActionButton}
+                                    type="button"
+                                    title="Delete entry"
+                                    aria-label={`Delete ${log.amountMl} ml entry at ${formatTime(
+                                      log.loggedAt,
+                                    )}`}
+                                    disabled={savingLog}
+                                    onClick={() => void deleteLog(log._id)}
+                                  >
+                                    <Trash2 size={15} aria-hidden="true" />
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className={styles.emptyDay}>
+                      No water logged on this day.
+                    </p>
+                  )}
+                </article>
+              ))}
+            </section>
+          )}
         </>
       )}
     </main>
