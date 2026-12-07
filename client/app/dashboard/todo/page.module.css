@@ -9,7 +9,7 @@
   flex-direction: column;
   overflow: hidden;
   background-color: #ffffff;
-  color: #000000;
+  color: #111111;
 }
 
 /* Page Overview */
@@ -29,22 +29,22 @@
 
 .date {
   margin: 0 0 6px;
-  color: #555555;
-  font-size: 15px;
-  font-weight: 500;
+  color: #777777;
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .pageHeading h1 {
   margin: 0;
-  font-size: 46px;
-  font-weight: 700;
-  letter-spacing: -1.5px;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 750;
+  letter-spacing: -1.4px;
 }
 
 .subtitle {
   margin: 6px 0 18px;
   color: #555555;
-  font-size: 19px;
+  font-size: 17px;
 }
 
 .headingAccent {
@@ -52,7 +52,7 @@
   width: 68px;
   height: 5px;
   border-radius: 5px;
-  background-color: #800d1b;
+  background-color: #171717;
 }
 
 /* Progress Card */
@@ -66,7 +66,7 @@
   align-items: center;
   gap: 32px;
   border: 1px solid #dedede;
-  border-radius: 24px;
+  border-radius: 19px;
 }
 
 .progressInfo {
@@ -117,20 +117,20 @@
 }
 
 .addTaskButton {
-  min-height: 45px;
-  padding: 12px 26px;
+  min-height: 48px;
+  padding: 10px 18px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   border: none;
-  border-radius: 28px;
-  background-color: #000000;
+  border-radius: 30px;
+  background-color: #171717;
   color: #ffffff;
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 650;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 180ms ease;
   flex-shrink: 0;
 }
 
@@ -138,9 +138,14 @@
   background-color: #333333;
 }
 
+.addTaskButton:focus-visible {
+  outline: 2px solid #555555;
+  outline-offset: 3px;
+}
+
 .addTaskButton svg {
-  width: 23px;
-  height: 23px;
+  width: 20px;
+  height: 20px;
 }
 
 /* Task Section */
@@ -153,8 +158,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #d8d8d8;
-  border-radius: 24px;
+  border: 1px solid #dedede;
+  border-radius: 19px;
 }
 
 .taskHeader {
@@ -168,8 +173,9 @@
 
 .taskHeader h2 {
   margin: 0;
-  font-size: 23px;
-  font-weight: 700;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
 }
 
 .taskHeader h2 span {
@@ -249,11 +255,11 @@
   }
 
   .pageHeading h1 {
-    font-size: 34px;
+    font-size: 29px;
   }
 
   .subtitle {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .progressCard {
@@ -262,7 +268,7 @@
     min-height: 105px;
     padding: 14px;
     gap: 10px;
-    border-radius: 16px;
+    border-radius: 19px;
   }
 
   .progressInfo h2 {
@@ -295,18 +301,18 @@
 
   .addTaskButton {
     align-self: flex-end;
-    min-height: 46px;
-    padding: 10px 20px;
-    font-size: 15px;
+    min-height: 44px;
+    padding: 9px 12px;
+    font-size: 13px;
   }
 
   .taskSection {
     padding: 14px 10px;
-    border-radius: 16px;
+    border-radius: 19px;
   }
 
   .taskHeader h2 {
-    font-size: 17px;
+    font-size: 22px;
   }
 
   .taskHeader p {

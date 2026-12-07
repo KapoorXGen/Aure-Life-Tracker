@@ -1,0 +1,1091 @@
+.page {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 28px 34px 48px;
+  color: #111;
+}
+
+:where(.page button) {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.page button:hover:not(:disabled) {
+  border-color: #171717;
+  background-color: #171717;
+  color: #fff;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 750;
+  letter-spacing: -1.4px;
+}
+
+.header p {
+  margin: 5px 0 0;
+  color: #555;
+  font-size: 17px;
+}
+
+.todayDate {
+  display: block;
+  margin-bottom: 6px;
+  color: #777;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.topSection {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr);
+  gap: 28px;
+  align-items: stretch;
+  margin-bottom: 28px;
+}
+
+.progressArea {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.95fr) minmax(190px, 1fr);
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+}
+
+.ring {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  margin: auto;
+}
+
+.progressSvg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.ringTrack,
+.ringProgress {
+  fill: none;
+  stroke-width: 13;
+}
+
+.ringTrack {
+  stroke: #e7e7e7;
+}
+
+.ringProgress {
+  stroke: #171717;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 500ms ease;
+}
+
+.ringContent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+
+.ringContent strong {
+  font-size: clamp(35px, 4vw, 56px);
+  line-height: 1.1;
+  letter-spacing: -2px;
+}
+
+.ringContent span {
+  font-size: clamp(17px, 2vw, 23px);
+  color: #333;
+}
+
+.ringContent .goalEditButton {
+  margin-top: 0;
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 30px;
+  padding: 12px 0 12px 30px;
+  border-left: 1px solid #dedede;
+}
+
+.statItem {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.statItem > svg {
+  flex-shrink: 0;
+}
+
+.statItem div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.statItem strong {
+  font-size: 29px;
+  line-height: 1.1;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+}
+
+.statItem span {
+  font-size: 16px;
+  color: #333;
+}
+
+.goalEditButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin-top: 7px;
+  padding: 5px 10px;
+  border: 1px solid #dedede;
+  border-radius: 20px;
+  background: #fff;
+  color: #333;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.goalEditButton:hover {
+  background: #171717;
+  color: #fff;
+  border-color: #171717;
+}
+
+.goalEditButton:focus-visible,
+.logButton:focus-visible,
+.historyActions button:focus-visible,
+.modal button:focus-visible,
+.errorMessage button:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 3px;
+}
+
+.textButton {
+  width: fit-content;
+  border: 0;
+  padding: 2px 0;
+  margin-top: 4px;
+  background: transparent;
+  color: #666;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.historyCard,
+.overviewCard,
+.completionCard {
+  border: 1px solid #dedede;
+  border-radius: 19px;
+  background: #fff;
+}
+
+.historyCard {
+  padding: 20px 24px;
+  min-height: 300px;
+  min-width: 0;
+}
+
+.historyHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.historyHeader h2,
+.logSection h2,
+.overviewHeader h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+}
+
+.historyHeader > span {
+  color: #888;
+  font-size: 12px;
+}
+
+.historyList {
+  --timeline-center-inset: 17px;
+  --timeline-line-left: 12px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  margin-top: 25px;
+  padding-left: 5px;
+}
+
+.historyList::before {
+  content: "";
+  position: absolute;
+  left: var(--timeline-line-left);
+  top: var(--timeline-center-inset);
+  bottom: var(--timeline-center-inset);
+  width: 2px;
+  background: #222;
+}
+
+.historyItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.historyDot {
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #171717;
+}
+
+.historyInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.historyInfo > strong {
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.amountPill {
+  min-width: 88px;
+  padding: 7px 11px;
+  border-radius: 30px;
+  background: #f0f0f0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.historyActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.editButton,
+.deleteButton {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e2e2e2;
+  border-radius: 9px;
+  background: #fff;
+  color: #444;
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+.editButton:hover {
+  border-color: #222;
+  background: #f1f1f1;
+  color: #111;
+}
+
+.deleteButton:hover {
+  border-color: #e2b4b4;
+  background: #fff0f0;
+  color: #c22;
+}
+
+.deleteButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.emptyHistory {
+  height: 205px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+  text-align: center;
+}
+
+.emptyHistory p {
+  margin: 12px 0 3px;
+  color: #222;
+  font-weight: 600;
+}
+
+.emptyHistory span {
+  font-size: 13px;
+}
+
+.logSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  padding: 17px 24px;
+  margin-bottom: 28px;
+  border: 1px solid #dedede;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.logSection h2 {
+  white-space: nowrap;
+}
+
+.logButtons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(125px, 1fr));
+  gap: 18px;
+  width: 78%;
+}
+
+.logButton {
+  min-height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 1.5px solid #171717;
+  border-radius: 40px;
+  background: #fff;
+  color: #111;
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.logButton:hover:not(:disabled) {
+  background: #f0f0f0;
+  transform: translateY(-1px);
+}
+
+.logButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.primaryButton {
+  background: #171717;
+  color: #fff;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: #333;
+}
+
+.overviewSection {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(260px, 0.8fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.overviewCard {
+  min-width: 0;
+  padding: 20px 24px 18px;
+}
+
+.overviewHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.periodSelect {
+  min-width: 130px;
+  height: 38px;
+  padding: 9px 15px;
+  border: 1px solid #222;
+  border-radius: 30px;
+  appearance: none;
+  background: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m2 2 4 4 4-4' fill='none' stroke='%23555' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 12px 8px;
+  color: #111;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.periodSelect:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #555;
+}
+
+.periodSelect option {
+  background: #fff;
+  color: #111;
+  font-family: inherit;
+}
+
+.periodSelect option:checked {
+  background: #171717;
+  color: #fff;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+  min-height: 195px;
+  padding: 0 8px;
+}
+
+.barColumn {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.barPercentage {
+  min-height: 19px;
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.barTrack {
+  width: 38px;
+  max-width: 100%;
+  height: 126px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ededed;
+}
+
+.barFill {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(180deg, #292929, #111);
+  transition: height 350ms ease;
+}
+
+.barLabel {
+  min-height: 19px;
+  color: #222;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.monthlyChart {
+  grid-template-columns: repeat(31, minmax(18px, 1fr));
+  gap: 7px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 0 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #bbb transparent;
+}
+
+.yearlyChart {
+  grid-template-columns: repeat(12, minmax(38px, 1fr));
+  gap: 7px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 0 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #bbb transparent;
+}
+
+.monthlyChart .barColumn {
+  min-width: 18px;
+}
+
+.yearlyChart .barColumn {
+  min-width: 38px;
+}
+
+.monthlyChart .barTrack {
+  width: 100%;
+  min-width: 16px;
+  height: 126px;
+}
+
+.yearlyChart .barTrack {
+  width: 32px;
+}
+
+.monthlyChart .barLabel {
+  font-size: 10px;
+}
+
+.chartHint {
+  margin: 8px 0 0;
+  color: #777;
+  font-size: 12px;
+}
+
+.emptyChart {
+  min-height: 195px;
+  display: grid;
+  place-items: center;
+  color: #777;
+  font-size: 14px;
+}
+
+.completionCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 18px;
+  text-align: center;
+}
+
+.completionValue {
+  font-size: clamp(62px, 7vw, 94px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -5px;
+}
+
+.completionDivider {
+  width: 75%;
+  height: 1px;
+  margin: 18px 0;
+  background: #ccc;
+}
+
+.completionCard h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.completionCard > p {
+  margin: 6px 0 0;
+  color: #777;
+  font-size: 12px;
+}
+
+.completionDetails {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 20px;
+  color: #666;
+  font-size: 12px;
+}
+
+.errorMessage,
+.successMessage {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.errorMessage {
+  border: 1px solid #e4b6b6;
+  background: #fff5f5;
+  color: #a12626;
+}
+
+.successMessage {
+  justify-content: flex-start;
+  border: 1px solid #b9d9c2;
+  background: #f3fbf5;
+  color: #24683a;
+}
+
+.errorMessage button,
+.successMessage button {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.modalBackdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(0 0 0 / 45%);
+  overflow-y: auto;
+}
+
+.modal {
+  position: relative;
+  width: min(100%, 420px);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 32px;
+  border: 1px solid #e5e5e5;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 20px 70px rgb(0 0 0 / 15%);
+}
+
+.modalClose {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.modalClose:hover {
+  background: #f1f1f1;
+}
+
+.modalIcon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  background: #f0f0f0;
+  color: #171717;
+}
+
+.modal h2 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -0.6px;
+}
+
+.modal > p {
+  margin: 8px 0 24px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.modal label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.inputWithUnit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 15px;
+  border: 1px solid #ccc;
+  border-radius: 11px;
+}
+
+.inputWithUnit:focus-within {
+  border-color: #111;
+}
+
+.inputWithUnit input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #111;
+  font: inherit;
+}
+
+.inputWithUnit span {
+  color: #777;
+  font-size: 14px;
+}
+
+.modalSubmit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 30px;
+  background: #171717;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.modalSubmit:hover:not(:disabled) {
+  background: #333;
+}
+
+.modalSubmit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.savingIndicator {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px;
+  border: 1px solid #ddd;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 5px 25px rgb(0 0 0 / 8%);
+  color: #333;
+  font-size: 13px;
+}
+
+.loadingPage {
+  min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #777;
+}
+
+.loader {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1100px) {
+  .topSection {
+    grid-template-columns: 1fr;
+  }
+
+  .progressArea {
+    grid-template-columns: minmax(250px, 0.8fr) minmax(190px, 1fr);
+  }
+
+  .historyCard {
+    min-height: auto;
+  }
+
+  .overviewSection {
+    grid-template-columns: 1fr;
+  }
+
+  .completionCard {
+    min-height: 240px;
+  }
+
+  .logSection {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .logButtons {
+    width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding: 22px 15px 35px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .header h1 {
+    font-size: 29px;
+  }
+
+  .header p {
+    font-size: 14px;
+  }
+
+  .progressArea {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .ring {
+    width: min(78vw, 300px);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 18px 0 0;
+    border-top: 1px solid #dedede;
+    border-left: 0;
+  }
+
+  .statItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .statItem > svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .statItem strong {
+    font-size: 19px;
+  }
+
+  .statItem span {
+    font-size: 11px;
+  }
+
+  .historyCard {
+    padding: 18px 14px;
+  }
+
+  .historyHeader h2,
+  .logSection h2,
+  .overviewHeader h2 {
+    font-size: 22px;
+  }
+
+  .historyItem {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .historyList {
+    --timeline-center-inset: 22px;
+  }
+
+  .historyInfo {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .historyInfo > strong {
+    font-size: 12px;
+  }
+
+  .amountPill {
+    min-width: 75px;
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+
+  .historyActions {
+    gap: 4px;
+  }
+
+  .editButton,
+  .deleteButton {
+    width: 29px;
+    height: 29px;
+  }
+
+  .logSection {
+    padding: 17px;
+  }
+
+  .logButtons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .logButton {
+    min-height: 44px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .logButton svg {
+    display: none;
+  }
+
+  .overviewCard {
+    padding: 17px 12px;
+  }
+
+  .overviewHeader {
+    padding: 0 4px;
+  }
+
+  .periodSelect {
+    min-width: 105px;
+    height: 32px;
+    padding: 8px 10px;
+    background-position: right 10px center;
+    font-size: 12px;
+  }
+
+  .chart {
+    gap: 7px;
+    min-height: 170px;
+    padding: 0 2px;
+  }
+
+  .barTrack {
+    height: 105px;
+  }
+
+  .barPercentage {
+    font-size: 11px;
+  }
+
+  .barLabel {
+    font-size: 10px;
+  }
+
+  .monthlyChart {
+    grid-template-columns: repeat(31, minmax(17px, 1fr));
+    gap: 5px;
+    overflow-x: auto;
+  }
+
+  .monthlyChart .barTrack {
+    height: 105px;
+  }
+
+  .completionValue {
+    font-size: 70px;
+  }
+
+  .completionCard h3 {
+    font-size: 19px;
+  }
+
+  .modal {
+    padding: 27px 22px;
+  }
+
+  .savingIndicator {
+    right: 12px;
+    bottom: 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 300px) {
+  .historyItem {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+
+  .historyList {
+    --timeline-line-left: 11px;
+  }
+
+  .historyDot {
+    width: 14px;
+    height: 14px;
+  }
+
+  .historyInfo {
+    gap: 4px;
+  }
+
+  .historyInfo > strong {
+    font-size: 11px;
+  }
+
+  .amountPill {
+    min-width: 64px;
+    padding: 5px;
+    font-size: 10px;
+  }
+
+  .historyActions {
+    gap: 3px;
+  }
+
+  .editButton,
+  .deleteButton {
+    width: 23px;
+    height: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringProgress,
+  .barFill,
+  .page button {
+    transition: none;
+  }
+
+  .loader {
+    animation-duration: 2s;
+  }
+}
