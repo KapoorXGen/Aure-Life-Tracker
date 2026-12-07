@@ -75,6 +75,17 @@ const taskSchema = new Schema(
 );
 
 taskSchema.index({ userId: 1, sourceType: 1, sourceId: 1 });
+taskSchema.index(
+  { userId: 1, sourceId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      sourceType: "water",
+      sourceId: "daily-water-intake",
+    },
+    name: "unique_daily_water_task_per_user",
+  },
+);
 
 const Task = mongoose.models.Task || mongoose.model("Task", taskSchema);
 

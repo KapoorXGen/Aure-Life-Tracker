@@ -4,6 +4,7 @@ import { isAuthenticated } from "../middleware/auth.middleware.js";
 
 import {
   getWaterDashboard,
+  getWaterHistory,
   logWater,
   updateWaterGoal,
   deleteWaterLog,
@@ -17,6 +18,7 @@ router.use(isAuthenticated);
 
 router.get("/", getWaterDashboard);
 router.get("/overview", getWaterOverview);
+router.get("/history", getWaterHistory);
 router.post("/logs", logWater);
 router.patch("/goal", updateWaterGoal);
 router.patch("/logs/:id", updateWaterLog);

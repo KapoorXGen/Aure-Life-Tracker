@@ -1,0 +1,410 @@
+.page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 34px 48px;
+  color: #111;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #444;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: #000;
+}
+
+.backLink:focus-visible,
+.errorMessage a:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 4px;
+}
+
+.header {
+  margin: 28px 0 24px;
+}
+
+.eyebrow {
+  color: #777;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+}
+
+.header h1 {
+  margin: 6px 0 0;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.header p {
+  margin: 6px 0 0;
+  color: #666;
+  font-size: 15px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.summaryCard,
+.dayCard {
+  border: 1px solid #dedede;
+  border-radius: 17px;
+  background: #fff;
+}
+
+.summaryCard {
+  min-width: 0;
+  padding: 16px 18px;
+}
+
+.summaryCard > span {
+  display: block;
+  color: #777;
+  font-size: 13px;
+}
+
+.summaryCard strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 22px;
+  font-weight: 750;
+}
+
+.records {
+  display: grid;
+  gap: 12px;
+}
+
+.recordsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+
+.recordsHeader h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.recordsHeader > span {
+  color: #777;
+  font-size: 13px;
+}
+
+.dayCard {
+  min-width: 0;
+  padding: 18px 20px;
+}
+
+.dayHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.dayHeader > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dayHeader time {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.dayHeader > div > span {
+  color: #777;
+  font-size: 12px;
+}
+
+.dayPercentage {
+  flex-shrink: 0;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.intakeSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.intakeSummary strong {
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.intakeSummary div > span,
+.intakeSummary > span {
+  color: #666;
+  font-size: 13px;
+}
+
+.progressTrack {
+  height: 9px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ededed;
+}
+
+.progressFill {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: #171717;
+}
+
+.logList {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f5f5f5;
+  font-size: 13px;
+}
+
+.logDetails {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.logTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #555;
+  min-width: 0;
+}
+
+.logDetails > strong {
+  flex-shrink: 0;
+  font-weight: 650;
+}
+
+.logActions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.logActionButton {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #dedede;
+  border-radius: 9px;
+  background: #fff;
+  color: #444;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.logActionButton:hover:not(:disabled) {
+  border-color: #171717;
+  background: #171717;
+  color: #fff;
+}
+
+.logActionButton:focus-visible,
+.saveButton:focus-visible,
+.cancelButton:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: 2px;
+}
+
+.logActionButton:disabled,
+.saveButton:disabled,
+.cancelButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.editForm {
+  display: inline-flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.editInput {
+  width: 82px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+}
+
+.saveButton,
+.cancelButton {
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.saveButton {
+  border: 1px solid #171717;
+  background: #171717;
+  color: #fff;
+}
+
+.saveButton:hover:not(:disabled) {
+  border-color: #000;
+  background: #000;
+}
+
+.cancelButton {
+  border: 1px solid #dedede;
+  background: #fff;
+  color: #444;
+}
+
+.cancelButton:hover:not(:disabled) {
+  border-color: #171717;
+  background: #171717;
+  color: #fff;
+}
+
+.actionError {
+  margin: 0;
+  color: #8b2222;
+  font-size: 13px;
+}
+
+.emptyDay,
+.message {
+  color: #777;
+  font-size: 14px;
+}
+
+.emptyDay {
+  margin: 16px 0 0;
+}
+
+.message {
+  padding: 24px 0;
+}
+
+.errorMessage {
+  padding: 18px;
+  border: 1px solid #e6bcbc;
+  border-radius: 14px;
+  background: #fff7f7;
+  color: #8b2222;
+}
+
+.errorMessage p {
+  margin: 0 0 8px;
+}
+
+.errorMessage a {
+  color: inherit;
+  font-weight: 650;
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding: 22px 15px 35px;
+  }
+
+  .header {
+    margin: 22px 0 20px;
+  }
+
+  .header h1 {
+    font-size: 27px;
+  }
+
+  .header p {
+    font-size: 14px;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .summaryCard {
+    padding: 13px;
+  }
+
+  .summaryCard strong {
+    font-size: 19px;
+  }
+
+  .dayCard {
+    padding: 15px 13px;
+  }
+
+  .dayHeader time {
+    font-size: 14px;
+  }
+
+  .logItem {
+    padding: 9px;
+  }
+
+  .logDetails {
+    flex-wrap: wrap;
+  }
+
+  .editForm {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+}

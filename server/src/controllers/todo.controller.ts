@@ -27,10 +27,66 @@ const manualTaskFilter = (userId: string) => ({
   sourceType: "manual",
 });
 
+const DAILY_WATER_SOURCE_ID = "daily-water-intake";
+
+const isDuplicateKeyError = (error: unknown) =>
+  typeof error === "object" &&
+  error !== null &&
+  "code" in error &&
+  error.code === 11000;
+
+const consolidateWaterTodoTasks = async (userId: string) => {
+  const waterTasks = await Task.find({
+    userId,
+    sourceType: "water",
+  }).sort({ dueDate: -1, createdAt: -1 });
+
+  if (!waterTasks.length) return;
+
+  const taskToKeep =
+    waterTasks.find((task) => task.sourceId === DAILY_WATER_SOURCE_ID) ??
+    waterTasks[0];
+
+  if (taskToKeep.sourceId !== DAILY_WATER_SOURCE_ID) {
+    taskToKeep.sourceId = DAILY_WATER_SOURCE_ID;
+    taskToKeep.repeat = "Daily";
+
+    try {
+      await taskToKeep.save();
+    } catch (error) {
+      if (!isDuplicateKeyError(error)) throw error;
+
+      const canonicalTask = await Task.findOne({
+        userId,
+        sourceType: "water",
+        sourceId: DAILY_WATER_SOURCE_ID,
+      });
+
+      if (!canonicalTask) throw error;
+
+      await Task.deleteMany({
+        userId,
+        sourceType: "water",
+        _id: { $ne: canonicalTask._id },
+      });
+      return;
+    }
+  }
+
+  await Task.deleteMany({
+    userId,
+    sourceType: "water",
+    _id: { $ne: taskToKeep._id },
+  });
+};
+
 export const getTasks = async (req: Request, res: Response) => {
   try {
+    const userId = getUserId(req);
+    await consolidateWaterTodoTasks(userId);
+
     const tasks = await Task.find({
-      userId: getUserId(req),
+      userId,
     }).sort({ priority: -1, createdAt: -1 });
 
     return res.status(200).json({

@@ -24,6 +24,41 @@ interface SidebarProps {
   onToggle: () => void;
 }
 
+const dashboardRouteOrder = [
+  "/dashboard",
+  "/dashboard/todo",
+  "/dashboard/water-intake",
+  "/dashboard/nutrient-intake",
+  "/dashboard/workout",
+  "/dashboard/goals",
+  "/dashboard/studies",
+  "/dashboard/finance",
+  "/dashboard/investments",
+  "/dashboard/settings",
+];
+
+const getDashboardRouteIndex = (pathname: string) => {
+  let routeIndex = -1;
+
+  dashboardRouteOrder.forEach((route, index) => {
+    if (pathname === route || pathname.startsWith(`${route}/`)) {
+      routeIndex = index;
+    }
+  });
+
+  return routeIndex;
+};
+
+const setDashboardNavigationDirection = (from: string, to: string) => {
+  const fromIndex = getDashboardRouteIndex(from);
+  const toIndex = getDashboardRouteIndex(to);
+
+  if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) return;
+
+  document.documentElement.dataset.dashboardDirection =
+    toIndex > fromIndex ? "down" : "up";
+};
+
 const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
   const pathname = usePathname();
   const [isMobile, setIsMobile] = useState(false);
@@ -57,7 +92,19 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
     return () => window.removeEventListener("keydown", handleEscape);
   }, [isOpen, onToggle]);
 
-  const handleNavigation = () => {
+  useEffect(() => {
+    const handlePopState = () => {
+      setDashboardNavigationDirection(pathname, window.location.pathname);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [pathname]);
+
+  const handleNavigation = (targetPath: string) => {
+    setDashboardNavigationDirection(pathname, targetPath);
+
     if (isMobile && isOpen) onToggle();
   };
 
@@ -151,7 +198,7 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
                     href={item.href}
                     key={item.href}
                     className={`${styles.navItem} ${isActive ? styles.active : ""}`}
-                    onClick={handleNavigation}
+                    onClick={() => handleNavigation(item.href)}
                     aria-current={isActive ? "page" : undefined}
                   >
                     <Icon className={styles.navIcon} />

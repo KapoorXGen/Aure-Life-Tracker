@@ -1,8 +1,18 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
-  Droplet,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
+import {
+  CalendarDays,
+  Check,
+  ChevronDown,
   GlassWater,
   Target,
   ChartNoAxesColumnIncreasing,
@@ -63,6 +73,12 @@ type OverviewData = {
 type Period = "weekly" | "monthly" | "yearly";
 type ModalType = "custom" | "goal" | "edit" | null;
 
+const PERIOD_OPTIONS: ReadonlyArray<{ value: Period; label: string }> = [
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
+  { value: "yearly", label: "Yearly" },
+];
+
 const getLocalDate = () => {
   const now = new Date();
 
@@ -87,6 +103,7 @@ export default function WaterIntakePage() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [period, setPeriod] = useState<Period>("weekly");
+  const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -98,6 +115,13 @@ export default function WaterIntakePage() {
 
   const [editingLog, setEditingLog] = useState<WaterLog | null>(null);
   const [editAmount, setEditAmount] = useState("");
+
+  const selectedPeriodLabel =
+    PERIOD_OPTIONS.find((option) => option.value === period)?.label ?? "Weekly";
+
+  const periodDropdownRef = useRef<HTMLDivElement>(null);
+  const periodTriggerRef = useRef<HTMLButtonElement>(null);
+  const periodOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const loadDashboard = useCallback(async () => {
     const response = await fetch(`${API_BASE_URL}/water?date=${today}`, {
@@ -145,6 +169,70 @@ export default function WaterIntakePage() {
   useEffect(() => {
     refreshData();
   }, [refreshData]);
+
+  useEffect(() => {
+    if (!periodMenuOpen) return;
+
+    const handleOutsidePointerDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !periodDropdownRef.current?.contains(event.target)
+      ) {
+        setPeriodMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPeriodMenuOpen(false);
+        periodTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsidePointerDown);
+    document.addEventListener("keydown", handleEscape);
+
+    const selectedIndex = PERIOD_OPTIONS.findIndex(
+      (option) => option.value === period,
+    );
+    periodOptionRefs.current[selectedIndex]?.focus();
+
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsidePointerDown);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [period, periodMenuOpen]);
+
+  const handlePeriodMenuKeyDown = (
+    event: ReactKeyboardEvent<HTMLDivElement>,
+  ) => {
+    const activeIndex = periodOptionRefs.current.findIndex(
+      (option) => option === document.activeElement,
+    );
+    const currentIndex = Math.max(activeIndex, 0);
+    let nextIndex: number;
+
+    switch (event.key) {
+      case "ArrowDown":
+        nextIndex = (currentIndex + 1) % PERIOD_OPTIONS.length;
+        break;
+      case "ArrowUp":
+        nextIndex =
+          (currentIndex - 1 + PERIOD_OPTIONS.length) % PERIOD_OPTIONS.length;
+        break;
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = PERIOD_OPTIONS.length - 1;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    periodOptionRefs.current[nextIndex]?.focus();
+  };
 
   const logWater = async (amountMl: number) => {
     if (!Number.isSafeInteger(amountMl) || amountMl < 1) return;
@@ -241,6 +329,7 @@ export default function WaterIntakePage() {
           },
           body: JSON.stringify({
             amountMl: amount,
+            currentDate: today,
           }),
         },
       );
@@ -273,6 +362,12 @@ export default function WaterIntakePage() {
         {
           method: "DELETE",
           credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            currentDate: today,
+          }),
         },
       );
 
@@ -375,7 +470,6 @@ export default function WaterIntakePage() {
             </svg>
 
             <div className={styles.ringContent}>
-              <Droplet size={38} strokeWidth={1.8} />
               <strong>{formatLitres(dashboard?.totalMl ?? 0)}</strong>
               <span>of {formatLitres(dashboard?.goal.targetMl ?? 2500)}</span>
               <button
@@ -528,16 +622,82 @@ export default function WaterIntakePage() {
           <div className={styles.overviewHeader}>
             <h2>Overview</h2>
 
-            <select
-              value={period}
-              onChange={(event) => setPeriod(event.target.value as Period)}
-              className={styles.periodSelect}
-              aria-label="Overview period"
+            <div
+              className={styles.periodDropdown}
+              ref={periodDropdownRef}
+              onBlur={(event) => {
+                if (
+                  event.relatedTarget instanceof Node &&
+                  !event.currentTarget.contains(event.relatedTarget)
+                ) {
+                  setPeriodMenuOpen(false);
+                }
+              }}
             >
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-              <option value="yearly">Yearly</option>
-            </select>
+              <button
+                ref={periodTriggerRef}
+                type="button"
+                className={styles.periodSelect}
+                aria-label={`Overview period: ${selectedPeriodLabel}`}
+                aria-haspopup="menu"
+                aria-expanded={periodMenuOpen}
+                aria-controls="water-intake-period-menu"
+                onClick={() => setPeriodMenuOpen((isOpen) => !isOpen)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown" && !periodMenuOpen) {
+                    event.preventDefault();
+                    setPeriodMenuOpen(true);
+                  }
+                }}
+              >
+                <span>{selectedPeriodLabel}</span>
+                <ChevronDown
+                  size={15}
+                  className={
+                    periodMenuOpen ? styles.periodChevronOpen : undefined
+                  }
+                  aria-hidden="true"
+                />
+              </button>
+
+              {periodMenuOpen && (
+                <div
+                  id="water-intake-period-menu"
+                  className={styles.periodMenu}
+                  role="menu"
+                  aria-label="Overview period"
+                  onKeyDown={handlePeriodMenuKeyDown}
+                >
+                  {PERIOD_OPTIONS.map((option, index) => (
+                    <button
+                      ref={(element) => {
+                        periodOptionRefs.current[index] = element;
+                      }}
+                      key={option.value}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={period === option.value}
+                      className={`${styles.periodOption} ${
+                        period === option.value
+                          ? styles.periodOptionSelected
+                          : ""
+                      }`}
+                      onClick={() => {
+                        setPeriod(option.value);
+                        setPeriodMenuOpen(false);
+                        periodTriggerRef.current?.focus();
+                      }}
+                    >
+                      <CalendarDays size={16} aria-hidden="true" />
+                      <span>{option.label}</span>
+                      {period === option.value && (
+                        <Check size={15} aria-hidden="true" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {bars.length ? (
@@ -555,12 +715,31 @@ export default function WaterIntakePage() {
                   3,
                   Math.min(100, (bar.completionPercentage / chartMax) * 100),
                 );
-
-                return (
-                  <div
-                    className={styles.barColumn}
-                    key={`${bar.startDate}-${index}`}
-                  >
+                const canViewRecord = bar.startDate <= today;
+                const historyEndDate =
+                  bar.endDate > today ? today : bar.endDate;
+                const dateLabel = new Date(
+                  `${bar.startDate}T00:00:00.000Z`,
+                ).toLocaleDateString("en-IN", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "UTC",
+                });
+                const historyDateLabel =
+                  bar.startDate === historyEndDate
+                    ? dateLabel
+                    : `${dateLabel} through ${new Date(
+                        `${historyEndDate}T00:00:00.000Z`,
+                      ).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      })}`;
+                const barContent = (
+                  <>
                     {period !== "monthly" && (
                       <strong className={styles.barPercentage}>
                         {bar.completionPercentage}%
@@ -580,7 +759,31 @@ export default function WaterIntakePage() {
                         ? new Date(`${bar.startDate}T00:00:00`).getDate()
                         : bar.label}
                     </span>
-                  </div>
+                  </>
+                );
+
+                if (!canViewRecord) {
+                  return (
+                    <div
+                      className={styles.barColumn}
+                      key={`${bar.startDate}-${index}`}
+                      aria-label={`${bar.label}: upcoming`}
+                    >
+                      {barContent}
+                    </div>
+                  );
+                }
+
+                return (
+                  <Link
+                    className={`${styles.barColumn} ${styles.barColumnLink}`}
+                    href={`/dashboard/water-intake/history/${bar.startDate}/${historyEndDate}`}
+                    key={`${bar.startDate}-${index}`}
+                    aria-label={`View water intake record for ${historyDateLabel}`}
+                    title={`View water intake record for ${historyDateLabel}`}
+                  >
+                    {barContent}
+                  </Link>
                 );
               })}
             </div>
