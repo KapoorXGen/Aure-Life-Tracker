@@ -18,6 +18,7 @@
 }
 
 .dashboardPageSurface {
+  position: relative;
   box-sizing: border-box;
   min-height: calc(100% + 72px);
   margin-top: -72px;

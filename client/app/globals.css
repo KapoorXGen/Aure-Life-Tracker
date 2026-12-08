@@ -20,22 +20,22 @@ body {
 }
 
 :root .appDropdown {
-  height: 44px;
-  min-height: 44px;
-  padding: 0 40px 0 14px;
-  border: 1px solid #222;
-  border-radius: 15px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 36px 0 13px;
+  border: 1px solid #cfcfcf;
+  border-radius: 20px;
   appearance: none;
   -webkit-appearance: none;
   background-color: #fff;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23111' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 14px center;
+  background-position: right 12px center;
   background-size: 14px;
   color: #111;
   font: inherit;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 

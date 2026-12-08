@@ -1,8 +1,8 @@
 .date {
-  position: fixed;
+  position: absolute;
   top: 24px;
   right: 24px;
-  z-index: 101;
+  z-index: 2;
   min-height: 36px;
   display: flex;
   align-items: center;
