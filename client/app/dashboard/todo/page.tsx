@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import {
+  Apple,
   Laptop,
   BookOpen,
   Code2,
@@ -26,6 +27,13 @@ import TaskItem from "../../../components/ui/TaskItem";
 import AddTaskModal, {
   type TaskFormData,
 } from "../../../components/ui/AddTaskModal";
+import { useCurrentUser } from "@/components/dashboard/CurrentUserContext";
+import {
+  STUDIES_STORAGE_KEY_PREFIX,
+  parseStudiesState,
+  taskTargetLabel,
+} from "@/components/studies/utils";
+import type { StudyDailyRecord } from "@/components/studies/types";
 
 interface Task {
   id: string;
@@ -38,7 +46,7 @@ interface Task {
   completedDate?: string;
   repeat: "Once" | "Daily" | "Custom";
   dueDate: string;
-  sourceType: "manual" | "water" | "workout" | "nutrition";
+  sourceType: "manual" | "water" | "workout" | "nutrition" | "studies";
 }
 
 interface ApiTask {
@@ -59,6 +67,19 @@ interface ApiResponse<T> {
   message?: string;
   tasks?: T[];
   task?: T;
+}
+
+interface NutritionTodoResponse {
+  success: boolean;
+  message?: string;
+  profile: {
+    goals: {
+      calories: number;
+    } | null;
+  };
+  totals: {
+    calories: number;
+  };
 }
 
 type TaskFilter = "Today" | "Upcoming";
@@ -99,14 +120,18 @@ const mapApiTask = (apiTask: ApiTask): Task => ({
 });
 
 const TodoPage = () => {
+  const user = useCurrentUser();
   const [activeFilter, setActiveFilter] = useState<TaskFilter>("Today");
   const [taskList, setTaskList] = useState<Task[]>([]);
+  const [linkedTasks, setLinkedTasks] = useState<Task[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
+  const [isModulesLoading, setIsModulesLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [moduleErrorMessage, setModuleErrorMessage] = useState("");
 
   const today = getLocalDate();
 
@@ -154,6 +179,124 @@ const TodoPage = () => {
     fetchTasks();
   }, []);
 
+  useEffect(() => {
+    let isActive = true;
+
+    const loadModuleTasks = async () => {
+      setIsModulesLoading(true);
+      setLinkedTasks([]);
+      setModuleErrorMessage("");
+      const moduleTasks: Task[] = [];
+      const moduleErrors: string[] = [];
+
+      try {
+        if (user?.id) {
+          const savedStudies = window.localStorage.getItem(
+            `${STUDIES_STORAGE_KEY_PREFIX}:${user.id}`,
+          );
+          if (savedStudies) {
+            const studies = parseStudiesState(savedStudies);
+            const activePlan = studies.plans.find(
+              (plan) => plan.status === "active" && plan.endDate >= today,
+            );
+
+            if (activePlan) {
+              const isFuturePlan = activePlan.startDate > today;
+              moduleTasks.push(
+                ...activePlan.tasks.map((task): Task => {
+                  const record = studies.records.find(
+                    (item: StudyDailyRecord) =>
+                      item.planId === activePlan.id &&
+                      item.taskId === task.id &&
+                      item.date === today,
+                  );
+                  const completed = Boolean(
+                    !isFuturePlan && record?.status === "completed",
+                  );
+
+                  return {
+                    id: `study:${activePlan.id}:${task.id}`,
+                    title: task.name,
+                    category: "Study",
+                    time: taskTargetLabel(task),
+                    priority: 2,
+                    icon: categoryIcons.Study,
+                    completed,
+                    completedDate: completed ? today : "",
+                    repeat: isFuturePlan ? "Once" : "Daily",
+                    dueDate: isFuturePlan ? activePlan.startDate : today,
+                    sourceType: "studies",
+                  };
+                }),
+              );
+            }
+          }
+        }
+      } catch (error) {
+        moduleErrors.push(
+          reportApiFailure(
+            "Loading study tasks failed",
+            error,
+            "Unable to load study plan tasks.",
+          ),
+        );
+      }
+
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/nutrition?date=${today}`,
+          { credentials: "include" },
+        );
+        const data: NutritionTodoResponse = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "Unable to load nutrition data.");
+        }
+
+        if (!Number.isFinite(data.totals.calories) || data.totals.calories < 0) {
+          throw new Error("Nutrition data has an invalid calorie total.");
+        }
+
+        const calorieGoal = data.profile.goals?.calories;
+        if (calorieGoal && calorieGoal > 0) {
+          const completed = data.totals.calories >= calorieGoal;
+          moduleTasks.push({
+            id: `nutrition:${today}`,
+            title: "Complete Nutrition",
+            category: "Health",
+            time: `${data.totals.calories.toLocaleString("en-IN")} / ${calorieGoal.toLocaleString("en-IN")} kcal`,
+            priority: 2,
+            icon: Apple,
+            completed,
+            completedDate: completed ? today : "",
+            repeat: "Daily",
+            dueDate: today,
+            sourceType: "nutrition",
+          });
+        }
+      } catch (error) {
+        moduleErrors.push(
+          reportApiFailure(
+            "Loading nutrition task failed",
+            error,
+            "Unable to load your nutrition goal.",
+          ),
+        );
+      }
+
+      if (isActive) {
+        setLinkedTasks(moduleTasks);
+        setModuleErrorMessage(moduleErrors.join(" "));
+        setIsModulesLoading(false);
+      }
+    };
+
+    void loadModuleTasks();
+    return () => {
+      isActive = false;
+    };
+  }, [today, user?.id]);
+
   // Check task completion
   const isTaskCompleted = (task: Task): boolean => {
     if (task.repeat === "Daily") {
@@ -164,7 +307,11 @@ const TodoPage = () => {
   };
 
   // Today's tasks
-  const todayTasks = taskList
+  const allTasks = [...taskList, ...linkedTasks].sort(
+    (left, right) => right.priority - left.priority,
+  );
+
+  const todayTasks = allTasks
     .filter((task) => {
       if (task.sourceType === "workout") return task.dueDate === today;
       return task.repeat === "Daily" || !task.dueDate || task.dueDate <= today;
@@ -172,7 +319,7 @@ const TodoPage = () => {
     .sort((a, b) => b.priority - a.priority);
 
   // Upcoming tasks
-  const upcomingTasks = taskList
+  const upcomingTasks = allTasks
     .filter((task) => {
       if (task.sourceType === "workout") return task.dueDate > today;
       return task.repeat === "Daily" || task.dueDate > today;
@@ -442,9 +589,14 @@ const TodoPage = () => {
             {errorMessage}
           </p>
         )}
+        {moduleErrorMessage && (
+          <p role="alert" className={styles.emptyState}>
+            {moduleErrorMessage}
+          </p>
+        )}
 
         <div className={styles.taskList}>
-          {isLoading ? (
+          {isLoading || isModulesLoading ? (
             <div className={styles.emptyState}>
               <h3>Loading tasks...</h3>
             </div>
