@@ -198,6 +198,7 @@
 .taskList {
   flex: 1;
   min-height: 0;
+  max-height: 320px;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -318,12 +319,12 @@
     min-height: 0;
     padding: 14px 10px;
     border-radius: 19px;
-    overflow: visible;
+    overflow: hidden;
   }
 
   .taskList {
-    flex: 0 0 auto;
-    overflow: visible;
+    flex: 0 1 auto;
+    overflow-y: auto;
   }
 
   .taskHeader h2 {

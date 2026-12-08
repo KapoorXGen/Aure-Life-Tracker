@@ -119,6 +119,20 @@ const mapApiTask = (apiTask: ApiTask): Task => ({
   sourceType: apiTask.sourceType || "manual",
 });
 
+const deduplicateWorkoutTasks = (tasks: Task[]): Task[] => {
+  const seenTitles = new Set<string>();
+
+  return tasks.filter((task) => {
+    if (task.sourceType !== "workout") return true;
+
+    const title = task.title.trim().toLowerCase();
+    if (seenTitles.has(title)) return false;
+
+    seenTitles.add(title);
+    return true;
+  });
+};
+
 const TodoPage = () => {
   const user = useCurrentUser();
   const [activeFilter, setActiveFilter] = useState<TaskFilter>("Today");
@@ -264,7 +278,7 @@ const TodoPage = () => {
             id: `nutrition:${today}`,
             title: "Complete Nutrition",
             category: "Health",
-            time: `${data.totals.calories.toLocaleString("en-IN")} / ${calorieGoal.toLocaleString("en-IN")} kcal`,
+            time: "—",
             priority: 2,
             icon: Apple,
             completed,
@@ -311,20 +325,28 @@ const TodoPage = () => {
     (left, right) => right.priority - left.priority,
   );
 
-  const todayTasks = allTasks
-    .filter((task) => {
-      if (task.sourceType === "workout") return task.dueDate === today;
-      return task.repeat === "Daily" || !task.dueDate || task.dueDate <= today;
-    })
-    .sort((a, b) => b.priority - a.priority);
+  const sortTasks = (left: Task, right: Task) =>
+    right.priority - left.priority ||
+    (left.dueDate || "").localeCompare(right.dueDate || "");
+
+  const todayTasks = deduplicateWorkoutTasks(
+    allTasks
+      .filter((task) => {
+        if (task.sourceType === "workout") return task.dueDate === today;
+        return task.repeat === "Daily" || !task.dueDate || task.dueDate <= today;
+      })
+      .sort(sortTasks),
+  );
 
   // Upcoming tasks
-  const upcomingTasks = allTasks
-    .filter((task) => {
-      if (task.sourceType === "workout") return task.dueDate > today;
-      return task.repeat === "Daily" || task.dueDate > today;
-    })
-    .sort((a, b) => b.priority - a.priority);
+  const upcomingTasks = deduplicateWorkoutTasks(
+    allTasks
+      .filter((task) => {
+        if (task.sourceType === "workout") return task.dueDate > today;
+        return task.repeat === "Daily" || task.dueDate > today;
+      })
+      .sort(sortTasks),
+  );
 
   const filteredTasks = activeFilter === "Today" ? todayTasks : upcomingTasks;
 
