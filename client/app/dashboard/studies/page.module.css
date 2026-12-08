@@ -82,8 +82,8 @@
 .card {
   min-width: 0;
   padding: 17px 19px;
-  border: 1px solid #e4e4e4;
-  border-radius: 17px;
+  border: 1px solid #dedede;
+  border-radius: 19px;
   background: #fff;
 }
 

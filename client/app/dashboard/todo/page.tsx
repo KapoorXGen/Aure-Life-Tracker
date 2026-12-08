@@ -519,7 +519,7 @@ const TodoPage = () => {
   };
 
   return (
-    <main className={styles.todoPage}>
+    <main className={`${styles.todoPage} aurePage`}>
       <section className={styles.overview}>
         <div className={styles.pageHeading}>
           <h1>Today&apos;s Tasks</h1>

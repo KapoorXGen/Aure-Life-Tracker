@@ -715,19 +715,6 @@ export default function WaterIntakePage() {
 
           <h3>{periodTitle}</h3>
           <p>Daily goal achievement</p>
-
-          <div className={styles.completionDetails}>
-            <span>
-              {formatLitres(overview?.summary.totalIntakeMl ?? 0)} consumed
-            </span>
-            <span>
-              {formatLitres(overview?.summary.averageDailyIntakeMl ?? 0)} daily
-              average
-            </span>
-            <span>
-              {overview?.summary.completedDays ?? 0} goal days achieved
-            </span>
-          </div>
         </aside>
       </section>
 

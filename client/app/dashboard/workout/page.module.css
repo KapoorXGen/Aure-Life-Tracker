@@ -1,8 +1,8 @@
 .workoutPage {
-  width: min(100%, 1260px);
+  width: min(100%, 1600px);
   min-height: 100%;
   margin: 0 auto;
-  padding: 0 28px 28px;
+  padding: 0 34px 48px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -104,8 +104,8 @@
 .card {
   min-width: 0;
   padding: 20px 22px;
-  border: 1px solid #e3e3e3;
-  border-radius: 18px;
+  border: 1px solid #dedede;
+  border-radius: 19px;
   background: #fff;
 }
 

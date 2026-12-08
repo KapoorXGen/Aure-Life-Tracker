@@ -488,7 +488,7 @@ export default function Dashboard() {
 
   return (
     <main className={styles.dashboard}>
-      <header className={styles.header}>
+      <header className={`${styles.header} aureHeader`}>
         <div>
           <h1>Good Evening, {firstName}</h1>
           <p>Here&apos;s your day at a glance.</p>
@@ -518,9 +518,7 @@ export default function Dashboard() {
                 />
               </svg>
               <div className={styles.ringLabel}>
-                <CheckCircle2 size={17} strokeWidth={2} />
                 <strong>{dailyCompletionPercentage}%</strong>
-                <span>Daily Completion</span>
               </div>
             </div>
 
@@ -580,8 +578,10 @@ export default function Dashboard() {
         </article>
       </section>
 
-      <section className={styles.modulesSection} aria-labelledby="modules-title">
-        <h2 id="modules-title">Modules at a Glance</h2>
+      <section
+        className={styles.modulesSection}
+        aria-label="Module progress"
+      >
         <div className={styles.modulesGrid}>
           {modulePercentages.map((module) => {
             const Icon =

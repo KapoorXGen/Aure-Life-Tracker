@@ -142,9 +142,9 @@ const WorkoutPlansPage = () => {
   };
 
   return (
-    <main className={styles.plansPage}>
+    <main className={`${styles.plansPage} aurePage`}>
       <DashboardDate date={today} />
-      <header className={styles.pageHeader}>
+      <header className={`${styles.pageHeader} aureHeader`}>
         <Link className={styles.backLink} href="/dashboard/workout">
           <ArrowLeft aria-hidden="true" />
           Today&apos;s workout

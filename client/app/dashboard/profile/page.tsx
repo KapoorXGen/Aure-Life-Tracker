@@ -162,7 +162,7 @@ const ProfilePage = () => {
   };
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} aurePage`}>
       <header className={styles.topbar}>
         {logoutError && (
           <p className={styles.logoutError} role="alert">
@@ -180,7 +180,7 @@ const ProfilePage = () => {
         </button>
       </header>
 
-      <section className={styles.heading}>
+      <section className={`${styles.heading} aureHeading`}>
         <h1>Profile</h1>
         <p>Your overview, progress, and success insights based on your lifestyle data.</p>
       </section>

@@ -1,6 +1,10 @@
 .page {
+  width: 100%;
+  max-width: 1600px;
   min-height: 100%;
-  padding: 0 18px 32px;
+  margin: 0 auto;
+  padding: 0 34px 48px;
+  box-sizing: border-box;
   color: #080808;
   background: #ffffff;
 }
@@ -55,9 +59,9 @@
 
 .heading h1 {
   margin: 0 0 5px;
-  font-size: clamp(32px, 3vw, 40px);
+  font-size: clamp(28px, 3vw, 38px);
   font-weight: 750;
-  letter-spacing: -0.045em;
+  letter-spacing: -1.4px;
   line-height: 1.1;
 }
 
@@ -75,8 +79,8 @@
 
 .card {
   min-width: 0;
-  border: 1px solid #e2e4e8;
-  border-radius: 21px;
+  border: 1px solid #dedede;
+  border-radius: 19px;
   background: #ffffff;
 }
 

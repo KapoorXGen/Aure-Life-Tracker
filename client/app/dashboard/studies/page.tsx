@@ -428,7 +428,7 @@ const StudiesPage = () => {
 
   if (!user?.id || loadedStorageKey !== storageKey) {
     return (
-      <main className={styles.studiesPage}>
+      <main className={`${styles.studiesPage} aurePage`}>
         <DashboardDate date={today} />
         <div className={styles.loadingPanel}>Loading your study plans...</div>
       </main>
@@ -436,9 +436,9 @@ const StudiesPage = () => {
   }
 
   return (
-    <main className={styles.studiesPage}>
+    <main className={`${styles.studiesPage} aurePage`}>
       <DashboardDate date={today} />
-      <header className={styles.pageHeader}>
+      <header className={`${styles.pageHeader} aureHeader`}>
         <div>
           <h1>Studies</h1>
           <p>Plan, execute, and track your learning and personal growth.</p>

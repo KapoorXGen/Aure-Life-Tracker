@@ -583,7 +583,7 @@ export default function NutrientIntakePage() {
 
   if (loading && !dashboard) {
     return (
-      <main className={styles.loadingPage}>
+      <main className={`${styles.loadingPage} aurePage`}>
         <LoaderCircle className={styles.loader} size={28} />
         <p>Loading your nutrition...</p>
       </main>
@@ -591,8 +591,8 @@ export default function NutrientIntakePage() {
   }
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
+    <main className={`${styles.page} aurePage`}>
+      <header className={`${styles.header} aureHeader`}>
         <div>
           <h1>Today’s Nutrition</h1>
           <p>Track your macros, nutrients and stay in balance.</p>

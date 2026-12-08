@@ -44,6 +44,114 @@ body {
   outline-offset: 3px;
 }
 
+/* Shared AURE page styling aligned with the Water Intake master page */
+:root .aurePage {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 34px 48px;
+  color: #111;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+:root .aureHeader h1,
+:root .aureHeading h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -1.4px;
+}
+
+:root .aureHeader p,
+:root .aureHeading p {
+  margin: 5px 0 0;
+  color: #555;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+:root .aureCard {
+  border: 1px solid #dedede;
+  border-radius: 19px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+:root .aureButton {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid #111;
+  border-radius: 30px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+:root .aureButton:hover:not(:disabled) {
+  border-color: #333;
+  background: #333;
+  color: #fff;
+}
+
+:root .aurePlaceholder {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 24px;
+  border: 1px solid #dedede;
+  border-radius: 19px;
+  background: #fff;
+}
+
+:root .aurePlaceholder h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+
+:root .aurePlaceholder p {
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+}
+
+@media (max-width: 850px) {
+  :root .aurePage {
+    padding: 0 22px 36px;
+  }
+}
+
+@media (max-width: 700px), (max-width: 560px) {
+  :root .aurePage {
+    padding: 0 15px 30px;
+  }
+
+  :root .aureHeader h1,
+  :root .aureHeading h1 {
+    font-size: 29px;
+  }
+
+  :root .aureHeader p,
+  :root .aureHeading p {
+    font-size: 14px;
+  }
+}
+
 ::view-transition {
   background-color: #000;
 }

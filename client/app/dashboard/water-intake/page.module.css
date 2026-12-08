@@ -617,16 +617,6 @@
   font-size: 12px;
 }
 
-.completionDetails {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-top: 20px;
-  color: #666;
-  font-size: 12px;
-}
-
 .errorMessage,
 .successMessage {
   display: flex;
@@ -1340,11 +1330,6 @@
     font-size: 10px;
   }
 
-  .completionDetails {
-    gap: 3px;
-    margin-top: 8px;
-    font-size: 10px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

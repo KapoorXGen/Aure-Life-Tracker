@@ -220,7 +220,7 @@ const WorkoutPage = () => {
   const thisWeekPercent = weekSummary?.completionPercentage ?? 0;
 
   return (
-    <main className={styles.workoutPage}>
+    <main className={`${styles.workoutPage} aurePage`}>
       <DashboardDate date={today} />
       <header className={styles.pageHeader}>
         <div className={styles.pageIntro}>
