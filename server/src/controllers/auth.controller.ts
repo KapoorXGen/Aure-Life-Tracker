@@ -83,15 +83,38 @@ export const registerUser = async (req: Request, res: Response) => {
             passwordHash,
         });
 
-        // 10. Send success response
-        return res.status(201).json({
-            success: true,
-            message: "User registered successfully.",
-            user: {
-                id: newUser._id,
-                fullName: newUser.fullName,
-                email: newUser.email,
-            },
+        req.session.regenerate((error) => {
+            if (error) {
+                console.error("Session regeneration error:", error);
+
+                return res.status(500).json({
+                    success: false,
+                    message: "Account created, but failed to create session. Please log in.",
+                });
+            }
+
+            req.session.userId = newUser._id.toString();
+
+            req.session.save((error) => {
+                if (error) {
+                    console.error("Session save error:", error);
+
+                    return res.status(500).json({
+                        success: false,
+                        message: "Account created, but failed to create session. Please log in.",
+                    });
+                }
+
+                return res.status(201).json({
+                    success: true,
+                    message: "User registered successfully.",
+                    user: {
+                        id: newUser._id,
+                        fullName: newUser.fullName,
+                        email: newUser.email,
+                    },
+                });
+            });
         });
 
     } catch (error) {

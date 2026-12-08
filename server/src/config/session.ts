@@ -1,18 +1,22 @@
 import session from "express-session";
 import MongoStore from "connect-mongo";
 
+const SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 30;
+
 const sessionConfig = session({
     secret: process.env.SESSION_SECRET!,
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
         mongoUrl: process.env.MONGODB_URI!,
+        ttl: SESSION_DURATION_MS / 1000,
     }),
+    rolling: true,
     cookie: {
         httpOnly: true,
         secure: false,
         sameSite: "lax",
-        maxAge: 1000 * 60 * 60 * 24 * 7,
+        maxAge: SESSION_DURATION_MS,
     },
 });
 

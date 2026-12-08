@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Lock, Mail } from "lucide-react";
 
 import EmailInput from "@/components/ui/EmailInput";
@@ -22,6 +23,7 @@ gsap.registerPlugin(useGSAP, SplitText);
 const loginDescription = "Log in to your account to continue and access your services.";
 
 const Login = () => {
+    const router = useRouter();
     const loginDescriptionRef = useRef<HTMLParagraphElement>(null);
 
     useGSAP(() => {
@@ -120,7 +122,7 @@ const Login = () => {
                 return;
             }
 
-            console.log("Login successful:", data);
+            router.replace("/dashboard");
         }
 
         catch (error) {

@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { SplitText } from "gsap/SplitText";
@@ -9,15 +10,36 @@ import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 
 import styles from "./page.module.css";
 import ImageTrail from "@/components/ImageTrail/ImageTrail";
+import API_BASE_URL from "@/lib/api";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrambleTextPlugin);
 
 const MOTTO = "BECOME THE PERSON YOU PROMISED YOURSELF YOU WOULD BE.";
 
 export default function Home() {
+  const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const mottoRef = useRef<HTMLParagraphElement>(null);
   const buttonRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/auth/me`, {
+          credentials: "include",
+          cache: "no-store",
+        });
+
+        if (response.ok) {
+          router.replace("/dashboard");
+        }
+      } catch (error) {
+        console.error("Session check error:", error);
+      }
+    };
+
+    void checkSession();
+  }, [router]);
 
   // Homepage entrance timeline
   useGSAP(() => {

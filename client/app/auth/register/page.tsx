@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { UserRound, Mail, Lock } from "lucide-react";
 
 import EmailInput from "@/components/ui/EmailInput";
@@ -20,6 +21,7 @@ import API_BASE_URL from "@/lib/api";
 gsap.registerPlugin(useGSAP, SplitText);
 
 const Register = () => {
+    const router = useRouter();
 
     const registerDescriptionRef = useRef<HTMLParagraphElement>(null);
 
@@ -140,6 +142,7 @@ const Register = () => {
                 headers: {
                     "Content-Type": "application/json",
                 },
+                credentials: "include",
                 body: JSON.stringify({
                     fullName: fullName.trim(),
                     email: email.trim(),
@@ -155,7 +158,7 @@ const Register = () => {
                 return;
             }
 
-            console.log("Registration successful:", data);
+            router.replace("/dashboard");
 
         } catch (error) {
             console.error("Registration error:", error);
