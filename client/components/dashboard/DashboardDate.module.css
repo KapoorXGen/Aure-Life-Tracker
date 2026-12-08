@@ -1,0 +1,13 @@
+.date {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 101;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  color: #777;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}

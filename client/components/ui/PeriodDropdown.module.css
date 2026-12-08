@@ -1,0 +1,100 @@
+.dropdown {
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+}
+
+.dropdown .trigger {
+  min-width: 144px;
+  height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1px solid #222;
+  border-radius: 15px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: normal;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdown .trigger:hover:not(:disabled) {
+  border-color: #222;
+  background: #fff;
+  color: #111;
+}
+
+.dropdown .trigger:focus {
+  outline: none;
+}
+
+.dropdown .trigger:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #555;
+}
+
+.trigger > svg {
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 20;
+  min-width: 156px;
+  padding: 5px;
+  border: 1px solid #dedede;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 14%);
+}
+
+.dropdown .option {
+  width: 100%;
+  min-height: 38px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #222;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: normal;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option + .option {
+  margin-top: 2px;
+}
+
+.optionSelected {
+  background: #f0f0f0;
+}
+
+.dropdown .option:hover:not(:disabled) {
+  background: #f0f0f0;
+  color: #111;
+}
+
+.dropdown .option:focus-visible {
+  outline: 2px solid #555;
+  outline-offset: -2px;
+}
