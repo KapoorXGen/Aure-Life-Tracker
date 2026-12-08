@@ -115,6 +115,7 @@ const AddTaskModal = ({
               <label htmlFor="taskCategory">Category</label>
 
               <select
+                className="appDropdown"
                 id="taskCategory"
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
@@ -152,6 +153,7 @@ const AddTaskModal = ({
               <label htmlFor="taskRepeat">Repeat</label>
 
               <select
+                className="appDropdown"
                 id="taskRepeat"
                 value={repeat}
                 onChange={(event) =>

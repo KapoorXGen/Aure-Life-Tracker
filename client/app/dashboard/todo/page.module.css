@@ -27,11 +27,13 @@
   min-width: 0;
 }
 
-.date {
-  margin: 0 0 6px;
-  color: #777777;
-  font-size: 13px;
-  font-weight: 400;
+.overviewRight {
+  width: 50%;
+  max-width: 745px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .pageHeading h1 {
@@ -57,8 +59,8 @@
 
 /* Progress Card */
 .progressCard {
-  width: 50%;
-  max-width: 745px;
+  width: 100%;
+  max-width: none;
   min-height: 132px;
   box-sizing: border-box;
   padding: 18px 28px;
@@ -196,17 +198,12 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: #aaaaaa transparent;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 
 .taskList::-webkit-scrollbar {
-  width: 6px;
-}
-
-.taskList::-webkit-scrollbar-thumb {
-  background-color: #aaaaaa;
-  border-radius: 10px;
+  display: none;
 }
 
 /* Empty State */
@@ -238,6 +235,11 @@
   }
 
   .progressCard {
+    width: 100%;
+    max-width: none;
+  }
+
+  .overviewRight {
     width: 100%;
     max-width: none;
   }

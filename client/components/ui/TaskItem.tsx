@@ -80,6 +80,7 @@ const TaskItem = ({
 
           <button
             type="button"
+            className={styles.deleteAction}
             aria-label={`Delete ${title}`}
             onClick={() => onDelete(id)}
           >

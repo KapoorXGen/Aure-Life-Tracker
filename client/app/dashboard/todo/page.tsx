@@ -17,7 +17,9 @@ import {
 import styles from "./page.module.css";
 
 import API_BASE_URL from "@/lib/api";
+import { reportApiFailure } from "@/lib/apiErrors";
 
+import DashboardDate from "@/components/dashboard/DashboardDate";
 import ProgressCircle from "../../../components/ui/ProgressCircle";
 import TaskFilters from "../../../components/ui/TaskFilters";
 import TaskItem from "../../../components/ui/TaskItem";
@@ -82,17 +84,6 @@ const getLocalDate = (): string => {
   return `${year}-${month}-${day}`;
 };
 
-const getFormattedDate = (): string => {
-  return new Intl.DateTimeFormat("en-IN", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  })
-    .format(new Date())
-    .toUpperCase();
-};
-
 const mapApiTask = (apiTask: ApiTask): Task => ({
   id: apiTask._id,
   title: apiTask.title,
@@ -148,12 +139,12 @@ const TodoPage = () => {
             .sort((a, b) => b.priority - a.priority),
         );
       } catch (error) {
-        console.error("Fetch tasks error:", error);
-
         setErrorMessage(
-          error instanceof Error
-            ? error.message
-            : "Unable to connect to the server.",
+          reportApiFailure(
+            "Loading tasks failed",
+            error,
+            "Unable to load your tasks. Please try again.",
+          ),
         );
       } finally {
         setIsLoading(false);
@@ -227,10 +218,12 @@ const TodoPage = () => {
 
       setIsModalOpen(false);
     } catch (error) {
-      console.error("Create task error:", error);
-
       setErrorMessage(
-        error instanceof Error ? error.message : "Unable to create task.",
+        reportApiFailure(
+          "Creating task failed",
+          error,
+          "Unable to create this task. Please try again.",
+        ),
       );
     } finally {
       setIsSaving(false);
@@ -272,12 +265,12 @@ const TodoPage = () => {
         previousTasks.map((task) => (task.id === id ? updatedTask : task)),
       );
     } catch (error) {
-      console.error("Toggle task error:", error);
-
       setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to update task completion.",
+        reportApiFailure(
+          "Updating task completion failed",
+          error,
+          "Unable to update this task. Please try again.",
+        ),
       );
     }
   };
@@ -302,10 +295,12 @@ const TodoPage = () => {
         previousTasks.filter((task) => task.id !== id),
       );
     } catch (error) {
-      console.error("Delete task error:", error);
-
       setErrorMessage(
-        error instanceof Error ? error.message : "Unable to delete task.",
+        reportApiFailure(
+          "Deleting task failed",
+          error,
+          "Unable to delete this task. Please try again.",
+        ),
       );
     }
   };
@@ -354,10 +349,12 @@ const TodoPage = () => {
       setEditingTask(null);
       setIsModalOpen(false);
     } catch (error) {
-      console.error("Update task error:", error);
-
       setErrorMessage(
-        error instanceof Error ? error.message : "Unable to update task.",
+        reportApiFailure(
+          "Updating task failed",
+          error,
+          "Unable to save this task. Please try again.",
+        ),
       );
     } finally {
       setIsSaving(false);
@@ -376,8 +373,6 @@ const TodoPage = () => {
     <main className={styles.todoPage}>
       <section className={styles.overview}>
         <div className={styles.pageHeading}>
-          <p className={styles.date}>{getFormattedDate()}</p>
-
           <h1>Today&apos;s Tasks</h1>
 
           <p className={styles.subtitle}>
@@ -387,20 +382,23 @@ const TodoPage = () => {
           <span className={styles.headingAccent} />
         </div>
 
-        <div className={styles.progressCard}>
-          <ProgressCircle completed={completedTasks} total={totalTasks} />
+        <div className={styles.overviewRight}>
+          <DashboardDate date={today} />
+          <div className={styles.progressCard}>
+            <ProgressCircle completed={completedTasks} total={totalTasks} />
 
-          <div className={styles.progressInfo}>
-            <h2>Today&apos;s Progress</h2>
+            <div className={styles.progressInfo}>
+              <h2>Today&apos;s Progress</h2>
 
-            <p>
-              {completedTasks} of {totalTasks} tasks completed
-            </p>
-          </div>
+              <p>
+                {completedTasks} of {totalTasks} tasks completed
+              </p>
+            </div>
 
-          <div className={styles.progressPercentage}>
-            <h2>{progressPercentage}%</h2>
-            <p>Done</p>
+            <div className={styles.progressPercentage}>
+              <h2>{progressPercentage}%</h2>
+              <p>Done</p>
+            </div>
           </div>
         </div>
       </section>

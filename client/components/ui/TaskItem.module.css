@@ -129,7 +129,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 6px;
   background-color: transparent;
   color: #777777;
@@ -142,6 +142,12 @@
 .taskActions button:hover {
   background-color: #f1f1f1;
   color: #000000;
+}
+
+.taskActions .deleteAction:hover {
+  border-color: #e2b4b4;
+  background-color: #fff0f0;
+  color: #c22;
 }
 
 .taskActions svg {
