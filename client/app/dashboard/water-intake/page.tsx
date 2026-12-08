@@ -5,14 +5,9 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
-  type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import {
-  CalendarDays,
-  Check,
-  ChevronDown,
   GlassWater,
   Target,
   ChartNoAxesColumnIncreasing,
@@ -24,6 +19,9 @@ import {
 } from "lucide-react";
 
 import API_BASE_URL from "@/lib/api";
+import { reportApiFailure } from "@/lib/apiErrors";
+import DashboardDate from "@/components/dashboard/DashboardDate";
+import PeriodDropdown from "@/components/ui/PeriodDropdown";
 import styles from "./page.module.css";
 
 type WaterLog = {
@@ -103,7 +101,6 @@ export default function WaterIntakePage() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [period, setPeriod] = useState<Period>("weekly");
-  const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -115,13 +112,6 @@ export default function WaterIntakePage() {
 
   const [editingLog, setEditingLog] = useState<WaterLog | null>(null);
   const [editAmount, setEditAmount] = useState("");
-
-  const selectedPeriodLabel =
-    PERIOD_OPTIONS.find((option) => option.value === period)?.label ?? "Weekly";
-
-  const periodDropdownRef = useRef<HTMLDivElement>(null);
-  const periodTriggerRef = useRef<HTMLButtonElement>(null);
-  const periodOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const fetchDashboard = useCallback(async () => {
     const response = await fetch(`${API_BASE_URL}/water?date=${today}`, {
@@ -166,7 +156,13 @@ export default function WaterIntakePage() {
       setNewGoal(String(dashboardData.goal.targetMl));
       setOverview(overviewData);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(
+        reportApiFailure(
+          "Refreshing water intake failed",
+          err,
+          "Unable to refresh your water intake. Please try again.",
+        ),
+      );
     } finally {
       setLoading(false);
     }
@@ -190,7 +186,13 @@ export default function WaterIntakePage() {
         setError("");
       } catch (err) {
         if (active) {
-          setError(err instanceof Error ? err.message : "Something went wrong.");
+          setError(
+            reportApiFailure(
+              "Loading water intake failed",
+              err,
+              "Unable to load your water intake. Please try again.",
+            ),
+          );
         }
       } finally {
         if (active) setLoading(false);
@@ -203,70 +205,6 @@ export default function WaterIntakePage() {
       active = false;
     };
   }, [fetchDashboard, fetchOverview]);
-
-  useEffect(() => {
-    if (!periodMenuOpen) return;
-
-    const handleOutsidePointerDown = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        !periodDropdownRef.current?.contains(event.target)
-      ) {
-        setPeriodMenuOpen(false);
-      }
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setPeriodMenuOpen(false);
-        periodTriggerRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("pointerdown", handleOutsidePointerDown);
-    document.addEventListener("keydown", handleEscape);
-
-    const selectedIndex = PERIOD_OPTIONS.findIndex(
-      (option) => option.value === period,
-    );
-    periodOptionRefs.current[selectedIndex]?.focus();
-
-    return () => {
-      document.removeEventListener("pointerdown", handleOutsidePointerDown);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [period, periodMenuOpen]);
-
-  const handlePeriodMenuKeyDown = (
-    event: ReactKeyboardEvent<HTMLDivElement>,
-  ) => {
-    const activeIndex = periodOptionRefs.current.findIndex(
-      (option) => option === document.activeElement,
-    );
-    const currentIndex = Math.max(activeIndex, 0);
-    let nextIndex: number;
-
-    switch (event.key) {
-      case "ArrowDown":
-        nextIndex = (currentIndex + 1) % PERIOD_OPTIONS.length;
-        break;
-      case "ArrowUp":
-        nextIndex =
-          (currentIndex - 1 + PERIOD_OPTIONS.length) % PERIOD_OPTIONS.length;
-        break;
-      case "Home":
-        nextIndex = 0;
-        break;
-      case "End":
-        nextIndex = PERIOD_OPTIONS.length - 1;
-        break;
-      default:
-        return;
-    }
-
-    event.preventDefault();
-    periodOptionRefs.current[nextIndex]?.focus();
-  };
 
   const logWater = async (amountMl: number) => {
     if (!Number.isSafeInteger(amountMl) || amountMl < 1) return;
@@ -296,7 +234,13 @@ export default function WaterIntakePage() {
       setCustomAmount("100");
       await refreshData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to log water.");
+      setError(
+        reportApiFailure(
+          "Logging water failed",
+          err,
+          "Unable to log water right now. Please try again.",
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -333,7 +277,13 @@ export default function WaterIntakePage() {
       setModal(null);
       await refreshData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update goal.");
+      setError(
+        reportApiFailure(
+          "Updating water goal failed",
+          err,
+          "Unable to update your water goal. Please try again.",
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -378,7 +328,13 @@ export default function WaterIntakePage() {
       setEditingLog(null);
       await refreshData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to update entry.");
+      setError(
+        reportApiFailure(
+          "Updating water entry failed",
+          err,
+          "Unable to update this entry. Please try again.",
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -413,7 +369,13 @@ export default function WaterIntakePage() {
 
       await refreshData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to delete entry.");
+      setError(
+        reportApiFailure(
+          "Deleting water entry failed",
+          err,
+          "Unable to delete this entry. Please try again.",
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -457,19 +419,10 @@ export default function WaterIntakePage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <div className={styles.pageHeading}>
-          <span className={styles.todayDate}>
-            {new Date(`${today}T00:00:00`)
-              .toLocaleDateString("en-IN", {
-                weekday: "short",
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-              })
-              .toUpperCase()}
-          </span>
           <h1>Today’s Intake</h1>
           <p>Track your water and reach your daily goal.</p>
         </div>
+        <DashboardDate date={today} />
       </header>
 
       {error && (
@@ -486,69 +439,72 @@ export default function WaterIntakePage() {
       )}
 
       <section className={styles.topSection}>
-        <div className={styles.progressArea}>
-          <div className={styles.ring}>
-            <svg viewBox="0 0 320 320" className={styles.progressSvg}>
-              <circle cx="160" cy="160" r="145" className={styles.ringTrack} />
+        <article className={styles.progressCard}>
+          <h2 className={styles.progressHeading}>Daily Intake</h2>
+          <div className={styles.progressArea}>
+            <div className={styles.ring}>
+              <svg viewBox="0 0 320 320" className={styles.progressSvg}>
+                <circle cx="160" cy="160" r="145" className={styles.ringTrack} />
 
-              <circle
-                cx="160"
-                cy="160"
-                r="145"
-                className={styles.ringProgress}
-                style={{
-                  strokeDasharray: circumference,
-                  strokeDashoffset: ringOffset,
-                }}
-              />
-            </svg>
+                <circle
+                  cx="160"
+                  cy="160"
+                  r="145"
+                  className={styles.ringProgress}
+                  style={{
+                    strokeDasharray: circumference,
+                    strokeDashoffset: ringOffset,
+                  }}
+                />
+              </svg>
 
-            <div className={styles.ringContent}>
-              <strong>{formatLitres(dashboard?.totalMl ?? 0)}</strong>
-              <span>of {formatLitres(dashboard?.goal.targetMl ?? 2500)}</span>
-              <button
-                type="button"
-                className={styles.goalEditButton}
-                onClick={() => {
-                  setNewGoal(String(dashboard?.goal.targetMl ?? 2500));
-                  setError("");
-                  setModal("goal");
-                }}
-              >
-                <Pencil size={13} />
-                Edit Goal
-              </button>
+              <div className={styles.ringContent}>
+                <strong>{formatLitres(dashboard?.totalMl ?? 0)}</strong>
+                <span>of {formatLitres(dashboard?.goal.targetMl ?? 2500)}</span>
+                <button
+                  type="button"
+                  className={styles.goalEditButton}
+                  onClick={() => {
+                    setNewGoal(String(dashboard?.goal.targetMl ?? 2500));
+                    setError("");
+                    setModal("goal");
+                  }}
+                >
+                  <Pencil size={13} />
+                  Edit Goal
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.stats}>
+              <div className={styles.statItem}>
+                <GlassWater size={29} />
+                <div>
+                  <strong>{dashboard?.glasses ?? 0}</strong>
+                  <span>Glasses (250 ml)</span>
+                </div>
+              </div>
+
+              <div className={styles.statItem}>
+                <Target size={29} />
+                <div>
+                  <strong>
+                    {formatLitres(dashboard?.goal.targetMl ?? 2500)}
+                  </strong>
+                  <span>Daily Goal</span>
+                </div>
+              </div>
+
+              <div className={styles.statItem}>
+                <ChartNoAxesColumnIncreasing size={29} />
+                <div>
+                  <strong>{dashboard?.percentage ?? 0}%</strong>
+                  <span>Goal Completed</span>
+                </div>
+              </div>
             </div>
           </div>
-
-          <div className={styles.stats}>
-            <div className={styles.statItem}>
-              <GlassWater size={29} />
-              <div>
-                <strong>{dashboard?.glasses ?? 0}</strong>
-                <span>Glasses (250 ml)</span>
-              </div>
-            </div>
-
-            <div className={styles.statItem}>
-              <Target size={29} />
-              <div>
-                <strong>
-                  {formatLitres(dashboard?.goal.targetMl ?? 2500)}
-                </strong>
-                <span>Daily Goal</span>
-              </div>
-            </div>
-
-            <div className={styles.statItem}>
-              <ChartNoAxesColumnIncreasing size={29} />
-              <div>
-                <strong>{dashboard?.percentage ?? 0}%</strong>
-                <span>Goal Completed</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        </article>
 
         <section className={styles.historyCard}>
           <div className={styles.historyHeader}>
@@ -656,82 +612,12 @@ export default function WaterIntakePage() {
           <div className={styles.overviewHeader}>
             <h2>Overview</h2>
 
-            <div
-              className={styles.periodDropdown}
-              ref={periodDropdownRef}
-              onBlur={(event) => {
-                if (
-                  event.relatedTarget instanceof Node &&
-                  !event.currentTarget.contains(event.relatedTarget)
-                ) {
-                  setPeriodMenuOpen(false);
-                }
-              }}
-            >
-              <button
-                ref={periodTriggerRef}
-                type="button"
-                className={styles.periodSelect}
-                aria-label={`Overview period: ${selectedPeriodLabel}`}
-                aria-haspopup="menu"
-                aria-expanded={periodMenuOpen}
-                aria-controls="water-intake-period-menu"
-                onClick={() => setPeriodMenuOpen((isOpen) => !isOpen)}
-                onKeyDown={(event) => {
-                  if (event.key === "ArrowDown" && !periodMenuOpen) {
-                    event.preventDefault();
-                    setPeriodMenuOpen(true);
-                  }
-                }}
-              >
-                <span>{selectedPeriodLabel}</span>
-                <ChevronDown
-                  size={15}
-                  className={
-                    periodMenuOpen ? styles.periodChevronOpen : undefined
-                  }
-                  aria-hidden="true"
-                />
-              </button>
-
-              {periodMenuOpen && (
-                <div
-                  id="water-intake-period-menu"
-                  className={styles.periodMenu}
-                  role="menu"
-                  aria-label="Overview period"
-                  onKeyDown={handlePeriodMenuKeyDown}
-                >
-                  {PERIOD_OPTIONS.map((option, index) => (
-                    <button
-                      ref={(element) => {
-                        periodOptionRefs.current[index] = element;
-                      }}
-                      key={option.value}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={period === option.value}
-                      className={`${styles.periodOption} ${
-                        period === option.value
-                          ? styles.periodOptionSelected
-                          : ""
-                      }`}
-                      onClick={() => {
-                        setPeriod(option.value);
-                        setPeriodMenuOpen(false);
-                        periodTriggerRef.current?.focus();
-                      }}
-                    >
-                      <CalendarDays size={16} aria-hidden="true" />
-                      <span>{option.label}</span>
-                      {period === option.value && (
-                        <Check size={15} aria-hidden="true" />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <PeriodDropdown
+              ariaLabel="Overview period"
+              options={PERIOD_OPTIONS}
+              value={period}
+              onChange={setPeriod}
+            />
           </div>
 
           {bars.length ? (

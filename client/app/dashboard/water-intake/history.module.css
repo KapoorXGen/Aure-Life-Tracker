@@ -27,7 +27,15 @@
 }
 
 .header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 20px;
   margin: 28px 0 24px;
+}
+
+.headerInfo {
+  min-width: 0;
 }
 
 .eyebrow {
@@ -38,13 +46,26 @@
 }
 
 .header h1 {
-  margin: 6px 0 0;
-  font-size: clamp(26px, 3vw, 36px);
-  font-weight: 750;
-  letter-spacing: -1px;
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 101;
+  min-height: 36px;
+  max-width: calc(100vw - 120px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  text-align: right;
+  white-space: nowrap;
 }
 
-.header p {
+.headerInfo p {
   margin: 6px 0 0;
   color: #666;
   font-size: 15px;
@@ -332,10 +353,19 @@
 
 .logList {
   display: grid;
+  max-height: 280px;
+  overflow-x: hidden;
+  overflow-y: auto;
   gap: 8px;
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.logList::-webkit-scrollbar {
+  display: none;
 }
 
 .logItem {
@@ -396,6 +426,12 @@
   border-color: #171717;
   background: #171717;
   color: #fff;
+}
+
+.logActionButton.deleteActionButton:hover:not(:disabled) {
+  border-color: #e2b4b4;
+  background: #fff0f0;
+  color: #c22;
 }
 
 .logActionButton:focus-visible,
@@ -514,14 +550,20 @@
   }
 
   .header {
+    grid-template-columns: minmax(0, 1fr);
     margin: 22px 0 20px;
   }
 
   .header h1 {
-    font-size: 27px;
+    font-size: 13px;
   }
 
-  .header p {
+  .headerInfo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .headerInfo p {
     font-size: 14px;
   }
 

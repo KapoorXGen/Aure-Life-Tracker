@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, GlassWater, Pencil, Trash2 } from "lucide-react";
 
 import API_BASE_URL from "@/lib/api";
+import { reportApiFailure } from "@/lib/apiErrors";
 import styles from "./history.module.css";
 
 interface WaterHistoryLog {
@@ -153,9 +154,11 @@ export default function WaterHistoryView({
         if (controller.signal.aborted) return;
 
         setError(
-          loadError instanceof Error
-            ? loadError.message
-            : "Unable to load water history.",
+          reportApiFailure(
+            "Loading water history failed",
+            loadError,
+            "Unable to load water history. Please try again.",
+          ),
         );
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -200,9 +203,11 @@ export default function WaterHistoryView({
       setHistoryVersion((version) => version + 1);
     } catch (saveError) {
       setActionError(
-        saveError instanceof Error
-          ? saveError.message
-          : "Unable to update entry.",
+        reportApiFailure(
+          "Updating water history entry failed",
+          saveError,
+          "Unable to update this entry. Please try again.",
+        ),
       );
     } finally {
       setSavingLog(false);
@@ -232,9 +237,11 @@ export default function WaterHistoryView({
       setHistoryVersion((version) => version + 1);
     } catch (deleteError) {
       setActionError(
-        deleteError instanceof Error
-          ? deleteError.message
-          : "Unable to delete entry.",
+        reportApiFailure(
+          "Deleting water history entry failed",
+          deleteError,
+          "Unable to delete this entry. Please try again.",
+        ),
       );
     } finally {
       setSavingLog(false);
@@ -254,20 +261,20 @@ export default function WaterHistoryView({
   const selectedDay = days.find((day) => day.date === selectedDate);
   const rangeLabel = isSingleDay
     ? formatDate(startDate, {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
         year: "numeric",
-      })
+      }).toUpperCase()
     : `${formatDate(startDate, {
-        day: "numeric",
+        day: "2-digit",
         month: "short",
         year: "numeric",
       })} – ${formatDate(endDate, {
-        day: "numeric",
+        day: "2-digit",
         month: "short",
         year: "numeric",
-      })}`;
+      })}`.toUpperCase();
 
   return (
     <main className={styles.page}>
@@ -277,15 +284,17 @@ export default function WaterHistoryView({
       </Link>
 
       <header className={styles.header}>
-        <span className={styles.eyebrow}>WATER INTAKE HISTORY</span>
+        <div className={styles.headerInfo}>
+          <span className={styles.eyebrow}>WATER INTAKE HISTORY</span>
+          <p>
+            {isDateRange
+              ? "Choose a date below to view its daily total."
+              : summaryOnly
+                ? "Daily intake summary."
+                : "Review your intake and goal progress for this day."}
+          </p>
+        </div>
         <h1>{rangeLabel}</h1>
-        <p>
-          {isDateRange
-            ? "Choose a date below to view its daily total."
-            : summaryOnly
-              ? "Daily intake summary."
-              : "Review your intake and goal progress for this day."}
-        </p>
       </header>
 
       {loading ? (
@@ -516,7 +525,7 @@ export default function WaterHistoryView({
                                     <Pencil size={15} aria-hidden="true" />
                                   </button>
                                   <button
-                                    className={styles.logActionButton}
+                                    className={`${styles.logActionButton} ${styles.deleteActionButton}`}
                                     type="button"
                                     title="Delete entry"
                                     aria-label={`Delete ${log.amountMl} ml entry at ${formatTime(
