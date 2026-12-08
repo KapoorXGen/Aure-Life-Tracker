@@ -736,7 +736,9 @@ export const getWorkoutOverview = async (req: Request, res: Response) => {
       { userId, status: "scheduled", date: { $lt: date } },
       { $set: { status: "not_completed" } },
     );
-    const plans = await WorkoutPlan.find({ userId }).select("_id status").lean();
+    const plans = await WorkoutPlan.find({ userId })
+      .select("_id status versions")
+      .lean();
     const currentPlanIds = plans
       .filter(
         (plan) => plan.status === "active" || plan.status === "completed",
@@ -759,18 +761,44 @@ export const getWorkoutOverview = async (req: Request, res: Response) => {
         },
       ],
     })
-      .select("date status")
+      .select("date status planId completedExerciseIds")
       .lean();
     const completedByDate = new Map<string, boolean>();
+    const exerciseProgressByDate = new Map<
+      string,
+      { completedExercises: number; totalExercises: number }
+    >();
+    const plansById = new Map(
+      plans.map((plan) => [String(plan._id), plan]),
+    );
     for (const day of days) {
+      const plan = plansById.get(String(day.planId));
+      const version = plan ? getCurrentVersion(plan, day.date) : undefined;
+      const totalExercises = version?.exercises.length ?? 0;
+      const completedExercises =
+        day.status === "completed"
+          ? totalExercises
+          : (version?.exercises.filter((exercise: ExerciseInput) =>
+              (day.completedExerciseIds ?? []).includes(exercise.exerciseKey),
+            ).length ?? 0);
       completedByDate.set(
         day.date,
         (completedByDate.get(day.date) ?? false) || day.status === "completed",
       );
+      const currentProgress = exerciseProgressByDate.get(day.date);
+      if (!currentProgress || totalExercises > currentProgress.totalExercises) {
+        exerciseProgressByDate.set(day.date, {
+          completedExercises,
+          totalExercises,
+        });
+      }
     }
     const bars = Array.from({ length: dayCount }, (_, index) => {
       const currentDate = addDays(startDate, index);
       const completed = completedByDate.get(currentDate);
+      const exerciseProgress = exerciseProgressByDate.get(currentDate);
+      const completedExercises = exerciseProgress?.completedExercises ?? 0;
+      const totalExercises = exerciseProgress?.totalExercises ?? 0;
       return {
         date: currentDate,
         label:
@@ -782,10 +810,24 @@ export const getWorkoutOverview = async (req: Request, res: Response) => {
             : String(Number(currentDate.slice(8, 10))),
         isScheduled: completed !== undefined,
         completed: completed === true,
+        completedExercises,
+        totalExercises,
+        completionPercentage:
+          totalExercises === 0
+            ? 0
+            : Math.round((completedExercises / totalExercises) * 100),
       };
     });
     const totalScheduled = bars.filter((bar) => bar.isScheduled).length;
     const completed = bars.filter((bar) => bar.completed).length;
+    const totalExercises = bars.reduce(
+      (total, bar) => total + bar.totalExercises,
+      0,
+    );
+    const completedExercises = bars.reduce(
+      (total, bar) => total + bar.completedExercises,
+      0,
+    );
 
     return res.status(200).json({
       success: true,
@@ -794,10 +836,12 @@ export const getWorkoutOverview = async (req: Request, res: Response) => {
       summary: {
         completed,
         totalScheduled,
+        completedExercises,
+        totalExercises,
         completionPercentage:
-          totalScheduled === 0
+          totalExercises === 0
             ? 0
-            : Math.round((completed / totalScheduled) * 100),
+            : Math.round((completedExercises / totalExercises) * 100),
       },
       bars,
     });

@@ -46,6 +46,8 @@ interface OverviewResponse {
   summary: {
     completed: number;
     totalScheduled: number;
+    completedExercises: number;
+    totalExercises: number;
     completionPercentage: number;
   };
   bars: {
@@ -53,6 +55,9 @@ interface OverviewResponse {
     label: string;
     isScheduled: boolean;
     completed: boolean;
+    completedExercises: number;
+    totalExercises: number;
+    completionPercentage: number;
   }[];
 }
 
@@ -220,54 +225,58 @@ const WorkoutPage = () => {
   const thisWeekPercent = weekSummary?.completionPercentage ?? 0;
 
   return (
-    <main className={`${styles.workoutPage} aurePage`}>
+    <>
       <DashboardDate date={today} />
-      <header className={styles.pageHeader}>
-        <div className={styles.pageIntro}>
-          <h1>Today&apos;s Workout</h1>
-          <p>Track your training, stay consistent and get stronger.</p>
-        </div>
-        <article className={`${styles.card} ${styles.historyCard}`}>
-          <Link
-            className={styles.historyCardLink}
-            href="/dashboard/workout/plans"
-            aria-label="View workout plan history"
-          >
-            <span className={styles.visuallyHidden}>
-              View saved workout plans
-            </span>
-          </Link>
-          <div className={styles.historyCardContent}>
-            <div className={styles.cardHeading}>
-              <h2>Workout Plan History</h2>
-            </div>
-            {isLoading ? (
-              <p className={styles.historyEmpty}>Loading plan history...</p>
-            ) : dashboard?.history.length ? (
-              <p className={styles.historySummary}>
-                {dashboard.history.length} saved{" "}
-                {dashboard.history.length === 1 ? "plan" : "plans"} · View all
-              </p>
-            ) : (
-              <p className={styles.historySummary}>
-                Your plans and their saved versions will appear here.
-              </p>
-            )}
+      <main
+        className={`${styles.workoutPage} aurePage`}
+        data-workout-page
+      >
+        <header className={styles.pageHeader}>
+          <div className={styles.pageIntro}>
+            <h1>Today&apos;s Workout</h1>
+            <p>Track your training, stay consistent and get stronger.</p>
           </div>
-        </article>
-      </header>
+          <article className={`${styles.card} ${styles.historyCard}`}>
+            <Link
+              className={styles.historyCardLink}
+              href="/dashboard/workout/plans"
+              aria-label="View workout plan history"
+            >
+              <span className={styles.visuallyHidden}>
+                View saved workout plans
+              </span>
+            </Link>
+            <div className={styles.historyCardContent}>
+              <div className={styles.cardHeading}>
+                <h2>Workout Plan History</h2>
+              </div>
+              {isLoading ? (
+                <p className={styles.historyEmpty}>Loading plan history...</p>
+              ) : dashboard?.history.length ? (
+                <p className={styles.historySummary}>
+                  {dashboard.history.length} saved{" "}
+                  {dashboard.history.length === 1 ? "plan" : "plans"} · View all
+                </p>
+              ) : (
+                <p className={styles.historySummary}>
+                  Your plans and their saved versions will appear here.
+                </p>
+              )}
+            </div>
+          </article>
+        </header>
 
-      {errorMessage && (
-        <p role="alert" className={styles.errorMessage}>
-          {errorMessage}
-        </p>
-      )}
+        {errorMessage && (
+          <p role="alert" className={styles.errorMessage}>
+            {errorMessage}
+          </p>
+        )}
 
-      {isLoading ? (
-        <div className={styles.emptyPanel}>Loading your workout plan...</div>
-      ) : (
-        <>
-          <section className={styles.topGrid}>
+        {isLoading ? (
+          <div className={styles.emptyPanel}>Loading your workout plan...</div>
+        ) : (
+          <>
+            <section className={styles.topGrid}>
             <article className={`${styles.card} ${styles.progressCard}`}>
               <h2>Today&apos;s Progress</h2>
               <div className={styles.progressContent}>
@@ -376,9 +385,9 @@ const WorkoutPage = () => {
                 </div>
               )}
             </article>
-          </section>
+            </section>
 
-          <section className={styles.bottomGrid}>
+            <section className={styles.bottomGrid}>
             <article className={`${styles.card} ${styles.overviewCard}`}>
               <div className={styles.cardHeading}>
                 <h2>Workout Overview</h2>
@@ -403,17 +412,15 @@ const WorkoutPage = () => {
                       }
                       aria-hidden={period === "monthly"}
                     >
-                      {bar.isScheduled ? (bar.completed ? "100%" : "0%") : "—"}
+                      {bar.isScheduled
+                        ? `${bar.completionPercentage}%`
+                        : "—"}
                     </strong>
                     <div className={styles.barTrack}>
                       <span
-                        className={`${styles.barValue} ${bar.completed ? styles.barCompleted : ""} ${bar.isScheduled && !bar.completed ? styles.barMissed : ""}`}
+                        className={`${styles.barValue} ${bar.completionPercentage > 0 ? styles.barCompleted : ""} ${bar.isScheduled && bar.completionPercentage === 0 ? styles.barMissed : ""}`}
                         style={{
-                          height: bar.isScheduled
-                            ? bar.completed
-                              ? "100%"
-                              : "18%"
-                            : "0%",
+                          height: `${bar.completionPercentage}%`,
                         }}
                       />
                     </div>
@@ -433,7 +440,7 @@ const WorkoutPage = () => {
               <strong className={styles.weekPercentage}>
                 {thisWeekPercent}%
               </strong>
-              <p>This week completion</p>
+              <p>Exercise completion this week</p>
               <div
                 className={styles.weekProgressTrack}
                 role="progressbar"
@@ -450,11 +457,12 @@ const WorkoutPage = () => {
                 completed.
               </span>
             </article>
-          </section>
+            </section>
 
-        </>
-      )}
-    </main>
+          </>
+        )}
+      </main>
+    </>
   );
 };
 

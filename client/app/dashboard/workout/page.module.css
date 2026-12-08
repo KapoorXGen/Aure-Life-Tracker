@@ -1,17 +1,24 @@
 .workoutPage {
   width: min(100%, 1600px);
-  min-height: 100%;
+  height: calc(100svh - 72px);
+  min-height: 0;
   margin: 0 auto;
-  padding: 0 34px 48px;
+  padding: 0 34px 20px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 14px;
+  overflow: hidden;
   background: #fff;
   color: #111;
 }
 
+:global([class*="dashboardContent"]:has([data-workout-page])) {
+  overflow-y: hidden;
+}
+
 .pageHeader {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
@@ -96,6 +103,8 @@
 
 .topGrid,
 .bottomGrid {
+  flex: 1 1 0;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
@@ -117,12 +126,12 @@
 
 .progressCard,
 .todayCard {
-  min-height: 220px;
+  min-height: 0;
 }
 
 .progressContent {
   height: calc(100% - 32px);
-  min-height: 150px;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -194,6 +203,8 @@
 .todayCard {
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .planSubtitle {
@@ -246,8 +257,19 @@
 
 .exerciseList {
   margin-top: 10px;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.exerciseList::-webkit-scrollbar {
+  display: none;
 }
 
 .exerciseRow {
@@ -470,10 +492,27 @@
 }
 
 @media (max-width: 900px) {
+  .workoutPage {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+    padding-bottom: 24px;
+  }
+
+  :global([class*="dashboardContent"]:has([data-workout-page])) {
+    overflow-y: auto;
+  }
+
   .pageHeader,
   .topGrid,
   .bottomGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topGrid,
+  .bottomGrid {
+    flex: initial;
+    min-height: initial;
   }
 
   .pageIntro {
@@ -483,6 +522,11 @@
   .progressCard,
   .todayCard {
     min-height: 205px;
+  }
+
+  .todayCard {
+    height: 269px;
+    max-height: 269px;
   }
 }
 
