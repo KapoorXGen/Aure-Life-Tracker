@@ -1,0 +1,475 @@
+.editorPage {
+  width: min(100%, 1120px);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0 28px 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: #111;
+}
+
+.pageHeader {
+  padding-top: 6px;
+}
+
+.backLink {
+  margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #555;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: #111;
+}
+
+.backLink svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pageHeader h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  letter-spacing: -1px;
+}
+
+.pageHeader p {
+  max-width: 700px;
+  margin-top: 6px;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.editorForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formPanel {
+  min-width: 0;
+  padding: 22px 24px;
+  border: 1px solid #e3e3e3;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.panelHeading {
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panelHeading h2 {
+  font-size: 19px;
+  letter-spacing: -0.3px;
+}
+
+.panelHeading p {
+  margin-top: 4px;
+  color: #666;
+  font-size: 13px;
+}
+
+.panelHeading > span {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #f2f2f2;
+  color: #555;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.formGroup {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formGroup label,
+.fieldLabel {
+  color: #333;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.formGroup input,
+.formGroup select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #cfcfcf;
+  border-radius: 10px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 13px;
+}
+
+.formGroup input:focus-visible,
+.formGroup select:focus-visible {
+  outline: 2px solid #777;
+  outline-offset: 2px;
+}
+
+.planFields {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(150px, 0.6fr) minmax(0, 1.4fr);
+  gap: 16px;
+}
+
+.trainingDaysGroup {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.weekdayPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.weekdayPicker label input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.weekdayPicker label span {
+  min-width: 46px;
+  min-height: 34px;
+  padding: 8px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ddd;
+  border-radius: 18px;
+  color: #555;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.weekdayPicker label input:checked + span {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+
+.weekdayPicker label input:focus-visible + span {
+  outline: 2px solid #777;
+  outline-offset: 2px;
+}
+
+.dateNote {
+  margin-top: 16px;
+  padding: 11px 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  background: #f6f6f6;
+  color: #555;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dateNote strong {
+  color: #111;
+}
+
+.planSummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.planSummary > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.planSummary > div span {
+  color: #777;
+  font-size: 11px;
+}
+
+.planSummary > div strong {
+  font-size: 14px;
+}
+
+.planSummary .dateNote {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.textButton svg {
+  width: 16px;
+  height: 16px;
+}
+
+.exerciseEditorList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.exerciseEditor {
+  padding: 14px;
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.exerciseEditorTop {
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.exerciseEditorTop > strong {
+  font-size: 12px;
+}
+
+.editorActions {
+  display: flex;
+  gap: 5px;
+}
+
+.editorActions button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+}
+
+.editorActions svg {
+  width: 15px;
+  height: 15px;
+}
+
+.editorActions button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.editorActions .removeExercise {
+  color: #9c3434;
+}
+
+.exerciseFields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.exerciseFields .formGroup:first-child {
+  grid-column: span 2;
+}
+
+.timedExerciseFields .formGroup:last-child {
+  grid-column: 1 / -1;
+}
+
+.typeSwitch {
+  min-height: 40px;
+  padding: 3px;
+  display: flex;
+  gap: 2px;
+  border: 1px solid #d5d5d5;
+  border-radius: 10px;
+  background: #f1f1f1;
+}
+
+.typeSwitch button {
+  min-width: 0;
+  flex: 1;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #555;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.typeSwitch button.typeActive {
+  background: #171717;
+  color: #fff;
+}
+
+.typeSwitch button:focus-visible,
+.editorActions button:focus-visible,
+.textButton:focus-visible {
+  outline: 2px solid #777;
+  outline-offset: 2px;
+}
+
+.formFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 40px;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #111;
+  border-radius: 24px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.primaryButton {
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+}
+
+.primaryButton:hover {
+  background: #333;
+}
+
+.primaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.secondaryButton {
+  border-color: #bbb;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+}
+
+.secondaryButton:hover {
+  background: #f5f5f5;
+}
+
+.secondaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.emptyPanel {
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid #e4e4e4;
+  border-radius: 16px;
+  color: #555;
+  text-align: center;
+}
+
+.errorMessage {
+  padding: 10px 14px;
+  border: 1px solid #e4b7b7;
+  border-radius: 10px;
+  background: #fff7f7;
+  color: #8e2525;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .editorPage {
+    padding: 0 16px 24px;
+    gap: 14px;
+  }
+
+  .formPanel {
+    padding: 18px 16px;
+  }
+
+  .planFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trainingDaysGroup {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .planSummary {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .exerciseFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .exerciseFields .formGroup:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .timedExerciseFields .formGroup:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 430px) {
+  .panelHeading {
+    align-items: flex-start;
+  }
+
+  .panelHeading h2 {
+    font-size: 17px;
+  }
+
+  .textButton {
+    font-size: 11px;
+  }
+
+  .exerciseFields {
+    grid-template-columns: 1fr;
+  }
+
+  .exerciseFields .formGroup:first-child {
+    grid-column: auto;
+  }
+}
