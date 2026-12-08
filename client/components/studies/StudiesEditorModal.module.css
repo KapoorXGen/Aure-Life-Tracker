@@ -1,0 +1,320 @@
+.backdrop {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow: auto;
+  background: rgb(0 0 0 / 42%);
+}
+
+.modal {
+  width: min(100%, 760px);
+  max-height: min(92svh, 900px);
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid #e4e4e4;
+  border-radius: 18px;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 16%);
+}
+
+.modalHeader,
+.sectionHeading,
+.taskEditorTop,
+.subTaskHeading,
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modalHeader {
+  margin-bottom: 20px;
+}
+
+.modalHeader h2 {
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+
+.modalHeader p,
+.sectionHeading p {
+  margin-top: 5px;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.closeButton,
+.removeButton {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+}
+
+.closeButton svg,
+.removeButton svg {
+  width: 16px;
+  height: 16px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section {
+  padding: 17px;
+  border: 1px solid #e5e5e5;
+  border-radius: 13px;
+}
+
+.section > h3,
+.sectionHeading h3 {
+  font-size: 15px;
+}
+
+.section > h3 {
+  margin-bottom: 13px;
+}
+
+.dateFields,
+.taskFields,
+.targetFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dateFields {
+  margin-top: 12px;
+}
+
+.field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #333;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 9px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.checkboxField input:focus-visible,
+.closeButton:focus-visible,
+.removeButton:focus-visible,
+.textButton:focus-visible,
+.addButton:focus-visible,
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible {
+  outline: 2px solid #777;
+  outline-offset: 2px;
+}
+
+.checkboxField {
+  margin-top: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #333;
+  font-size: 12px;
+}
+
+.checkboxField input {
+  width: 16px;
+  height: 16px;
+  accent-color: #111;
+}
+
+.sectionHeading {
+  margin-bottom: 13px;
+}
+
+.addButton,
+.textButton {
+  min-height: 34px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #c9c9c9;
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.addButton svg,
+.textButton svg {
+  width: 14px;
+  height: 14px;
+}
+
+.taskEditorList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.taskEditor {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #e7e7e7;
+  border-radius: 11px;
+  background: #fdfdfd;
+}
+
+.taskEditorTop {
+  margin-bottom: 11px;
+}
+
+.taskEditorTop > strong,
+.subTaskHeading > strong {
+  font-size: 12px;
+}
+
+.taskFields {
+  grid-template-columns: 1fr 1.4fr;
+}
+
+.targetFields {
+  grid-template-columns: minmax(90px, 0.6fr) minmax(150px, 1fr);
+  align-items: end;
+  margin-top: 12px;
+}
+
+.targetFields > .textButton {
+  justify-self: start;
+}
+
+.subTaskEditorList {
+  margin-top: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.subTaskEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(80px, 0.55fr) minmax(140px, 1fr) 34px;
+  align-items: end;
+  gap: 9px;
+}
+
+.subTaskHeading {
+  margin-bottom: 2px;
+}
+
+.emptyTasks {
+  padding: 20px 10px;
+  border: 1px dashed #d5d5d5;
+  border-radius: 10px;
+  color: #777;
+  font-size: 12px;
+  text-align: center;
+}
+
+.formError {
+  padding: 10px 12px;
+  border: 1px solid #e3bcbc;
+  border-radius: 9px;
+  background: #fff7f7;
+  color: #8d2929;
+  font-size: 12px;
+}
+
+.footer {
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 39px;
+  padding: 8px 15px;
+  border: 1px solid #111;
+  border-radius: 22px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.primaryButton {
+  background: #111;
+  color: #fff;
+}
+
+.secondaryButton {
+  border-color: #bbb;
+  background: #fff;
+  color: #111;
+}
+
+@media (max-width: 600px) {
+  .backdrop {
+    padding: 10px;
+  }
+
+  .modal {
+    max-height: 95svh;
+    padding: 18px 14px;
+    border-radius: 15px;
+  }
+
+  .section {
+    padding: 13px 11px;
+  }
+
+  .sectionHeading {
+    align-items: flex-start;
+  }
+
+  .dateFields,
+  .taskFields,
+  .targetFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .subTaskEditor {
+    grid-template-columns: minmax(0, 1fr) minmax(85px, 0.55fr) 34px;
+  }
+
+  .subTaskEditor .field:nth-child(3),
+  .subTaskEditor .field:nth-child(4) {
+    grid-column: span 2;
+  }
+}

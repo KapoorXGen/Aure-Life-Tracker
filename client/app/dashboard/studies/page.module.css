@@ -1,0 +1,1223 @@
+.studiesPage {
+  width: min(100%, 1600px);
+  min-width: 0;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 0 34px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  color: #111;
+}
+
+.pageHeader {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.pageHeader h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 750;
+  letter-spacing: -1.4px;
+}
+
+.pageHeader p {
+  margin: 5px 0 0;
+  color: #555;
+  font-size: 16px;
+}
+
+.createButton,
+.viewPlanButton,
+.inlineButton,
+.primaryAction,
+.secondaryAction {
+  min-height: 38px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #111;
+  border-radius: 24px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.createButton:hover,
+.primaryAction:hover {
+  background: #333;
+}
+
+.createButton svg,
+.viewPlanButton svg,
+.inlineButton svg,
+.secondaryAction svg {
+  width: 15px;
+  height: 15px;
+}
+
+.topGrid,
+.bottomGrid {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2.35fr) minmax(280px, 1fr);
+  gap: 14px;
+}
+
+.bottomGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.card {
+  min-width: 0;
+  padding: 17px 19px;
+  border: 1px solid #e4e4e4;
+  border-radius: 17px;
+  background: #fff;
+}
+
+.card h2 {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.todayOverview {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.68fr) minmax(0, 2fr);
+  align-items: stretch;
+  gap: 16px;
+}
+
+.progressPanel {
+  min-width: 0;
+  padding-right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-right: 1px solid #e7e7e7;
+  text-align: center;
+}
+
+.progressPanel h2 {
+  width: 100%;
+  text-align: left;
+}
+
+.progressRing {
+  width: clamp(122px, 13vw, 180px);
+  aspect-ratio: 1;
+  margin: 12px auto 0;
+  padding: 9px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(#111 var(--progress), #f0f0f0 0);
+}
+
+.progressRingInner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.progressRingInner svg {
+  width: 22px;
+  height: 22px;
+}
+
+.progressRingInner strong {
+  font-size: clamp(23px, 2.4vw, 33px);
+  line-height: 1.05;
+  letter-spacing: -1px;
+}
+
+.progressRingInner span {
+  color: #555;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.progressSummary {
+  margin-top: 8px;
+  color: #666;
+  font-size: 11px;
+}
+
+.emptyProgress,
+.emptyInsight {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #777;
+  font-size: 12px;
+}
+
+.emptyProgress svg,
+.emptyInsight svg {
+  width: 25px;
+  height: 25px;
+  color: #888;
+}
+
+.emptyProgress strong {
+  color: #222;
+  font-size: 14px;
+}
+
+.tasksPanel {
+  min-width: 0;
+}
+
+.sectionTitle,
+.chartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.taskCount {
+  color: #666;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.taskList {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.taskRow {
+  position: relative;
+  min-width: 0;
+  padding: 6px 0;
+  display: grid;
+  grid-template-columns:
+    minmax(100px, 1.15fr)
+    minmax(70px, 1fr)
+    minmax(150px, auto)
+    auto
+    26px;
+  align-items: center;
+  gap: 7px;
+  border-bottom: 1px solid #eee;
+}
+
+.taskRow:last-child {
+  border-bottom: 0;
+}
+
+.taskInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.taskInfo strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskInfo span {
+  overflow: hidden;
+  color: #666;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskProgressTrack {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #eee;
+}
+
+.taskProgressTrack > span {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: #111;
+  transition: width 180ms ease;
+}
+
+.taskQuantity {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  color: #333;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.statusBadge {
+  min-height: 24px;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 16px;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.statusBadge i {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.taskcompleted,
+.planactive {
+  background: #e8f5e8;
+  color: #225d29;
+}
+
+.taskin_progress {
+  background: #fff5d5;
+  color: #795c00;
+}
+
+.taskpending {
+  background: #f0f0f0;
+  color: #555;
+}
+
+.plandraft {
+  background: #f1f1f1;
+  color: #555;
+}
+
+.plancompleted {
+  background: #e8f5e8;
+  color: #225d29;
+}
+
+.planreplaced,
+.planarchived {
+  background: #f1f1f1;
+  color: #555;
+}
+
+.taskMenuWrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.menuButton,
+.detailClose,
+.notice button {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #333;
+  cursor: pointer;
+}
+
+.menuButton:hover,
+.detailClose:hover,
+.notice button:hover {
+  background: #f1f1f1;
+}
+
+.menuButton svg {
+  width: 18px;
+  height: 18px;
+}
+
+.taskMenu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 2px);
+  right: 0;
+  width: 140px;
+  padding: 5px;
+  border: 1px solid #e2e2e2;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+}
+
+.taskMenu button {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 7px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #222;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.taskMenu button:hover {
+  background: #f4f4f4;
+}
+
+.taskMenu button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.taskMenu .removeTaskAction {
+  color: #9c2929;
+}
+
+.quantityControls,
+.subTaskControls {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.quantityControls {
+  flex: 0 0 auto;
+}
+
+.quantityControls button,
+.subTaskControls button {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.quantityControls button:disabled,
+.subTaskControls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quantityControls input,
+.subTaskControls input {
+  width: 35px;
+  min-width: 0;
+  height: 20px;
+  padding: 2px 3px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  color: #111;
+  font: inherit;
+  font-size: 10px;
+  text-align: center;
+}
+
+.subTaskProgressList {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px 0 1px;
+}
+
+.subTaskProgress {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #ededed;
+  border-radius: 8px;
+}
+
+.subTaskName {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: #444;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subTaskAmount {
+  color: #555;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.insightsCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.insightsCard > h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.insightsCard > h2 svg {
+  width: 21px;
+  height: 21px;
+}
+
+.insightScore {
+  margin: 7px auto 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.insightScore strong {
+  font-size: clamp(42px, 4vw, 58px);
+  line-height: 1.1;
+  letter-spacing: -2px;
+}
+
+.insightScore span {
+  width: 100%;
+  padding-top: 5px;
+  border-top: 1px solid #e6e6e6;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.insightScore small {
+  margin-top: 5px;
+  color: #666;
+  font-size: 10px;
+}
+
+.insightMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid #eee;
+}
+
+.insightMetrics > div {
+  min-width: 0;
+  padding: 10px 4px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.insightMetrics > div + div {
+  border-left: 1px solid #eee;
+}
+
+.insightMetrics svg {
+  width: 18px;
+  height: 18px;
+}
+
+.insightMetrics strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insightMetrics .trackStatus {
+  color: #287333;
+  font-size: 11px;
+}
+
+.insightMetrics span {
+  color: #555;
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.emptyTasks {
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #666;
+  font-size: 12px;
+  text-align: center;
+}
+
+.inlineButton {
+  min-height: 33px;
+  padding: 6px 11px;
+  background: #fff;
+  color: #111;
+  font-size: 11px;
+}
+
+.inlineButton:hover,
+.viewPlanButton:hover {
+  background: #f3f3f3;
+  color: #111;
+}
+
+.currentPlanCard {
+  min-height: 74px;
+  display: grid;
+  grid-template-columns: minmax(170px, 1.3fr) repeat(3, minmax(140px, 1fr)) auto;
+  align-items: center;
+  gap: 15px;
+}
+
+.currentPlanIdentity {
+  min-width: 0;
+  padding-right: 15px;
+  border-right: 1px solid #e8e8e8;
+}
+
+.currentPlanIdentity > span {
+  display: block;
+  margin-bottom: 3px;
+  color: #666;
+  font-size: 11px;
+}
+
+.currentPlanIdentity > div {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.currentPlanIdentity h2 {
+  overflow: hidden;
+  font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.currentPlanFact {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.currentPlanFact svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+}
+
+.currentPlanFact span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewPlanButton {
+  min-height: 36px;
+  padding: 7px 15px;
+  border-color: #ccc;
+  background: #fff;
+  color: #111;
+}
+
+.viewPlanButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chartCard {
+  min-height: 208px;
+}
+
+.chartHeader {
+  margin-bottom: 8px;
+}
+
+.chartSelect {
+  max-width: 150px;
+  min-height: 34px;
+  padding: 5px 25px 5px 10px;
+  border: 1px solid #dedede;
+  border-radius: 20px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.chartSelect:focus-visible,
+.menuButton:focus-visible,
+.quantityControls button:focus-visible,
+.quantityControls input:focus-visible,
+.subTaskControls button:focus-visible,
+.subTaskControls input:focus-visible,
+.createButton:focus-visible,
+.viewPlanButton:focus-visible,
+.inlineButton:focus-visible,
+.detailActions button:focus-visible,
+.historyList button:focus-visible,
+.detailClose:focus-visible {
+  outline: 2px solid #777;
+  outline-offset: 2px;
+}
+
+.weeklyChart,
+.yearlyChart {
+  min-width: 0;
+  height: 126px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+}
+
+.monthlyProgressChart {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.yearlyChart {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.chartColumn {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: 10px;
+}
+
+.chartColumn > strong {
+  min-height: 14px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.chartColumn > span {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.chartTrack {
+  width: min(34px, 85%);
+  height: 90px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #f0f0f0;
+}
+
+.chartTrack > span {
+  width: 100%;
+  min-height: 2px;
+  display: block;
+  border-radius: 8px 8px 0 0;
+  background: #111;
+  transition: height 180ms ease;
+}
+
+.yearlyChart .chartTrack {
+  width: min(29px, 88%);
+}
+
+.loadingPanel {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  color: #666;
+  font-size: 13px;
+}
+
+.errorMessage,
+.notice {
+  padding: 9px 12px;
+  border: 1px solid #e5bebe;
+  border-radius: 9px;
+  background: #fff7f7;
+  color: #8d2929;
+  font-size: 11px;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-color: #cfe2d1;
+  background: #f4fbf4;
+  color: #285d2e;
+}
+
+.notice button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.detailBackdrop {
+  position: fixed;
+  z-index: 110;
+  inset: 0;
+  padding: 18px;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  background: rgb(0 0 0 / 42%);
+}
+
+.detailModal {
+  width: min(100%, 680px);
+  max-height: 92svh;
+  overflow-y: auto;
+  padding: 22px;
+  border: 1px solid #e5e5e5;
+  border-radius: 17px;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 15%);
+}
+
+.detailHeader,
+.detailPlanHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.detailHeader h2 {
+  font-size: 21px;
+  letter-spacing: -0.4px;
+}
+
+.detailHeader p {
+  margin-top: 5px;
+  color: #666;
+  font-size: 11px;
+}
+
+.detailClose {
+  flex: 0 0 auto;
+}
+
+.detailClose svg {
+  width: 18px;
+  height: 18px;
+}
+
+.detailPlanHeading {
+  margin-top: 17px;
+  align-items: center;
+}
+
+.detailActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.detailActions button {
+  min-height: 32px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #ccc;
+  border-radius: 18px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.detailActions .primaryAction {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+
+.detailFacts {
+  margin: 13px 0 17px;
+  padding: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  color: #555;
+  font-size: 11px;
+}
+
+.detailFacts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detailFacts svg {
+  width: 15px;
+  height: 15px;
+}
+
+.detailModal h3 {
+  margin: 14px 0 8px;
+  font-size: 13px;
+}
+
+.detailTaskList,
+.historyList {
+  padding: 0;
+  list-style: none;
+}
+
+.detailTaskList li {
+  min-width: 0;
+  padding: 9px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.detailTaskList li > span:first-child,
+.historyList button > span:first-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.detailTaskList strong,
+.historyList strong {
+  font-size: 11px;
+}
+
+.detailTaskList small,
+.historyList small {
+  color: #777;
+  font-size: 10px;
+}
+
+.detailTarget {
+  max-width: 55%;
+  color: #555;
+  font-size: 10px;
+  text-align: right;
+}
+
+.historySection {
+  margin-top: 20px;
+  padding-top: 4px;
+  border-top: 1px solid #eee;
+}
+
+.historyList {
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.historyList li + li {
+  border-top: 1px solid #eee;
+}
+
+.historyList button {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 0;
+  background: #fff;
+  color: #111;
+  text-align: left;
+  cursor: pointer;
+}
+
+.historyList button[aria-current="true"] {
+  background: #f7f7f7;
+}
+
+.detailEmpty {
+  padding: 12px 0;
+  color: #777;
+  font-size: 11px;
+}
+
+@media (min-width: 851px) and (max-height: 850px) {
+  .pageHeader h1 {
+    font-size: clamp(28px, 2.5vw, 32px);
+  }
+
+  .pageHeader p {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .topGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .insightsCard {
+    min-height: 220px;
+  }
+
+  .currentPlanCard {
+    grid-template-columns: minmax(130px, 1.2fr) repeat(3, minmax(110px, 1fr)) auto;
+  }
+}
+
+@media (max-width: 850px) {
+  .studiesPage {
+    padding: 0 22px 20px;
+  }
+
+  .todayOverview {
+    grid-template-columns: minmax(160px, 0.65fr) minmax(0, 2fr);
+  }
+
+  .currentPlanCard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .currentPlanIdentity {
+    border-right: 0;
+  }
+
+  .viewPlanButton {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .studiesPage {
+    padding: 0 15px 18px;
+    gap: 12px;
+  }
+
+  .pageHeader {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .createButton {
+    min-height: 35px;
+  }
+
+  .topGrid,
+  .bottomGrid {
+    gap: 11px;
+  }
+
+  .todayOverview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .card {
+    padding: 15px;
+    border-radius: 15px;
+  }
+
+  .progressPanel {
+    padding: 0 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid #e7e7e7;
+  }
+
+  .progressPanel h2 {
+    font-size: 17px;
+  }
+
+  .progressRing {
+    width: 135px;
+  }
+
+  .taskRow {
+    grid-template-columns: minmax(0, 1fr) auto 25px;
+    gap: 7px;
+  }
+
+  .taskInfo {
+    grid-column: 1;
+  }
+
+  .taskProgressTrack {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .taskQuantity {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+
+  .taskRow > .statusBadge {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .taskMenuWrap {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .taskQuantity {
+    grid-column: 1 / 3;
+    grid-row: 3;
+    justify-content: space-between;
+  }
+
+  .subTaskProgressList {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bottomGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chartCard {
+    min-height: 184px;
+  }
+
+  .weeklyChart,
+  .yearlyChart {
+    gap: 5px;
+  }
+
+  .yearlyChart {
+    gap: 3px;
+  }
+
+  .yearlyChart .chartTrack {
+    width: min(24px, 88%);
+  }
+
+  .chartColumn > strong,
+  .chartColumn > span {
+    font-size: 8px;
+  }
+
+  .detailBackdrop {
+    padding: 10px;
+  }
+
+  .detailModal {
+    padding: 17px 13px;
+  }
+
+  .detailPlanHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .detailActions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 390px) {
+  .currentPlanCard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .taskRow {
+    grid-template-columns: minmax(0, 1fr) auto 23px;
+  }
+
+  .insightMetrics strong {
+    font-size: 12px;
+  }
+
+  .insightMetrics span {
+    font-size: 8px;
+  }
+}
+
+@media (min-width: 1181px) and (max-height: 740px) {
+  .studiesPage {
+    gap: 9px;
+    padding-bottom: 0;
+  }
+
+  .chartCard {
+    min-height: 200px;
+  }
+
+  .weeklyChart,
+  .yearlyChart {
+    height: 98px;
+  }
+
+  .chartTrack {
+    height: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taskProgressTrack > span,
+  .chartTrack > span {
+    transition: none;
+  }
+}
