@@ -185,6 +185,20 @@
     flex-shrink: 0;
 }
 
+.profileInitials {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: #2a2a2a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .profileName {
     color: #ffffff;
     font-size: 15px;

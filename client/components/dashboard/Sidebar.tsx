@@ -62,8 +62,16 @@ const setDashboardNavigationDirection = (from: string, to: string) => {
 const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
   const pathname = usePathname();
   const [isMobile, setIsMobile] = useState(false);
+  const [hasProfileImage, setHasProfileImage] = useState(true);
 
   const userName = "Om Kapoor";
+  const userInitials = userName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((namePart) => namePart.charAt(0))
+    .join("")
+    .toUpperCase();
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 800px)");
@@ -211,11 +219,18 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
         </nav>
 
         <section className={styles.profile} tabIndex={0}>
-          <img
-            src="/images/profile.jpg"
-            alt="User profile"
-            className={styles.profileImage}
-          />
+          {hasProfileImage ? (
+            <img
+              src="/images/profile.jpg"
+              alt={`${userName} profile`}
+              className={styles.profileImage}
+              onError={() => setHasProfileImage(false)}
+            />
+          ) : (
+            <span className={styles.profileInitials} aria-hidden="true">
+              {userInitials}
+            </span>
+          )}
           <span className={styles.profileName}>{userName}</span>
         </section>
       </aside>
