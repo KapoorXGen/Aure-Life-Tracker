@@ -1286,10 +1286,16 @@
     flex: 1 1 0;
   }
 
+  .topGrid,
+  .bottomGrid {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
   .topGrid > .card,
   .bottomGrid > .card {
     display: flex;
     flex-direction: column;
+    min-height: 0;
   }
 
   .intakeContent,
@@ -1316,5 +1322,49 @@
 
   .macroRow {
     flex: 1;
+  }
+}
+
+@media (min-width: 851px) and (max-height: 850px) {
+  .page {
+    height: calc(100svh - 72px);
+    min-height: 0;
+  }
+
+  .topGrid {
+    min-height: 245px;
+  }
+
+  .bottomGrid {
+    min-height: 205px;
+  }
+
+  .macroRow {
+    min-height: 48px;
+  }
+}
+
+@media (min-width: 851px) and (max-height: 700px) {
+  .topGrid {
+    min-height: 230px;
+  }
+
+  .bottomGrid {
+    min-height: 190px;
+  }
+}
+
+@media (min-width: 851px) and (max-width: 1150px) {
+  .page {
+    height: auto;
+    min-height: calc(100svh - 72px);
+  }
+
+  .topGrid,
+  .bottomGrid {
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: 0;
   }
 }

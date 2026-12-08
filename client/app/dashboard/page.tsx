@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import {
   BookOpen,
-  CalendarDays,
   CheckCircle2,
   Droplet,
   Dumbbell,
@@ -16,6 +15,7 @@ import {
 
 import API_BASE_URL from "@/lib/api";
 import { useCurrentUser } from "@/components/dashboard/CurrentUserContext";
+import DashboardDate from "@/components/dashboard/DashboardDate";
 import {
   STUDIES_STORAGE_KEY_PREFIX,
   localDate,
@@ -476,27 +476,15 @@ export default function Dashboard() {
   ]);
 
   const firstName = user?.fullName?.trim().split(/\s+/)[0] ?? "Advik";
-  const formattedHeaderDate = new Date(`${today}T00:00:00`).toLocaleDateString(
-    "en-IN",
-    {
-      weekday: "short",
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    },
-  );
 
   return (
     <main className={styles.dashboard}>
+      <DashboardDate date={today} />
       <header className={`${styles.header} aureHeader`}>
         <div>
           <h1>Good Evening, {firstName}</h1>
           <p>Here&apos;s your day at a glance.</p>
         </div>
-        <time dateTime={today} className={styles.headerDate}>
-          {formattedHeaderDate}
-          <CalendarDays size={20} strokeWidth={1.8} />
-        </time>
       </header>
 
       {error && <p className={styles.error} role="alert">{error}</p>}

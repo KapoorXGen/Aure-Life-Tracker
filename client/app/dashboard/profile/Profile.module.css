@@ -17,6 +17,10 @@
 }
 
 .logoutButton {
+  position: absolute;
+  top: 21px;
+  right: 24px;
+  z-index: 2;
   min-height: 42px;
   padding: 0 17px;
   display: inline-flex;
@@ -645,6 +649,7 @@
   }
 
   .logoutButton {
+    top: 24px;
     min-height: 36px;
   }
 

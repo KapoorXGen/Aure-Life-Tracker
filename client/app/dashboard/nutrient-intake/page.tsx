@@ -591,7 +591,7 @@ export default function NutrientIntakePage() {
   }
 
   return (
-    <main className={`${styles.page} aurePage`}>
+    <main className={styles.page}>
       <header className={`${styles.header} aureHeader`}>
         <div>
           <h1>Today’s Nutrition</h1>
@@ -657,7 +657,7 @@ export default function NutrientIntakePage() {
                 <strong>{formatNumber(totals.calories)}</strong>
                 <span>
                   {goals
-                    ? `of ${formatNumber(goals.calories)} kcal`
+                    ? `${formatNumber(goals.calories)} kcal`
                     : "kcal consumed"}
                 </span>
               </div>
