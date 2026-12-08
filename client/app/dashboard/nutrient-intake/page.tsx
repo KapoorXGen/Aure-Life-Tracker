@@ -599,6 +599,7 @@ export default function NutrientIntakePage() {
         </div>
 
         <div className={styles.headerActions}>
+          <DashboardDate date={today} />
           <div className={styles.weightBadge}>
             <Scale size={17} aria-hidden="true" />
             <span>
@@ -607,7 +608,6 @@ export default function NutrientIntakePage() {
                 : "Weight not set"}
             </span>
           </div>
-          <DashboardDate date={today} />
         </div>
       </header>
 
