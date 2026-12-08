@@ -174,7 +174,9 @@
     align-items: center;
     gap: 14px;
     flex-shrink: 0;
+    color: inherit;
     cursor: pointer;
+    text-decoration: none;
 }
 
 .profileImage {

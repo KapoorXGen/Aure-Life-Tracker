@@ -26,6 +26,7 @@ interface SidebarProps {
 
 const dashboardRouteOrder = [
   "/dashboard",
+  "/dashboard/profile",
   "/dashboard/todo",
   "/dashboard/water-intake",
   "/dashboard/nutrient-intake",
@@ -218,7 +219,12 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
           ))}
         </nav>
 
-        <section className={styles.profile} tabIndex={0}>
+        <Link
+          href="/dashboard/profile"
+          className={styles.profile}
+          onClick={() => handleNavigation("/dashboard/profile")}
+          aria-current={pathname === "/dashboard/profile" ? "page" : undefined}
+        >
           {hasProfileImage ? (
             <img
               src="/images/profile.jpg"
@@ -232,7 +238,7 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
             </span>
           )}
           <span className={styles.profileName}>{userName}</span>
-        </section>
+        </Link>
       </aside>
 
       <button
