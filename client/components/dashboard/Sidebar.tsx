@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -224,9 +225,11 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
           aria-current={pathname === "/dashboard/profile" ? "page" : undefined}
         >
           {hasProfileImage ? (
-            <img
+            <Image
               src="/images/profile.jpg"
               alt={`${userName} profile`}
+              width={32}
+              height={32}
               className={styles.profileImage}
               onError={() => setHasProfileImage(false)}
             />
