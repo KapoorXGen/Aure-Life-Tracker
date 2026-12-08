@@ -166,6 +166,7 @@ const TodoPage = () => {
   // Today's tasks
   const todayTasks = taskList
     .filter((task) => {
+      if (task.sourceType === "workout") return task.dueDate === today;
       return task.repeat === "Daily" || !task.dueDate || task.dueDate <= today;
     })
     .sort((a, b) => b.priority - a.priority);
@@ -173,6 +174,7 @@ const TodoPage = () => {
   // Upcoming tasks
   const upcomingTasks = taskList
     .filter((task) => {
+      if (task.sourceType === "workout") return task.dueDate > today;
       return task.repeat === "Daily" || task.dueDate > today;
     })
     .sort((a, b) => b.priority - a.priority);
@@ -459,7 +461,7 @@ const TodoPage = () => {
                   time={task.time}
                   completed={isTaskCompleted(task)}
                   icon={task.icon}
-                  showCheckbox={activeFilter === "Today" && !isModuleTask}
+                  showCheckbox={activeFilter === "Today"}
                   readOnly={
                     isModuleTask ||
                     (activeFilter === "Upcoming" && task.repeat === "Daily")
