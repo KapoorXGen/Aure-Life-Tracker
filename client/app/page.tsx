@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import type { MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
@@ -22,24 +23,31 @@ export default function Home() {
   const mottoRef = useRef<HTMLParagraphElement>(null);
   const buttonRef = useRef<HTMLAnchorElement>(null);
 
-  useEffect(() => {
-    const checkSession = async () => {
-      try {
-        const response = await fetch(`${API_BASE_URL}/auth/me`, {
-          credentials: "include",
-          cache: "no-store",
-        });
+  const handleGetStarted = async (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
 
-        if (response.ok) {
-          router.replace("/dashboard");
-        }
-      } catch (error) {
-        console.error("Session check error:", error);
-      }
-    };
+    event.preventDefault();
 
-    void checkSession();
-  }, [router]);
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/me`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      router.replace(response.ok ? "/dashboard" : "/auth/login");
+    } catch (error) {
+      console.error("Session check error:", error);
+      router.replace("/auth/login");
+    }
+  };
 
   // Homepage entrance timeline
   useGSAP(() => {
@@ -113,6 +121,7 @@ export default function Home() {
         href="/auth/login"
         className={styles.cta}
         ref={buttonRef}
+        onClick={handleGetStarted}
       >
         GET STARTED
       </Link>

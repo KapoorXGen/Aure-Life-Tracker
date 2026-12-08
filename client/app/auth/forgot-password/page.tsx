@@ -13,6 +13,7 @@ import { useGSAP } from "@gsap/react";
 import { SplitText } from "gsap/SplitText";
 
 import API_BASE_URL from "@/lib/api";
+import { reportApiFailure } from "@/lib/apiErrors";
 
 import styles from "./ForgotPassword.module.css";
 
@@ -107,18 +108,21 @@ const ForgotPassword = () => {
             const data = await response.json();
 
             if (!response.ok) {
-                setFormError(data.message || "Failed to send reset link.");
-                return;
+                throw new Error(data.message || `Reset-link request failed (${response.status}).`);
             }
 
             setSuccessMessage(
-                data.message ||
                 "If an account exists with this email, you will receive a password reset link."
             );
 
         } catch (error) {
-            console.error("Forgot password error:", error);
-            setFormError("Unable to connect to the server. Please try again.");
+            setFormError(
+                reportApiFailure(
+                    "Password reset-link request failed",
+                    error,
+                    "Unable to process your request right now. Please try again.",
+                ),
+            );
         }
     };
 

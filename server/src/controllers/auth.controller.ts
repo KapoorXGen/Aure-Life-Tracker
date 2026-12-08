@@ -4,6 +4,27 @@ import argon2 from "argon2";
 import crypto from "node:crypto";
 import resend from "../config/resend.js";
 
+const isValidDateOfBirth = (value: string) => {
+    if (!value) return true;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    const today = new Date();
+    const todayAtUtcMidnight = Date.UTC(
+        today.getUTCFullYear(),
+        today.getUTCMonth(),
+        today.getUTCDate(),
+    );
+
+    return (
+        date.getUTCFullYear() === year &&
+        date.getUTCMonth() === month - 1 &&
+        date.getUTCDate() === day &&
+        date.getTime() <= todayAtUtcMidnight
+    );
+};
+
 export const registerUser = async (req: Request, res: Response) => {
     try {
         const { fullName, email, password, confirmPassword } = req.body ?? {};
@@ -220,6 +241,10 @@ export const loginUser = async (req: Request, res: Response) => {
                         id: user._id,
                         fullName: user.fullName,
                         email: user.email,
+                        title: user.title ?? "",
+                        bio: user.bio ?? "",
+                        dateOfBirth: user.dateOfBirth ?? "",
+                        currentStreak: user.currentStreak ?? 0,
                     },
                 });
             });
@@ -705,6 +730,10 @@ export const getCurrentUser = async (req: Request, res: Response) => {
                 id: user._id,
                 fullName: user.fullName,
                 email: user.email,
+                title: user.title ?? "",
+                bio: user.bio ?? "",
+                dateOfBirth: user.dateOfBirth ?? "",
+                currentStreak: user.currentStreak ?? 0,
             },
         });
     } catch (error) {
@@ -713,6 +742,75 @@ export const getCurrentUser = async (req: Request, res: Response) => {
         return res.status(500).json({
             success: false,
             message: "Internal server error.",
+        });
+    }
+};
+
+export const updateCurrentUserProfile = async (req: Request, res: Response) => {
+    try {
+        const { title, bio, dateOfBirth } = req.body ?? {};
+
+        if (
+            typeof title !== "string" ||
+            typeof bio !== "string" ||
+            typeof dateOfBirth !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Title, bio, and date of birth must be valid strings.",
+            });
+        }
+
+        const normalizedTitle = title.trim();
+        const normalizedBio = bio.trim();
+
+        if (normalizedTitle.length > 100 || normalizedBio.length > 500) {
+            return res.status(400).json({
+                success: false,
+                message: "Title must be 100 characters or fewer and bio 500 or fewer.",
+            });
+        }
+
+        if (!isValidDateOfBirth(dateOfBirth)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid date of birth that is not in the future.",
+            });
+        }
+
+        const user = await User.findById(req.session.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found.",
+            });
+        }
+
+        user.title = normalizedTitle;
+        user.bio = normalizedBio;
+        user.dateOfBirth = dateOfBirth;
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile updated successfully.",
+            user: {
+                id: user._id,
+                fullName: user.fullName,
+                email: user.email,
+                title: user.title,
+                bio: user.bio,
+                dateOfBirth: user.dateOfBirth,
+                currentStreak: user.currentStreak ?? 0,
+            },
+        });
+    } catch (error) {
+        console.error("Update profile error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update profile.",
         });
     }
 };

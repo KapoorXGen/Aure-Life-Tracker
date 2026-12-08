@@ -17,6 +17,7 @@ import { SplitText } from "gsap/SplitText";
 import ImageTrail from "@/components/ImageTrail/ImageTrail";
 
 import API_BASE_URL from "@/lib/api";
+import { reportApiFailure } from "@/lib/apiErrors";
 
 gsap.registerPlugin(useGSAP, SplitText);
 
@@ -154,15 +155,19 @@ const Register = () => {
             const data = await response.json();
 
             if (!response.ok) {
-                setFormError(data.message || "Registration failed.");
-                return;
+                throw new Error(data.message || `Registration request failed (${response.status}).`);
             }
 
             router.replace("/dashboard");
 
         } catch (error) {
-            console.error("Registration error:", error);
-            setFormError("Unable to connect to the server. Please try again.");
+            setFormError(
+                reportApiFailure(
+                    "Registration failed",
+                    error,
+                    "Unable to create your account. Please check your details and try again.",
+                ),
+            );
         }
     };
 

@@ -13,6 +13,28 @@ const userSchema = new mongoose.Schema({
         trim: true,
         unique: true,
     },
+    title: {
+        type: String,
+        trim: true,
+        default: "",
+        maxlength: 100,
+    },
+    bio: {
+        type: String,
+        trim: true,
+        default: "",
+        maxlength: 500,
+    },
+    dateOfBirth: {
+        type: String,
+        trim: true,
+        default: "",
+    },
+    currentStreak: {
+        type: Number,
+        min: 0,
+        default: 0,
+    },
     passwordHash: {
         type: String,
         required: true,

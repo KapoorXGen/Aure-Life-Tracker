@@ -17,6 +17,10 @@ import {
   BookOpen,
 } from "lucide-react";
 
+import {
+  getUserInitials,
+  useCurrentUser,
+} from "@/components/dashboard/CurrentUserContext";
 import styles from "./Sidebar.module.css";
 
 interface SidebarProps {
@@ -64,15 +68,9 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
   const pathname = usePathname();
   const [isMobile, setIsMobile] = useState(false);
   const [hasProfileImage, setHasProfileImage] = useState(true);
-
-  const userName = "Om Kapoor";
-  const userInitials = userName
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((namePart) => namePart.charAt(0))
-    .join("")
-    .toUpperCase();
+  const currentUser = useCurrentUser();
+  const userName = currentUser?.fullName ?? "User";
+  const userInitials = getUserInitials(userName);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 800px)");

@@ -5,7 +5,12 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import Sidebar from "@/components/dashboard/Sidebar";
+import {
+  CurrentUserContext,
+  type CurrentUser,
+} from "@/components/dashboard/CurrentUserContext";
 import API_BASE_URL from "@/lib/api";
+import { reportApiFailure } from "@/lib/apiErrors";
 import styles from "./layout.module.css";
 
 interface DashboardLayoutProps {
@@ -16,6 +21,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [hasSession, setHasSession] = useState(false);
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [sessionError, setSessionError] = useState("");
 
   useEffect(() => {
@@ -37,17 +43,24 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
           throw new Error("Unable to verify your session.");
         }
 
+        const data: { user?: CurrentUser } = await response.json();
+
+        if (!data.user) {
+          throw new Error("Unable to load your account details.");
+        }
+
         if (isActive) {
+          setCurrentUser(data.user);
           setHasSession(true);
         }
       } catch (error) {
-        console.error("Dashboard session check error:", error);
-
         if (isActive) {
           setSessionError(
-            error instanceof Error
-              ? error.message
-              : "Unable to verify your session.",
+            reportApiFailure(
+              "Dashboard session check failed",
+              error,
+              "Unable to verify your session. Please refresh the page.",
+            ),
           );
         }
       }
@@ -68,16 +81,23 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     return <p role="alert">{sessionError}</p>;
   }
 
-  if (!hasSession) {
+  if (!hasSession || !currentUser) {
     return null;
   }
 
   return (
-    <main className={styles.dashboardLayout}>
-      <Sidebar isOpen={isOpen} onToggle={toggleSidebar} />
+    <CurrentUserContext.Provider
+      value={{
+        user: currentUser,
+        updateUser: (user) => setCurrentUser(user),
+      }}
+    >
+      <main className={styles.dashboardLayout}>
+        <Sidebar isOpen={isOpen} onToggle={toggleSidebar} />
 
-      <section className={styles.dashboardContent}>{children}</section>
-    </main>
+        <section className={styles.dashboardContent}>{children}</section>
+      </main>
+    </CurrentUserContext.Provider>
   );
 };
 

@@ -17,6 +17,7 @@ import { SplitText } from "gsap/SplitText";
 import ImageTrail from "@/components/ImageTrail/ImageTrail";
 
 import API_BASE_URL from "@/lib/api";
+import { reportApiFailure } from "@/lib/apiErrors";
 
 gsap.registerPlugin(useGSAP, SplitText);
 
@@ -118,16 +119,20 @@ const Login = () => {
             const data = await response.json();
 
             if (!response.ok) {
-                setFormError(data.message || "Login failed.");
-                return;
+                throw new Error(data.message || `Login request failed (${response.status}).`);
             }
 
             router.replace("/dashboard");
         }
 
         catch (error) {
-            console.error("Login error:", error);
-            setFormError("Unable to connect to the server. Please try again.");
+            setFormError(
+                reportApiFailure(
+                    "Login failed",
+                    error,
+                    "Unable to sign in. Check your email and password, then try again.",
+                ),
+            );
         }
 
 

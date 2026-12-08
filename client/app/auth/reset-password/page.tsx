@@ -14,6 +14,7 @@ import { useGSAP } from "@gsap/react";
 import { SplitText } from "gsap/SplitText";
 
 import API_BASE_URL from "@/lib/api";
+import { reportApiFailure } from "@/lib/apiErrors";
 
 import styles from "./ResetPassword.module.css";
 
@@ -139,17 +140,19 @@ const ResetPassword = () => {
             const data = await response.json();
 
             if (!response.ok) {
-                setFormError(data.message || "Password reset failed.");
-                return;
+                throw new Error(data.message || `Password reset failed (${response.status}).`);
             }
 
-            setSuccessMessage(
-                data.message || "Your password has been reset successfully."
-            );
+            setSuccessMessage("Your password has been reset successfully.");
 
         } catch (error) {
-            console.error("Reset password error:", error);
-            setFormError("Unable to connect to the server. Please try again.");
+            setFormError(
+                reportApiFailure(
+                    "Password reset failed",
+                    error,
+                    "Unable to reset your password. Please try again.",
+                ),
+            );
         }
     };
 
