@@ -86,6 +86,17 @@ taskSchema.index(
     name: "unique_daily_water_task_per_user",
   },
 );
+taskSchema.index(
+  { userId: 1, sourceId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      sourceType: "workout",
+      sourceId: { $type: "string" },
+    },
+    name: "unique_workout_task_per_day",
+  },
+);
 
 const Task = mongoose.models.Task || mongoose.model("Task", taskSchema);
 
