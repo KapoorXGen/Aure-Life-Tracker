@@ -879,11 +879,6 @@ export default function NutrientIntakePage() {
         </article>
       </section>
 
-      <p className={styles.disclaimer}>
-        Weight-based goals are general estimates, not medical advice. Adjust
-        them to your needs.
-      </p>
-
       {modal && (
         <div className={styles.modalBackdrop} onClick={closeModal}>
           <section
