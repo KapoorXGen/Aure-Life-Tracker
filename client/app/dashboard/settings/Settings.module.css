@@ -1,0 +1,147 @@
+.settingsPage {
+  min-height: 100%;
+}
+
+.themeCard {
+  min-height: 150px;
+  margin-top: 30px;
+  padding: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.cardCopy h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.cardCopy p {
+  margin: 7px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.themeControl {
+  position: relative;
+  width: min(100%, 310px);
+  flex: 0 0 auto;
+}
+
+.controlLabel {
+  display: block;
+  margin-bottom: 8px;
+  color: #555;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.themeButton {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #cfcfcf;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.themeButton > svg,
+.themeOption > svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+.chevron {
+  width: 15px !important;
+  height: 15px !important;
+  margin-left: auto;
+  color: #777;
+}
+
+.themeButton:hover,
+.themeButton[aria-expanded="true"] {
+  border-color: #007acc;
+}
+
+.themeMenu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 5px);
+  right: 0;
+  left: 0;
+  padding: 4px;
+  border: 1px solid #cfcfcf;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 16%);
+}
+
+.themeOption {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #222;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.themeOption:hover,
+.themeOption[aria-checked="true"] {
+  background: #f0f0f0;
+}
+
+.check {
+  width: 15px !important;
+  height: 15px !important;
+  margin-left: auto;
+  color: #007acc;
+}
+
+.persistenceError {
+  flex-basis: 100%;
+  margin: -10px 0 0;
+  color: #a12626;
+  font-size: 12px;
+}
+
+.themeCard:has(.persistenceError) {
+  flex-wrap: wrap;
+}
+
+.themeButton:focus-visible,
+.themeOption:focus-visible {
+  outline: 2px solid #007acc;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .themeCard {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 22px;
+    padding: 20px;
+  }
+
+  .themeControl {
+    width: 100%;
+  }
+}

@@ -1,5 +1,15 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
+:root {
+  color-scheme: light;
+  --aure-page-background: #ffffff;
+  --aure-card-background: #ffffff;
+  --aure-input-background: #ffffff;
+  --aure-text: #111111;
+  --aure-muted-text: #555555;
+  --aure-border: #dedede;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -37,6 +47,407 @@ body {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --aure-page-background: #1e1e1e;
+  --aure-card-background: #252526;
+  --aure-input-background: #2d2d30;
+  --aure-text: #d4d4d4;
+  --aure-muted-text: #9d9d9d;
+  --aure-border: #3c3c3c;
+}
+
+:root[data-theme="dark"] body {
+  background-color: var(--aure-page-background);
+  color: var(--aure-text);
+}
+
+:root[data-theme="dark"] [class*="dashboardLayout"],
+:root[data-theme="dark"] [class*="dashboardContent"],
+:root[data-theme="dark"] [class*="dashboardPageSurface"] {
+  background-color: var(--aure-page-background);
+  color: var(--aure-text);
+}
+
+:root[data-theme="dark"] [class*="sidebar"] {
+  background-color: var(--aure-card-background);
+  color: var(--aure-text);
+}
+
+:root[data-theme="dark"] body main[class] {
+  background-color: var(--aure-page-background);
+  color: var(--aure-text);
+}
+
+:root[data-theme="dark"] body main :is(
+    article,
+    [class*="card"],
+    [class*="Card"],
+    [class*="panel"],
+    [class*="Panel"],
+    [class*="placeholder"],
+    [class*="Placeholder"],
+    [class*="modal"],
+    [class*="Modal"],
+    [class*="dialog"],
+    [class*="Dialog"],
+    [class*="menu"],
+    [class*="Menu"],
+    [class*="dropdown"],
+    [class*="Dropdown"],
+    [class*="popover"],
+    [class*="Popover"]
+  ) {
+  border-color: var(--aure-border);
+  background-color: var(--aure-card-background);
+  color: var(--aure-text);
+}
+
+:root[data-theme="dark"] body main :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    span,
+    strong,
+    small,
+    label,
+    td,
+    th,
+    li,
+    dt,
+    dd,
+    button,
+    a,
+    [class]
+  ) {
+  color: var(--aure-text);
+}
+
+:root[data-theme="dark"] body main :is(input, select, textarea) {
+  border-color: var(--aure-border);
+  background-color: var(--aure-input-background);
+  color: var(--aure-text);
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] body [class*="dashboardContent"] main
+  button:not([class*="barColumn"]),
+:root[data-theme="dark"] body main.aurePage button:not([class*="barColumn"]),
+:root[data-theme="dark"] body [class*="dashboardContent"] main :is(
+    [class*="picker"],
+    [class*="Picker"],
+    [class*="searchBox"],
+    [class*="filters"],
+    [class*="Filters"]
+  ) {
+  border-color: var(--aure-border);
+  background-color: var(--aure-input-background);
+  color: var(--aure-text);
+}
+
+:root[data-theme="dark"] body main :is([class*="Button"], [class*="button"]) {
+  border-color: var(--aure-border);
+  background-color: var(--aure-input-background);
+  color: var(--aure-text);
+}
+
+:root[data-theme="dark"] body [class*="dashboardContent"] main button:is(
+    [class*="activeNav"],
+    [class*="activeTab"],
+    [class*="typeActive"],
+    [class*="quantityUnitActive"],
+    [class*="modeActive"],
+    [class*="activeFilter"],
+    [class*="selected"],
+    [class*="Selected"],
+    [aria-pressed="true"],
+    [aria-selected="true"]
+  ) {
+  border-color: #264f78;
+  background-color: #264f78;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body [class*="dashboardContent"] main button:is(
+    [class*="primaryButton"],
+    [class*="PrimaryButton"],
+    [class*="primaryAction"],
+    [class*="PrimaryAction"],
+    [class*="addButton"],
+    [class*="AddButton"],
+    [class*="addTaskButton"],
+    [class*="createButton"],
+    [class*="CreateButton"],
+    [class*="saveButton"],
+    [class*="SaveButton"],
+    [class*="aureButton"]
+  ) {
+  border-color: #0e639c;
+  background-color: #0e639c;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="error"],
+    [class*="Error"],
+    [class*="danger"],
+    [class*="Danger"],
+    [class*="deleteAction"],
+    [class*="DeleteAction"]
+  ) {
+  color: #f48771;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="errorBanner"],
+    [class*="errorMessage"],
+    [class*="ErrorMessage"],
+    [class*="logoutError"]
+  ) {
+  border-color: #693b3b;
+  background-color: #3a1d1d;
+  color: #f48771;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="success"],
+    [class*="Success"],
+    [class*="completed"],
+    [class*="Completed"]
+  ) {
+  color: #89d185;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="successCard"],
+    [class*="streakCard"],
+    [class*="notice"]
+  ) {
+  border-color: #3c4b3c;
+  background: #243126;
+}
+
+:root[data-theme="dark"] .aurePage,
+:root[data-theme="dark"] .aurePlaceholder {
+  color: var(--aure-text);
+  background-color: var(--aure-page-background);
+}
+
+:root[data-theme="dark"] .aureHeader p,
+:root[data-theme="dark"] .aureHeading p,
+:root[data-theme="dark"] .aurePlaceholder p {
+  color: var(--aure-muted-text);
+}
+
+:root[data-theme="dark"] .aureCard {
+  border-color: var(--aure-border);
+  background-color: var(--aure-card-background);
+  color: var(--aure-text);
+}
+
+:root[data-theme="dark"] .aureButton {
+  border-color: #0e639c;
+  background-color: #0e639c;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .appDropdown {
+  border-color: var(--aure-border);
+  background-color: var(--aure-input-background);
+  color: var(--aure-text);
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .appDropdown:focus-visible {
+  outline-color: #007acc;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="barTrack"],
+    [class*="verticalTrack"],
+    [class*="chartTrack"],
+    [class*="progressTrack"],
+    [class*="taskProgressTrack"],
+    [class*="weekProgressTrack"],
+    [class*="goalTrack"],
+    [class*="focusBar"]
+  ) {
+  background-color: #3c3c3c;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="ringTrack"],
+    [class*="progressTrack"]
+  ) {
+  stroke: #3c3c3c;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="ringProgress"],
+    [class*="ringValue"],
+    [class*="progressValue"]
+  ) {
+  stroke: #3794ff;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="barFill"],
+    [class*="barValue"],
+    [class*="focusBar"] > i,
+    [class*="chartTrack"] > span,
+    [class*="verticalTrack"] > i,
+    [class*="taskProgressTrack"] > span,
+    [class*="weekProgressTrack"] span,
+    [class*="progressFill"]
+  ) {
+  background: #3794ff;
+}
+
+:root[data-theme="dark"] body main [class*="progressRing"]:not(
+    [class*="progressRingWrap"]
+  ) {
+  background: conic-gradient(#3794ff var(--progress), #3c3c3c 0);
+}
+
+:root[data-theme="dark"] body main [class*="progressRingInner"] {
+  background: var(--aure-card-background);
+}
+
+:root[data-theme="dark"] body main [class*="panelHeading"] > span {
+  border-color: var(--aure-border);
+  background-color: var(--aure-input-background);
+  color: var(--aure-muted-text);
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="inputWithUnit"],
+    [class*="typeSwitch"],
+    [class*="quantityUnitSwitch"],
+    [class*="goalMode"],
+    [class*="dateNote"],
+    [class*="logSection"],
+    [class*="amountPill"],
+    [class*="transferNote"],
+    [class*="suggestionNote"],
+    [class*="weightBadge"],
+    [class*="statusBadge"],
+    [class*="statusTag"],
+    [class*="Badge"]
+  ) {
+  border-color: var(--aure-border);
+  background-color: var(--aure-input-background);
+  color: var(--aure-text);
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="typeActive"],
+    [class*="quantityUnitActive"],
+    [class*="modeActive"],
+    [class*="activeFilter"],
+    [class*="statuscompleted"],
+    [class*="statusactive"],
+    [class*="statusdraft"]
+  ) {
+  border-color: #264f78;
+  background-color: #264f78;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body main [class*="weekdayPicker"] input:checked + span {
+  border-color: #264f78;
+  background-color: #264f78;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] body main [class*="transactionTable"] th {
+  background-color: var(--aure-input-background);
+  color: var(--aure-muted-text);
+}
+
+:root[data-theme="dark"] body main [class*="transactionTable"] td {
+  border-color: var(--aure-border);
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="typeTag"],
+    [class*="categoryWork"],
+    [class*="categoryStudy"],
+    [class*="categoryDSA"],
+    [class*="categoryFitness"],
+    [class*="categoryHealth"],
+    [class*="categoryProject"],
+    [class*="categoryPlanning"],
+    [class*="taskcompleted"],
+    [class*="taskpending"],
+    [class*="taskin_progress"],
+    [class*="planactive"],
+    [class*="plancompleted"],
+    [class*="planreplaced"],
+    [class*="planarchived"]
+  ) {
+  border-color: var(--aure-border);
+  background-color: #303033;
+  color: #d4d4d4;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="categoryHealth"],
+    [class*="categoryFitness"],
+    [class*="taskcompleted"],
+    [class*="planactive"],
+    [class*="plancompleted"],
+    [class*="typeTag"][class*="income"]
+  ) {
+  background-color: #203526;
+  color: #a6d8a8;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="typeTag"][class*="expense"],
+    [class*="categoryWork"]
+  ) {
+  background-color: #3a2528;
+  color: #f0a3aa;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="categoryStudy"],
+    [class*="categoryDSA"]
+  ) {
+  background-color: #24384b;
+  color: #a8c8e8;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="goalIcon"],
+    [class*="budgetIcon"],
+    [class*="accountIcon"],
+    [class*="paymentIcon"],
+    [class*="overdueIcon"],
+    [class*="summaryIcon"]
+  ) {
+  background-color: #3a2528;
+  color: #f0a3aa;
+}
+
+:root[data-theme="dark"] body main :is(
+    [class*="dateNote"],
+    [class*="transferNote"],
+    [class*="suggestionNote"]
+  ) {
+  border-color: var(--aure-border);
+  background-color: #2d2d30;
+  color: var(--aure-muted-text);
+}
+
+:root[data-theme="dark"] body main [class*="inputWithUnit"] input {
+  border-color: transparent;
+  background: transparent;
+  color: var(--aure-text);
 }
 
 :root .appDropdown:focus-visible {
@@ -152,180 +563,90 @@ body {
   }
 }
 
-::view-transition {
-  background-color: #000;
-}
-
-/* Default page transitions */
-
-::view-transition-old(.page-exit) {
-  animation: 1600ms cubic-bezier(0.65, 0, 0.35, 1) both page-out;
-}
-
-::view-transition-new(.page-enter) {
-  animation: 1500ms cubic-bezier(0.65, 0, 0.35, 1) both page-in;
-  animation-delay: 0.25s;
-}
-
-::view-transition-old(.dashboard-page-exit) {
-  animation: 1600ms cubic-bezier(0.65, 0, 0.35, 1) both page-out;
-}
-
-::view-transition-new(.dashboard-page-enter) {
-  animation: 1500ms cubic-bezier(0.65, 0, 0.35, 1) both page-in;
-  animation-delay: 0.25s;
-}
-
-:root[data-dashboard-direction="up"]::view-transition-old(
-    .dashboard-page-exit
+:root[data-theme="dark"] body main :is(
+    [class*="logItem"],
+    [class*="calendarGrid"],
+    [class*="scheduleRow"],
+    [class*="rangePicker"],
+    [class*="dayMetrics"] > div
   ) {
-  animation: 1600ms cubic-bezier(0.65, 0, 0.35, 1) both page-out-down;
+  border-color: var(--aure-border);
+  background-color: var(--aure-input-background);
+  color: var(--aure-text);
 }
 
-:root[data-dashboard-direction="up"]::view-transition-new(
-    .dashboard-page-enter
+:root[data-theme="dark"] body main :is(
+    [class*="mealRow"],
+    [class*="exerciseRow"],
+    [class*="infoRow"],
+    [class*="paidList"] > div
   ) {
-  animation: 1500ms cubic-bezier(0.65, 0, 0.35, 1) both page-in-from-top;
-  animation-delay: 0.25s;
+  border-color: var(--aure-border);
 }
 
-@keyframes page-out {
-  0% {
-    transform: translateY(0%) scale(1);
-    border-radius: 0%;
-    opacity: 1;
-  }
-
-  40% {
-    transform: translateY(0%) scale(0.8);
-    opacity: 0.5;
-    border-radius: 10%;
-  }
-
-  100% {
-    transform: translateY(-100%) scale(0.65);
-    opacity: 0.25;
-    border-radius: 20%;
-  }
+:root[data-theme="dark"] body main [class*="calendarDay"]:hover:not(
+    [class*="Selected"]
+  ) {
+  border-color: #5a5a5a;
+  background-color: #3a3d41;
+  color: var(--aure-text);
 }
 
-@keyframes page-in {
-  from {
-    border-radius: 20%;
-    transform: translateY(100%) scale(0.65);
-  }
-
-  to {
-    transform: translateY(0%) scale(1);
-  }
+:root[data-theme="dark"] body [class*="dashboardContent"] main button:is(
+    [class*="linkButton"],
+    [class*="textButton"],
+    [class*="infoButton"]
+  ) {
+  border-color: transparent;
+  background: transparent;
+  color: #e58b93;
 }
 
-@keyframes page-out-down {
-  0% {
-    transform: translateY(0%) scale(1);
-    border-radius: 0%;
-    opacity: 1;
-  }
-
-  40% {
-    transform: translateY(0%) scale(0.8);
-    opacity: 0.5;
-    border-radius: 10%;
-  }
-
-  100% {
-    transform: translateY(100%) scale(0.65);
-    opacity: 0.25;
-    border-radius: 20%;
-  }
+:root[data-theme="dark"] body [class*="dashboardContent"] main button:is(
+    [class*="linkButton"],
+    [class*="textButton"]
+  ):hover {
+  border-color: transparent;
+  background: transparent;
+  color: #f0a3aa;
 }
 
-@keyframes page-in-from-top {
-  from {
-    border-radius: 20%;
-    transform: translateY(-100%) scale(0.65);
-  }
-
-  to {
-    border-radius: 0%;
-    transform: translateY(0%) scale(1);
-  }
+:root[data-theme="dark"] body main [class*="budgetSummary"] > span {
+  background-color: #3a2528;
+  color: #f0a3aa;
 }
 
-/* Login and Register transitions */
-
-::view-transition-old(.page-out-left) {
-  animation: 1600ms cubic-bezier(0.65, 0, 0.35, 1) both page-out-left;
+:root[data-theme="dark"] body main [class*="checkmark"] {
+  border-color: #777;
 }
 
-::view-transition-new(.page-in-right) {
-  animation: 1500ms cubic-bezier(0.65, 0, 0.35, 1) both page-in-right;
-  animation-delay: 0.25s;
+:root[data-theme="dark"] body main [class*="identityDivider"] {
+  background-color: var(--aure-border);
 }
 
-::view-transition-old(.page-out-right) {
-  animation: 1600ms cubic-bezier(0.65, 0, 0.35, 1) both page-out-right;
+:root[data-theme="dark"] body main :is(
+    [class*="successCard"],
+    [class*="streakCard"]
+  ) {
+  border-color: var(--aure-border);
+  background: var(--aure-card-background);
 }
 
-::view-transition-new(.page-in-left) {
-  animation: 1500ms cubic-bezier(0.65, 0, 0.35, 1) both page-in-left;
-  animation-delay: 0.25s;
+:root[data-theme="dark"] body main [class*="successMetric"] strong {
+  color: #a6d8a8;
 }
 
-@keyframes page-out-left {
-  0% {
-    transform: translateX(0%) translateY(0%) rotate(0deg) scale(1);
-    opacity: 1;
-  }
-
-  40% {
-    transform: translateX(0%) translateY(0%) rotate(0deg) scale(0.8);
-    opacity: 0.5;
-  }
-
-  100% {
-    transform: translateX(-50%) translateY(20%) rotate(-10deg) scale(0.65);
-    opacity: 0.25;
-  }
+:root[data-theme="dark"] body main [class*="successMetric"] span {
+  background-color: #203526;
+  color: #a6d8a8;
 }
 
-@keyframes page-in-right {
-  from {
-    transform: translateX(100%) translateY(20%);
-    clip-path: polygon(50% 50%, 100% 50%, 100% 100%, 50% 100%);
-  }
-
-  to {
-    transform: translateX(0%) translateY(0%);
-    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
-  }
+:root[data-theme="dark"] body main [class*="streakCount"] {
+  background: #3a2528;
+  color: #f0a3aa;
 }
 
-@keyframes page-out-right {
-  0% {
-    transform: translateX(0%) translateY(0%) rotate(0deg) scale(1);
-    opacity: 1;
-  }
-
-  40% {
-    transform: translateX(0%) translateY(0%) rotate(0deg) scale(0.8);
-    opacity: 0.5;
-  }
-
-  100% {
-    transform: translateX(50%) translateY(20%) rotate(10deg) scale(0.65);
-    opacity: 0.25;
-  }
-}
-
-@keyframes page-in-left {
-  from {
-    transform: translateX(-100%) translateY(20%);
-    clip-path: polygon(50% 50%, 0% 50%, 0% 100%, 50% 100%);
-  }
-
-  to {
-    transform: translateX(0%) translateY(0%);
-    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
-  }
+:root[data-theme="dark"] body main [class*="streakWatermark"] {
+  color: rgb(240 110 120 / 12%);
+  fill: currentColor;
 }
