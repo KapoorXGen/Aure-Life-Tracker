@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -23,7 +23,147 @@ import {
   getUserInitials,
   useCurrentUserContext,
 } from "@/components/dashboard/CurrentUserContext";
+import {
+  STUDIES_STORAGE_KEY_PREFIX,
+  emptyStudiesState,
+  parseStudiesState,
+  recordRatio,
+} from "@/components/studies/utils";
+import type {
+  StudiesState,
+  StudyDailyRecord,
+} from "@/components/studies/types";
 import styles from "./Profile.module.css";
+
+interface MonthlySuccessRate {
+  completed: number;
+  total: number;
+  percentage: number | null;
+  monthLabel: string;
+}
+
+interface ApiResponse {
+  success: boolean;
+  message?: string;
+}
+
+interface TodoTask {
+  sourceType?: string;
+  repeat: "Once" | "Daily" | "Custom";
+  dueDate: string;
+  completed: boolean;
+  completedDate?: string;
+  completedDates?: string[];
+  createdAt?: string;
+}
+
+interface WorkoutOverview extends ApiResponse {
+  bars: Array<{
+    date: string;
+    isScheduled: boolean;
+    completed: boolean;
+  }>;
+}
+
+interface WaterOverview extends ApiResponse {
+  bars: Array<{
+    startDate: string;
+    totalIntakeMl: number;
+    totalTargetMl: number;
+  }>;
+}
+
+interface NutritionOverview extends ApiResponse {
+  goals: { calories: number } | null;
+  bars: Array<{
+    startDate: string;
+    calories: number;
+    goalCalories: number | null;
+  }>;
+}
+
+const localDate = (date = new Date()) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+const shiftDate = (value: string, days: number) => {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day + days);
+  return localDate(date);
+};
+
+const getDatePart = (value: string) => {
+  if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : localDate(date);
+};
+
+const addCompletion = (
+  totals: { completed: number; total: number },
+  completed: number | boolean,
+) => {
+  totals.total += 1;
+  totals.completed += typeof completed === "boolean" ? Number(completed) : completed;
+};
+
+const getTaskCompletion = (
+  tasks: TodoTask[],
+  monthStart: string,
+  today: string,
+  totals: { completed: number; total: number },
+) => {
+  for (const task of tasks) {
+    if (task.sourceType && task.sourceType !== "manual") continue;
+
+    const taskCreated = task.createdAt ? getDatePart(task.createdAt) : monthStart;
+    const firstScheduledDate =
+      taskCreated > monthStart ? taskCreated : monthStart;
+    const completionDates = new Set(task.completedDates ?? []);
+    if (task.completedDate) completionDates.add(task.completedDate);
+
+    if (task.repeat === "Daily") {
+      for (
+        let date = firstScheduledDate;
+        date <= today;
+        date = shiftDate(date, 1)
+      ) {
+        addCompletion(totals, completionDates.has(date));
+      }
+      continue;
+    }
+
+    const dueDate = task.dueDate || taskCreated;
+    if (dueDate < monthStart || dueDate > today) continue;
+    addCompletion(totals, completionDates.has(dueDate) || task.completed);
+  }
+};
+
+const addStudyCompletion = (
+  studies: StudiesState,
+  monthStart: string,
+  today: string,
+  totals: { completed: number; total: number },
+) => {
+  const records = new Map<string, StudyDailyRecord>(
+    studies.records.map((record) => [
+      `${record.planId}:${record.taskId}:${record.date}`,
+      record,
+    ]),
+  );
+
+  for (const plan of studies.plans) {
+    if (plan.status === "draft" || plan.status === "archived") continue;
+    const firstDate = plan.startDate > monthStart ? plan.startDate : monthStart;
+    const lastDate = plan.endDate < today ? plan.endDate : today;
+    if (firstDate > lastDate) continue;
+
+    for (let date = firstDate; date <= lastDate; date = shiftDate(date, 1)) {
+      for (const task of plan.tasks) {
+        const record = records.get(`${plan.id}:${task.id}:${date}`);
+        addCompletion(totals, record ? recordRatio(record) : 0);
+      }
+    }
+  }
+};
 
 const getAge = (dateOfBirth: string) => {
   if (!dateOfBirth) return null;
@@ -62,6 +202,10 @@ const ProfilePage = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState("");
+  const [monthlySuccessRate, setMonthlySuccessRate] =
+    useState<MonthlySuccessRate | null>(null);
+  const [isLoadingSuccessRate, setIsLoadingSuccessRate] = useState(true);
+  const [successRateError, setSuccessRateError] = useState("");
   const [editTitle, setEditTitle] = useState(currentUser?.title ?? "");
   const [editBio, setEditBio] = useState(currentUser?.bio ?? "");
   const [editDateOfBirth, setEditDateOfBirth] = useState(
@@ -73,6 +217,112 @@ const ProfilePage = () => {
   const bio = currentUser?.bio ?? "";
   const dateOfBirth = currentUser?.dateOfBirth ?? "";
   const age = getAge(dateOfBirth);
+
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    let isActive = true;
+
+    const loadMonthlySuccessRate = async () => {
+      const today = localDate();
+      const monthStart = `${today.slice(0, 7)}-01`;
+      const timezoneOffset = new Date().getTimezoneOffset();
+
+      try {
+        setIsLoadingSuccessRate(true);
+        setSuccessRateError("");
+
+        const getData = async <T extends ApiResponse>(path: string) => {
+          const response = await fetch(`${API_BASE_URL}${path}`, {
+            credentials: "include",
+          });
+          const data: T = await response.json();
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load monthly activity.");
+          }
+          return data;
+        };
+
+        const [todoData, workoutData, waterData, nutritionData] =
+          await Promise.all([
+            getData<ApiResponse & { tasks: TodoTask[] }>("/todos"),
+            getData<WorkoutOverview>(
+              `/workouts/overview?period=monthly&date=${today}&timezoneOffset=${timezoneOffset}`,
+            ),
+            getData<WaterOverview>(
+              `/water/overview?period=monthly&date=${today}`,
+            ),
+            getData<NutritionOverview>(
+              `/nutrition/overview?period=monthly&date=${today}`,
+            ),
+          ]);
+
+        const totals = { completed: 0, total: 0 };
+        getTaskCompletion(todoData.tasks, monthStart, today, totals);
+
+        for (const day of workoutData.bars) {
+          if (day.date <= today && day.isScheduled) {
+            addCompletion(totals, day.completed);
+          }
+        }
+
+        const savedStudies = window.localStorage.getItem(
+          `${STUDIES_STORAGE_KEY_PREFIX}:${currentUser.id}`,
+        );
+        const studies =
+          savedStudies === null
+            ? emptyStudiesState()
+            : parseStudiesState(savedStudies);
+        addStudyCompletion(studies, monthStart, today, totals);
+
+        for (const day of waterData.bars) {
+          if (day.startDate <= today) {
+            addCompletion(totals, day.totalIntakeMl >= day.totalTargetMl);
+          }
+        }
+
+        if (nutritionData.goals && nutritionData.goals.calories > 0) {
+          for (const day of nutritionData.bars) {
+            if (day.startDate <= today && day.goalCalories !== null) {
+              addCompletion(totals, day.calories >= day.goalCalories);
+            }
+          }
+        }
+
+        const percentage = totals.total
+          ? Math.round((totals.completed / totals.total) * 100)
+          : null;
+        const monthLabel = new Date(`${monthStart}T00:00:00`).toLocaleDateString(
+          "en-IN",
+          { month: "long", year: "numeric" },
+        );
+
+        if (isActive) {
+          setMonthlySuccessRate({
+            ...totals,
+            percentage,
+            monthLabel,
+          });
+        }
+      } catch (error) {
+        if (isActive) {
+          setSuccessRateError(
+            reportApiFailure(
+              "Loading monthly success rate failed",
+              error,
+              "Unable to load this month's activity. Please refresh the page.",
+            ),
+          );
+        }
+      } finally {
+        if (isActive) setIsLoadingSuccessRate(false);
+      }
+    };
+
+    void loadMonthlySuccessRate();
+    return () => {
+      isActive = false;
+    };
+  }, [currentUser?.id]);
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
@@ -225,17 +475,39 @@ const ProfilePage = () => {
               type="button"
               className={styles.infoButton}
               aria-label="About success rate"
+              title="Monthly completion across Todo, Workout, Studies, Water, and Nutrition. Goals are included when goal tracking is available."
             >
               <Info aria-hidden="true" />
             </button>
           </header>
           <div className={styles.successMetric}>
-            <strong>78%</strong>
-            <span>High Potential</span>
+            <strong>
+              {isLoadingSuccessRate
+                ? "..."
+                : monthlySuccessRate?.percentage === null ||
+                    !monthlySuccessRate
+                  ? "—"
+                  : `${monthlySuccessRate.percentage}%`}
+            </strong>
+            {monthlySuccessRate?.percentage !== null &&
+              monthlySuccessRate?.percentage !== undefined && (
+                <span>
+                  {monthlySuccessRate.percentage >= 80
+                    ? "Great consistency"
+                    : monthlySuccessRate.percentage >= 60
+                      ? "Building consistency"
+                      : "Room to grow"}
+                </span>
+              )}
           </div>
-          <p>
-            Based on your habits, consistency, health, and planning, you have a
-            78% chance of achieving your goals.
+          <p aria-live="polite">
+            {successRateError ||
+              (isLoadingSuccessRate
+                ? "Calculating your monthly activity..."
+                : monthlySuccessRate?.percentage === null ||
+                    !monthlySuccessRate
+                  ? "No tracked activities scheduled yet this month."
+                  : `${monthlySuccessRate.completed} of ${monthlySuccessRate.total} tracked completions this month (${monthlySuccessRate.monthLabel}). Updates as your activity changes.`)}
           </p>
         </section>
 

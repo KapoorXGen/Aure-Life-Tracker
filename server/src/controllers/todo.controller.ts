@@ -217,10 +217,22 @@ export const toggleTask = async (req: Request, res: Response) => {
       });
     }
 
+    const completedDates = new Set(task.completedDates);
+    if (task.completedDate) completedDates.add(task.completedDate);
+    if (completed) {
+      completedDates.add(date);
+    } else {
+      completedDates.delete(date);
+    }
+    task.completedDates = [...completedDates];
+
     if (task.repeat === "Daily") {
-      task.completedDate = completed ? date : "";
+      if (completed || task.completedDate === date) {
+        task.completedDate = completed ? date : "";
+      }
     } else {
       task.completed = completed;
+      task.completedDate = completed ? date : "";
     }
 
     await task.save();

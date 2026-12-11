@@ -7,7 +7,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "tsx --test src/models/NutritionProfile.test.ts src/models/NutritionEntry.test.ts src/models/WorkoutPlan.test.ts"
+    "test": "tsx --test src/models/NutritionProfile.test.ts src/models/NutritionEntry.test.ts src/models/WorkoutPlan.test.ts src/models/Task.test.ts"
   },
   "keywords": [],
   "author": "",
