@@ -615,8 +615,8 @@ button.barColumn:focus-visible .verticalTrack {
 
 @media (min-width: 1101px) and (min-height: 660px) and (max-height: 850px) {
   .dashboard {
-    height: calc(100svh - 72px);
-    min-height: 0;
+    height: auto;
+    min-height: calc(100svh - 72px);
     display: flex;
     flex-direction: column;
   }

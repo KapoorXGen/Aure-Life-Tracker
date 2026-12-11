@@ -353,19 +353,10 @@
 
 .logList {
   display: grid;
-  max-height: 280px;
-  overflow-x: hidden;
-  overflow-y: auto;
   gap: 8px;
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-
-.logList::-webkit-scrollbar {
-  display: none;
 }
 
 .logItem {

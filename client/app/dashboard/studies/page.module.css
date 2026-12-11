@@ -968,8 +968,8 @@
 }
 
 .historyList {
-  max-height: 190px;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .historyList li + li {

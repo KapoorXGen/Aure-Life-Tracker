@@ -46,25 +46,28 @@
     top: 24px;
     left: 24px;
     z-index: 101;
-    width: 36px;
-    height: 36px;
-    padding: 8px;
+    width: 44px;
+    height: 44px;
+    padding: 11px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
     border: none;
-    background: transparent;
+    border-radius: 50%;
+    background: #000000;
     cursor: pointer;
-    transition: left 0.4s ease;
+    transition:
+        left 0.4s ease,
+        background-color 0.2s ease;
 }
 
 .line {
     width: 22px;
     height: 2px;
     display: block;
-    background-color: #000000;
+    background-color: #ffffff;
     border-radius: 2px;
     transition:
         transform 0.3s ease,
@@ -76,12 +79,10 @@
 }
 
 .isOpen .line:first-child {
-    background-color: #ffffff;
     transform: translateY(2px) rotate(45deg);
 }
 
 .isOpen .line:last-child {
-    background-color: #ffffff;
     transform: translateY(-2px) rotate(-45deg);
 }
 
@@ -228,6 +229,11 @@
 .profile:focus-visible {
     outline: 2px solid #ffffff;
     outline-offset: 4px;
+}
+
+.toggleButton:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #ffffff;
 }
 
 /* Reduced Motion */

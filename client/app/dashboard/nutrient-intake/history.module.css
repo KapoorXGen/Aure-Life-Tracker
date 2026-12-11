@@ -246,15 +246,6 @@
 
 .mealList {
   display: grid;
-  max-height: 300px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-
-.mealList::-webkit-scrollbar {
-  display: none;
 }
 
 .mealRow {

@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 
 import {
   LayoutDashboard,
@@ -13,7 +15,6 @@ import {
   Dumbbell,
   Target,
   Wallet,
-  ChartNoAxesColumn,
   Settings,
   BookOpen,
 } from "lucide-react";
@@ -23,6 +24,8 @@ import {
   useCurrentUser,
 } from "@/components/dashboard/CurrentUserContext";
 import styles from "./Sidebar.module.css";
+
+gsap.registerPlugin(useGSAP);
 
 interface SidebarProps {
   isOpen: boolean;
@@ -39,7 +42,6 @@ const dashboardRouteOrder = [
   "/dashboard/goals",
   "/dashboard/studies",
   "/dashboard/finance",
-  "/dashboard/investments",
   "/dashboard/settings",
 ];
 
@@ -69,9 +71,72 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
   const pathname = usePathname();
   const [isMobile, setIsMobile] = useState(false);
   const [hasProfileImage, setHasProfileImage] = useState(true);
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const toggleButtonRef = useRef<HTMLButtonElement | null>(null);
   const currentUser = useCurrentUser();
   const userName = currentUser?.fullName ?? "User";
   const userInitials = getUserInitials(userName);
+
+  useGSAP(
+    () => {
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+      const targets = Array.from(
+        sidebarRef.current?.querySelectorAll<HTMLElement>("[data-magnetic]") ?? [],
+      );
+      if (toggleButtonRef.current) targets.push(toggleButtonRef.current);
+
+      const cleanup = targets.map((target) => {
+        const strength = target === toggleButtonRef.current ? 0.13 : 0.035;
+        const handleMove = (event: MouseEvent) => {
+          const rect = target.getBoundingClientRect();
+          const x = gsap.utils.mapRange(
+            rect.left,
+            rect.right,
+            -rect.width / 2,
+            rect.width / 2,
+            event.clientX,
+          );
+          const y = gsap.utils.mapRange(
+            rect.top,
+            rect.bottom,
+            -rect.height / 2,
+            rect.height / 2,
+            event.clientY,
+          );
+
+          gsap.to(target, {
+            x: x * strength,
+            y: y * strength,
+            duration: 0.4,
+            ease: "power2.out",
+            overwrite: true,
+          });
+        };
+        const handleLeave = () => {
+          gsap.to(target, {
+            x: 0,
+            y: 0,
+            duration: 0.7,
+            ease: "elastic.out(1, 0.4)",
+            overwrite: true,
+          });
+        };
+
+        target.addEventListener("mousemove", handleMove);
+        target.addEventListener("mouseleave", handleLeave);
+        return () => {
+          target.removeEventListener("mousemove", handleMove);
+          target.removeEventListener("mouseleave", handleLeave);
+          gsap.killTweensOf(target);
+          gsap.set(target, { clearProps: "transform" });
+        };
+      });
+
+      return () => cleanup.forEach((removeListeners) => removeListeners());
+    },
+    { scope: sidebarRef },
+  );
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(max-width: 800px)");
@@ -152,14 +217,7 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
     },
     {
       title: "MONEY",
-      items: [
-        { label: "Finance", href: "/dashboard/finance", icon: Wallet },
-        {
-          label: "Investments",
-          href: "/dashboard/investments",
-          icon: ChartNoAxesColumn,
-        },
-      ],
+      items: [{ label: "Finance", href: "/dashboard/finance", icon: Wallet }],
     },
     {
       title: "SETTINGS",
@@ -180,6 +238,7 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
       )}
 
       <aside
+        ref={sidebarRef}
         id="aure-sidebar"
         className={`${styles.sidebar} ${isOpen ? styles.sidebarOpen : ""}`}
         aria-hidden={!isOpen}
@@ -206,6 +265,7 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
                     href={item.href}
                     key={item.href}
                     className={`${styles.navItem} ${isActive ? styles.active : ""}`}
+                    data-magnetic
                     onClick={() => handleNavigation(item.href)}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -221,6 +281,7 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
         <Link
           href="/dashboard/profile"
           className={styles.profile}
+          data-magnetic
           onClick={() => handleNavigation("/dashboard/profile")}
           aria-current={pathname === "/dashboard/profile" ? "page" : undefined}
         >
@@ -243,6 +304,7 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
       </aside>
 
       <button
+        ref={toggleButtonRef}
         type="button"
         className={`${styles.toggleButton} ${isOpen ? styles.isOpen : ""}`}
         onClick={onToggle}

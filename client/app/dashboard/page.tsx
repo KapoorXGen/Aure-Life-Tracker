@@ -91,9 +91,6 @@ export default function Dashboard() {
     { name: "Workout", percentage: 0 },
     { name: "Studies", percentage: 0 },
   ]);
-  const [focusTasks, setFocusTasks] = useState<
-    Array<{ name: string; percentage: number }>
-  >([]);
   const [weeklyBars, setWeeklyBars] = useState<
     Array<{ date: string; label: string; percentage: number }>
   >([]);
@@ -245,47 +242,6 @@ export default function Dashboard() {
           { name: "Studies", percentage: studyPercentage },
         ];
         setModulePercentages(moduleData);
-
-        const studyFocus = activeStudyPlan
-          ? activeStudyPlan.tasks.map((task) => {
-              const record = studies.records.find(
-                (item) =>
-                  item.planId === activeStudyPlan.id &&
-                  item.taskId === task.id &&
-                  item.date === today,
-              );
-              return {
-                name: task.name,
-                percentage: record ? record.completionPercentage : 0,
-              };
-            })
-          : [];
-
-        const apiFocus = apiTasks
-          .filter((task) => {
-            if (task.repeat === "Daily") return task.dueDate === "" || task.dueDate <= today;
-            return !task.dueDate || task.dueDate <= today;
-          })
-          .map((task) => ({
-            name: task.title,
-            percentage:
-              task.repeat === "Daily"
-                ? task.completedDate === today
-                  ? 100
-                  : 0
-                : task.completed
-                  ? 100
-                  : 0,
-          }));
-
-        setFocusTasks(
-          [...apiFocus, ...studyFocus]
-            .filter(
-              (task, index, list) =>
-                list.findIndex((item) => item.name === task.name) === index,
-            )
-            .slice(0, 4),
-        );
 
         const waterBars: OverviewBar[] = waterWeekData.bars ?? [];
         const nutritionBars: OverviewBar[] = nutritionWeekData.bars ?? [];
@@ -467,8 +423,8 @@ export default function Dashboard() {
     (modulesCompleted / modulePercentages.length) * 100,
   );
   const focusCompletionPercentage =
-    focusTasks.length > 0
-      ? average(focusTasks.map((task) => task.percentage))
+    modulePercentages.length > 0
+      ? average(modulePercentages.map((module) => module.percentage))
       : 0;
   const overallCompletionPercentage = average([
     dailyCompletionPercentage,
@@ -531,20 +487,20 @@ export default function Dashboard() {
           <div className={styles.cardTitleRow}>
             <h2>Today&apos;s Focus</h2>
             <span className={styles.taskCount}>
-              {focusTasks.length} {focusTasks.length === 1 ? "task" : "tasks"}
+              {modulePercentages.length} tasks
             </span>
           </div>
           <div className={styles.focusList}>
             {loading ? (
-              <p className={styles.emptyState}>Loading tasks...</p>
-            ) : focusTasks.length ? (
-              focusTasks.map((task) => (
-                <div className={styles.focusRow} key={task.name}>
-                  <span>{task.name}</span>
+              <p className={styles.emptyState}>Loading progress...</p>
+            ) : modulePercentages.length ? (
+              modulePercentages.map((module) => (
+                <div className={styles.focusRow} key={module.name}>
+                  <span>{module.name}</span>
                   <div className={styles.focusBar}>
-                    <i style={{ width: `${task.percentage}%` }} />
+                    <i style={{ width: `${module.percentage}%` }} />
                   </div>
-                  <strong>{task.percentage}%</strong>
+                  <strong>{module.percentage}%</strong>
                 </div>
               ))
             ) : (

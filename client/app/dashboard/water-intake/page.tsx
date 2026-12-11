@@ -11,7 +11,7 @@ import {
   GlassWater,
   Target,
   ChartNoAxesColumnIncreasing,
-  SlidersHorizontal,
+  CalendarDays,
   X,
   Pencil,
   Trash2,
@@ -602,7 +602,7 @@ export default function WaterIntakePage() {
             onClick={() => setModal("custom")}
             disabled={saving}
           >
-            <SlidersHorizontal size={19} /> Custom
+            <CalendarDays size={19} /> Custom
           </button>
         </div>
       </section>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import Lenis from "lenis";
 
 import Sidebar from "@/components/dashboard/Sidebar";
 import {
@@ -23,6 +24,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [hasSession, setHasSession] = useState(false);
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [sessionError, setSessionError] = useState("");
+  const dashboardContentRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let isActive = true;
@@ -73,6 +75,31 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     };
   }, [router]);
 
+  useEffect(() => {
+    if (
+      !hasSession ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const wrapper = dashboardContentRef.current;
+    const content = wrapper?.firstElementChild;
+    if (!wrapper || !(content instanceof HTMLElement)) return;
+
+    const lenis = new Lenis({
+      wrapper,
+      content,
+      eventsTarget: wrapper,
+      autoRaf: true,
+      smoothWheel: true,
+      allowNestedScroll: true,
+      lerp: 0.1,
+    });
+
+    return () => lenis.destroy();
+  }, [hasSession]);
+
   const toggleSidebar = () => {
     setIsOpen((prev) => !prev);
   };
@@ -95,7 +122,9 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
       <main className={styles.dashboardLayout}>
         <Sidebar isOpen={isOpen} onToggle={toggleSidebar} />
 
-        <section className={styles.dashboardContent}>{children}</section>
+        <section ref={dashboardContentRef} className={styles.dashboardContent}>
+          {children}
+        </section>
       </main>
     </CurrentUserContext.Provider>
   );
