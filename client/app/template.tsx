@@ -1,7 +1,9 @@
+import styles from "./template.module.css";
+
 export default function Template({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    return children;
+    return <div className={styles.pageTransition}>{children}</div>;
 }
