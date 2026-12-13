@@ -1,5 +1,5 @@
 import session from "express-session";
-import MongoStore from "connect-mongo";
+import { default as MongoStore } from "connect-mongo";
 
 const SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 30;
 
@@ -7,7 +7,7 @@ const sessionConfig = session({
   secret: process.env.SESSION_SECRET!,
   resave: false,
   saveUninitialized: false,
-  store: new MongoStore({
+  store: MongoStore.create({
     mongoUrl: process.env.MONGODB_URI!,
     ttl: SESSION_DURATION_MS / 1000,
   }),
