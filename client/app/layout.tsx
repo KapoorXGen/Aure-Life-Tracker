@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ViewTransition } from "react";
 
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -19,7 +20,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <ViewTransition>{children}</ViewTransition>
+        </ThemeProvider>
       </body>
     </html>
   );
