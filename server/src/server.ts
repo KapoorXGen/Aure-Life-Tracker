@@ -1,25 +1,31 @@
 import "dotenv/config";
-import dns from "node:dns";
+import type { Request, Response } from "express";
+import app from "./app.js";
+import connectDB from "./config/mongodb.js";
 
-const PORT = process.env.PORT || 5000;
+let dbConnection: Promise<void> | null = null;
 
-const startServer = async () => {
-    try {
-        dns.setServers(["8.8.8.8", "8.8.4.4"]);
+async function ensureDBConnection() {
+  if (!dbConnection) {
+    dbConnection = connectDB().catch((error) => {
+      dbConnection = null;
+      throw error;
+    });
+  }
 
-        const [{ default: app }, { default: connectDB }] = await Promise.all([
-            import("./app.js"),
-            import("./config/mongodb.js"),
-        ]);
+  await dbConnection;
+}
 
-        await connectDB();
+export default async function handler(req: Request, res: Response) {
+  try {
+    await ensureDBConnection();
+    return app(req, res);
+  } catch (error) {
+    console.error("Database connection failed:", error);
 
-        app.listen(PORT, () => {
-            console.log(`Aure server running on port ${PORT}`);
-        });
-    } catch (error) {
-        console.error("Server startup failed:", error);
-    }
-};
-
-startServer();
+    return res.status(503).json({
+      success: false,
+      message: "Database connection unavailable",
+    });
+  }
+}
