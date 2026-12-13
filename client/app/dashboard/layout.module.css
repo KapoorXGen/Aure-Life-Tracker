@@ -23,6 +23,19 @@
   display: none;
 }
 
+.workoutLayout {
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+.workoutContent {
+  flex: 1 0 auto;
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
 .dashboardPageSurface {
   position: relative;
   box-sizing: border-box;

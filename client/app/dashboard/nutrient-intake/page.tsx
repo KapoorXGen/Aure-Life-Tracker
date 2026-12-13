@@ -140,10 +140,7 @@ const getSuggestedGoals = (weightKg: number): NutritionGoals => {
     calories,
     proteinG,
     fatG,
-    carbsG: Math.max(
-      0,
-      Math.round((calories - proteinG * 4 - fatG * 9) / 4),
-    ),
+    carbsG: Math.max(0, Math.round((calories - proteinG * 4 - fatG * 9) / 4)),
   };
 };
 
@@ -206,11 +203,7 @@ export default function NutrientIntakePage() {
   }, []);
 
   const fetchOverview = useCallback(
-    async (
-      date: string,
-      period: OverviewPeriod,
-      signal: AbortSignal,
-    ) => {
+    async (date: string, period: OverviewPeriod, signal: AbortSignal) => {
       const query = new URLSearchParams({ date, period });
       const response = await fetch(
         `${API_BASE_URL}/nutrition/overview?${query.toString()}`,
@@ -425,6 +418,7 @@ export default function NutrientIntakePage() {
 
   const addMeal = async () => {
     const quantity = Number(mealDraft.quantity);
+
     const values = {
       calories: Number(mealDraft.calories) || 0,
       proteinG: Number(mealDraft.proteinG) || 0,
@@ -437,22 +431,18 @@ export default function NutrientIntakePage() {
       return;
     }
 
-    if (!Number.isFinite(quantity) || quantity < 0.1 || quantity > 10000) {
-      setError("Enter a quantity between 0.1 and 10,000.");
+    if (!Number.isFinite(quantity) || quantity < 0.1 || quantity > 1000000) {
+      setError("Enter a valid quantity between 0.1 and 1,000,000.");
       return;
     }
 
     if (
       Object.values(values).some(
-        (value) => !Number.isSafeInteger(value) || value < 0,
+        (value) => !Number.isFinite(value) || value < 0 || value > 1000000,
       ) ||
-      values.calories > 10000 ||
-      values.proteinG > 1000 ||
-      values.carbsG > 1000 ||
-      values.fatG > 1000 ||
       Object.values(values).every((value) => value === 0)
     ) {
-      setError("Enter valid calories or macro values for this meal.");
+      setError("Enter valid nutrition values.");
       return;
     }
 
@@ -473,6 +463,7 @@ export default function NutrientIntakePage() {
           localDate: today,
         }),
       });
+
       const data: { message?: string } = await response.json();
 
       if (!response.ok) {
@@ -576,9 +567,7 @@ export default function NutrientIntakePage() {
   const overviewBars = activeOverview?.bars ?? [];
   const chartMaxCalories = Math.max(
     1,
-    ...overviewBars.map((bar) =>
-      Math.max(bar.calories, bar.goalCalories ?? 0),
-    ),
+    ...overviewBars.map((bar) => Math.max(bar.calories, bar.goalCalories ?? 0)),
   );
 
   if (loading && !dashboard) {
@@ -693,9 +682,7 @@ export default function NutrientIntakePage() {
 
         <article className={`${styles.card} ${styles.mealsCard}`}>
           <div className={styles.cardHeading}>
-            <h2>
-              Today’s Meals
-            </h2>
+            <h2>Today’s Meals</h2>
             <button
               type="button"
               className={styles.addButton}
@@ -727,8 +714,7 @@ export default function NutrientIntakePage() {
                           ? ` · ${formatNumber(entry.quantity)} ${entry.quantityUnit}`
                           : ""}
                         {" · P "}
-                        {entry.proteinG}g · C{" "}
-                        {entry.carbsG}g · F {entry.fatG}g
+                        {entry.proteinG}g · C {entry.carbsG}g · F {entry.fatG}g
                       </span>
                     </div>
                     <strong className={styles.mealCalories}>
@@ -858,7 +844,9 @@ export default function NutrientIntakePage() {
                   <div className={styles.macroProgress}>
                     <span>
                       {formatNumber(macro.amount)} {macro.unit} /{" "}
-                      {macro.goal ? `${formatNumber(macro.goal)} ${macro.unit}` : "—"}
+                      {macro.goal
+                        ? `${formatNumber(macro.goal)} ${macro.unit}`
+                        : "—"}
                     </span>
                     <div className={styles.progressTrack}>
                       <div
@@ -957,7 +945,9 @@ export default function NutrientIntakePage() {
                       setGoalDraft((draft) => {
                         const weight = Number(draft.currentWeightKg);
                         const suggested =
-                          Number.isFinite(weight) && weight >= 20 && weight <= 350
+                          Number.isFinite(weight) &&
+                          weight >= 20 &&
+                          weight <= 350
                             ? getSuggestedGoals(weight)
                             : null;
 
@@ -1004,9 +994,7 @@ export default function NutrientIntakePage() {
                       </div>
                       <div>
                         <strong>
-                          {goalsToDisplay
-                            ? `${goalsToDisplay.carbsG} g`
-                            : "—"}
+                          {goalsToDisplay ? `${goalsToDisplay.carbsG} g` : "—"}
                         </strong>
                         <span>Carbs</span>
                       </div>
@@ -1067,9 +1055,7 @@ export default function NutrientIntakePage() {
                   <Apple size={23} />
                 </div>
                 <h2 id="nutrition-modal-title">Add a Meal</h2>
-                <p>
-                  Add nutrition details for {formatDisplayDate(today)}.
-                </p>
+                <p>Add nutrition details for {formatDisplayDate(today)}.</p>
 
                 <div className={styles.mealFormTop}>
                   <label>
@@ -1166,8 +1152,8 @@ export default function NutrientIntakePage() {
                         <input
                           type="number"
                           min="0"
-                          max={field === "calories" ? 10000 : 1000}
-                          step="1"
+                          max={1000000}
+                          step="any"
                           value={mealDraft[field as keyof MealDraft]}
                           onChange={(event) =>
                             setMealDraft((draft) => ({

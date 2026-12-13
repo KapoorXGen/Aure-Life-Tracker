@@ -186,6 +186,7 @@ const WorkoutPlanEditor = ({ mode, planId }: WorkoutPlanEditorProps) => {
           exerciseKey: exercise.exerciseKey,
           name: exercise.name.trim(),
           type: "timed",
+          sets: Number(exercise.sets),
           durationSeconds: Number(exercise.durationSeconds),
         };
       }
@@ -393,16 +394,6 @@ const WorkoutPlanEditor = ({ mode, planId }: WorkoutPlanEditorProps) => {
                 <h2>Exercises</h2>
                 <p>Arrange exercises in the order you want to follow.</p>
               </div>
-              <button
-                type="button"
-                className={styles.textButton}
-                onClick={() =>
-                  setExerciseDrafts((previous) => [...previous, createExercise()])
-                }
-              >
-                <CirclePlus aria-hidden="true" />
-                Add exercise
-              </button>
             </div>
 
             <div className={styles.exerciseEditorList}>
@@ -530,31 +521,57 @@ const WorkoutPlanEditor = ({ mode, planId }: WorkoutPlanEditorProps) => {
                         </div>
                       </>
                     ) : (
-                      <div className={styles.formGroup}>
-                        <label htmlFor={`exerciseDuration-${index}`}>
-                          Duration (seconds)
-                        </label>
-                        <input
-                          id={`exerciseDuration-${index}`}
-                          type="number"
-                          min="1"
-                          max="86400"
-                          value={exercise.durationSeconds}
-                          onChange={(event) =>
-                            updateExercise(
-                              index,
-                              "durationSeconds",
-                              event.target.value,
-                            )
-                          }
-                          required
-                        />
-                      </div>
+                      <>
+                        <div className={styles.formGroup}>
+                          <label htmlFor={`exerciseSets-${index}`}>Sets</label>
+                          <input
+                            id={`exerciseSets-${index}`}
+                            type="number"
+                            min="1"
+                            max="100"
+                            value={exercise.sets}
+                            onChange={(event) =>
+                              updateExercise(index, "sets", event.target.value)
+                            }
+                            required
+                          />
+                        </div>
+                        <div className={styles.formGroup}>
+                          <label htmlFor={`exerciseDuration-${index}`}>
+                            Duration (seconds)
+                          </label>
+                          <input
+                            id={`exerciseDuration-${index}`}
+                            type="number"
+                            min="1"
+                            max="86400"
+                            value={exercise.durationSeconds}
+                            onChange={(event) =>
+                              updateExercise(
+                                index,
+                                "durationSeconds",
+                                event.target.value,
+                              )
+                            }
+                            required
+                          />
+                        </div>
+                      </>
                     )}
                   </div>
                 </article>
               ))}
             </div>
+            <button
+              type="button"
+              className={`${styles.primaryButton} ${styles.addExerciseButton}`}
+              onClick={() =>
+                setExerciseDrafts((previous) => [...previous, createExercise()])
+              }
+            >
+              <CirclePlus aria-hidden="true" />
+              Add exercise
+            </button>
           </section>
 
           <footer className={styles.formFooter}>

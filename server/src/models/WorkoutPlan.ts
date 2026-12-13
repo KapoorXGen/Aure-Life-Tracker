@@ -8,9 +8,7 @@ const exerciseSchema = new Schema(
     sets: {
       type: Number,
       min: 1,
-      required: function (this: { type?: string }) {
-        return this.type === "reps";
-      },
+      required: true,
     },
     reps: {
       type: Number,

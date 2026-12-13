@@ -73,8 +73,8 @@ const localDate = () => {
 
 const formatExercise = (exercise: WorkoutExercise) =>
   exercise.type === "timed"
-    ? `${exercise.durationSeconds} sec`
-    : `${exercise.sets} × ${exercise.reps}${exercise.weight === undefined ? "" : ` · ${exercise.weight} kg`}`;
+    ? `${exercise.durationSeconds} sec × ${exercise.sets ?? 1} sets`
+    : `${exercise.sets} sets × ${exercise.reps} reps${exercise.weight === undefined ? "" : ` · ${exercise.weight} kg`}`;
 
 const WorkoutPage = () => {
   const today = useMemo(() => localDate(), []);
@@ -210,8 +210,7 @@ const WorkoutPage = () => {
     completedExerciseIds.has(exercise.exerciseKey),
   ).length;
   const totalSets = exercises.reduce(
-    (total, exercise) =>
-      total + (exercise.type === "reps" ? exercise.sets ?? 0 : 0),
+    (total, exercise) => total + (exercise.sets ?? 0),
     0,
   );
   const totalReps = exercises.reduce(
@@ -301,7 +300,9 @@ const WorkoutPage = () => {
                     <Layers aria-hidden="true" />
                     <div>
                       <strong>{totalReps}</strong>
-                      <span>Total reps</span>
+                      <span title="Timed exercises are counted by duration, not reps.">
+                        Rep-based reps
+                      </span>
                     </div>
                   </div>
                 </div>

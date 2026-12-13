@@ -40,8 +40,8 @@ const formatDuration = (days: number) => {
 
 const formatExercise = (exercise: WorkoutExercise) =>
   exercise.type === "timed"
-    ? `${exercise.durationSeconds} sec`
-    : `${exercise.sets} × ${exercise.reps}${exercise.weight === undefined ? "" : ` · ${exercise.weight} kg`}`;
+    ? `${exercise.durationSeconds} sec × ${exercise.sets ?? 1} sets`
+    : `${exercise.sets} sets × ${exercise.reps} reps${exercise.weight === undefined ? "" : ` · ${exercise.weight} kg`}`;
 
 const WorkoutPlansPage = () => {
   const today = useMemo(() => localDate(), []);
@@ -162,13 +162,6 @@ const WorkoutPlansPage = () => {
             >
               {showArchived ? "Hide archived" : "Show archived"}
             </button>
-            <Link
-              className={styles.primaryButton}
-              href="/dashboard/workout/plans/new"
-            >
-              <Plus aria-hidden="true" />
-              Create New Plan
-            </Link>
           </div>
         </div>
       </header>
@@ -295,12 +288,16 @@ const WorkoutPlansPage = () => {
               ? "Archived plans and their completion history will appear here."
               : "Create a plan or show archived plans to review previous workout history."}
           </p>
+        </div>
+      )}
+      {!isLoading && (
+        <div className={styles.bottomAction}>
           <Link
             className={styles.primaryButton}
             href="/dashboard/workout/plans/new"
           >
             <Plus aria-hidden="true" />
-            Create your first plan
+            Create New Plan
           </Link>
         </div>
       )}

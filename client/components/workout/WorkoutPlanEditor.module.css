@@ -215,23 +215,8 @@
   margin-top: 0;
 }
 
-.textButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: transparent;
-  color: #111;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 650;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.textButton svg {
-  width: 16px;
-  height: 16px;
+.addExerciseButton {
+  margin: 16px 0 0 auto;
 }
 
 .exerciseEditorList {
@@ -299,10 +284,6 @@
   grid-column: span 2;
 }
 
-.timedExerciseFields .formGroup:last-child {
-  grid-column: 1 / -1;
-}
-
 .typeSwitch {
   min-height: 40px;
   padding: 3px;
@@ -333,8 +314,7 @@
 }
 
 .typeSwitch button:focus-visible,
-.editorActions button:focus-visible,
-.textButton:focus-visible {
+.editorActions button:focus-visible {
   outline: 2px solid #777;
   outline-offset: 2px;
 }
@@ -459,10 +439,6 @@
 
   .panelHeading h2 {
     font-size: 17px;
-  }
-
-  .textButton {
-    font-size: 11px;
   }
 
   .exerciseFields {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
 
 import Sidebar from "@/components/dashboard/Sidebar";
@@ -19,6 +19,8 @@ interface DashboardLayoutProps {
 }
 
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
+  const pathname = usePathname();
+  const isWorkoutRoute = pathname.startsWith("/dashboard/workout");
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [hasSession, setHasSession] = useState(false);
@@ -78,6 +80,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   useEffect(() => {
     if (
       !hasSession ||
+      isWorkoutRoute ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return;
@@ -98,7 +101,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     });
 
     return () => lenis.destroy();
-  }, [hasSession]);
+  }, [hasSession, isWorkoutRoute]);
 
   const toggleSidebar = () => {
     setIsOpen((prev) => !prev);
@@ -119,10 +122,15 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         updateUser: (user) => setCurrentUser(user),
       }}
     >
-      <main className={styles.dashboardLayout}>
+      <main
+        className={`${styles.dashboardLayout} ${isWorkoutRoute ? styles.workoutLayout : ""}`}
+      >
         <Sidebar isOpen={isOpen} onToggle={toggleSidebar} />
 
-        <section ref={dashboardContentRef} className={styles.dashboardContent}>
+        <section
+          ref={dashboardContentRef}
+          className={`${styles.dashboardContent} ${isWorkoutRoute ? styles.workoutContent : ""}`}
+        >
           {children}
         </section>
       </main>

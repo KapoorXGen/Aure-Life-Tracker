@@ -60,6 +60,12 @@
   gap: 9px;
 }
 
+.bottomAction {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .planList {
   display: flex;
   flex-direction: column;

@@ -83,6 +83,9 @@ const isExerciseList = (value: unknown): value is ExerciseInput[] =>
 
     return (
       exercise.type === "timed" &&
+      Number.isSafeInteger(exercise.sets) &&
+      exercise.sets! >= 1 &&
+      exercise.sets! <= 100 &&
       Number.isSafeInteger(exercise.durationSeconds) &&
       exercise.durationSeconds! >= 1 &&
       exercise.durationSeconds! <= 86400

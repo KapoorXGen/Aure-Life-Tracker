@@ -27,7 +27,7 @@ test("workout plans validate rep-based and timed exercises", async () => {
     createPlan({ type: "reps", sets: 3, reps: 10, weight: 20 }).validate(),
   );
   await assert.doesNotReject(
-    createPlan({ type: "timed", durationSeconds: 60 }).validate(),
+    createPlan({ type: "timed", sets: 2, durationSeconds: 60 }).validate(),
   );
 });
 
@@ -45,6 +45,14 @@ test("workout plans require fields for their selected exercise type", async () =
     (error: unknown) => {
       assert.ok(error instanceof mongoose.Error.ValidationError);
       assert.ok(error.errors["versions.0.exercises.0.durationSeconds"]);
+      return true;
+    },
+  );
+  await assert.rejects(
+    createPlan({ type: "timed", durationSeconds: 60 }).validate(),
+    (error: unknown) => {
+      assert.ok(error instanceof mongoose.Error.ValidationError);
+      assert.ok(error.errors["versions.0.exercises.0.sets"]);
       return true;
     },
   );

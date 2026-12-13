@@ -30,14 +30,16 @@ const getSuggestedGoals = (weightKg: number) => {
   return { calories, proteinG, carbsG, fatG };
 };
 
-const getProfileResponse = (profile: {
-  currentWeightKg?: number | null;
-  goalsMode?: "suggested" | "custom";
-  caloriesGoal?: number;
-  proteinGoalG?: number;
-  carbsGoalG?: number;
-  fatGoalG?: number;
-} | null) => {
+const getProfileResponse = (
+  profile: {
+    currentWeightKg?: number | null;
+    goalsMode?: "suggested" | "custom";
+    caloriesGoal?: number;
+    proteinGoalG?: number;
+    carbsGoalG?: number;
+    fatGoalG?: number;
+  } | null,
+) => {
   const currentWeightKg = profile?.currentWeightKg ?? null;
   const goalsMode = profile?.goalsMode ?? "suggested";
 
@@ -59,8 +61,7 @@ const getProfileResponse = (profile: {
 type OverviewPeriod = "weekly" | "monthly" | "yearly";
 
 const isOverviewPeriod = (value: unknown): value is OverviewPeriod =>
-  typeof value === "string" &&
-  ["weekly", "monthly", "yearly"].includes(value);
+  typeof value === "string" && ["weekly", "monthly", "yearly"].includes(value);
 
 type NutritionTotals = {
   calories: number;
@@ -273,7 +274,8 @@ export const getNutritionHistory = async (req: Request, res: Response) => {
     if (dayCount < 1 || dayCount > 31) {
       return res.status(400).json({
         success: false,
-        message: "The nutrition history range must contain between 1 and 31 days.",
+        message:
+          "The nutrition history range must contain between 1 and 31 days.",
       });
     }
 
@@ -381,8 +383,7 @@ export const updateNutritionProfile = async (req: Request, res: Response) => {
     const { currentWeightKg, goalsMode, goals } = req.body ?? {};
 
     const validWeight =
-      currentWeightKg === null ||
-      isNumberInRange(currentWeightKg, 20, 350);
+      currentWeightKg === null || isNumberInRange(currentWeightKg, 20, 350);
 
     if (
       !validWeight ||
@@ -458,6 +459,7 @@ export const updateNutritionProfile = async (req: Request, res: Response) => {
 export const createNutritionEntry = async (req: Request, res: Response) => {
   try {
     const userId = getUserId(req);
+
     const {
       localDate,
       mealType,
@@ -476,20 +478,12 @@ export const createNutritionEntry = async (req: Request, res: Response) => {
       typeof name !== "string" ||
       !name.trim() ||
       name.trim().length > 80 ||
-      !isNumberInRange(quantity, 0.1, 10000) ||
+      !isNumberInRange(quantity, 0.1, 1000000) ||
       !["g", "ml"].includes(quantityUnit) ||
-      !Number.isSafeInteger(calories) ||
-      calories < 0 ||
-      calories > 10000 ||
-      !Number.isSafeInteger(proteinG) ||
-      proteinG < 0 ||
-      proteinG > 1000 ||
-      !Number.isSafeInteger(carbsG) ||
-      carbsG < 0 ||
-      carbsG > 1000 ||
-      !Number.isSafeInteger(fatG) ||
-      fatG < 0 ||
-      fatG > 1000 ||
+      !isNumberInRange(calories, 0, 1000000) ||
+      !isNumberInRange(proteinG, 0, 1000000) ||
+      !isNumberInRange(carbsG, 0, 1000000) ||
+      !isNumberInRange(fatG, 0, 1000000) ||
       calories + proteinG + carbsG + fatG === 0
     ) {
       return res.status(400).json({
