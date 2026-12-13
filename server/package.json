@@ -4,14 +4,17 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx watch src/standalone.ts",
     "build": "tsc",
-    "start": "node dist/server.js",
+    "start": "node dist/standalone.js",
     "test": "tsx --test src/models/NutritionProfile.test.ts src/models/NutritionEntry.test.ts src/models/WorkoutPlan.test.ts src/models/Task.test.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "engines": {
+    "node": ">=20.8.0"
+  },
   "type": "module",
   "devDependencies": {
     "@types/cors": "^2.8.19",

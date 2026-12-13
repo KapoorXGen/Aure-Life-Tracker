@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 
+import connectDB from "./config/mongodb.js";
 import authRoutes from "./routes/auth.routes.js";
 import todoRoutes from "./routes/todo.routes.js";
 import sessionConfig from "./config/session.js";
@@ -9,13 +10,27 @@ import nutritionRoutes from "./routes/nutrition.routes.js";
 import workoutRoutes from "./routes/workout.routes.js";
 
 const app = express();
+let dbConnection: Promise<void> | null = null;
+
+async function ensureDBConnection() {
+  if (!dbConnection) {
+    dbConnection = connectDB().catch((error) => {
+      dbConnection = null;
+      throw error;
+    });
+  }
+
+  await dbConnection;
+}
 
 app.set("trust proxy", 1);
 
-const allowedOrigins = [
-  "http://localhost:3000",
-  "https://aure-life-tracker.vercel.app",
-];
+const allowedOrigins = (
+  process.env.CORS_ORIGINS ?? "http://localhost:3000,https://aure-life-tracker.vercel.app"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
@@ -26,6 +41,20 @@ app.use(
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(async (_req, res, next) => {
+  try {
+    await ensureDBConnection();
+    next();
+  } catch (error) {
+    console.error("Database connection failed:", error);
+
+    res.status(503).json({
+      success: false,
+      message: "Database connection unavailable",
+    });
+  }
+});
 
 app.use(sessionConfig);
 
