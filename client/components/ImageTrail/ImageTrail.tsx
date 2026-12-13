@@ -41,7 +41,7 @@ export default function ImageTrail({
       if (!container || images.length === 0) return;
 
       const trailImages = gsap.utils.toArray<HTMLImageElement>(
-        `.${styles.flair}`,
+        "img",
         container
       );
 
