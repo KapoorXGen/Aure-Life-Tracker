@@ -7,7 +7,7 @@ const sessionConfig = session({
   secret: process.env.SESSION_SECRET!,
   resave: false,
   saveUninitialized: false,
-  store: MongoStore.create({
+  store: new MongoStore({
     mongoUrl: process.env.MONGODB_URI!,
     ttl: SESSION_DURATION_MS / 1000,
   }),
