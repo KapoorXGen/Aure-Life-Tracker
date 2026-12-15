@@ -4,6 +4,10 @@ import mongoose from "mongoose";
 import WaterLog from "../models/WaterLog.js";
 import WaterGoal from "../models/WaterGoal.js";
 import Task from "../models/Task.js";
+import {
+  averageWaterDailyPercentages,
+  getWaterDailyPercentage,
+} from "../waterMetrics.js";
 
 const DEFAULT_GOAL_ML = 2500;
 
@@ -131,7 +135,7 @@ export const getWaterDashboard = async (req: Request, res: Response) => {
       },
       totalMl,
       remainingMl: Math.max(goal.targetMl - totalMl, 0),
-      percentage: Math.round((totalMl / goal.targetMl) * 100),
+      percentage: getWaterDailyPercentage(totalMl, goal.targetMl),
       completed,
       glasses: Math.floor(totalMl / 250),
       logs,
@@ -217,7 +221,7 @@ export const getWaterHistory = async (req: Request, res: Response) => {
         targetMl,
         totalMl,
         remainingMl: Math.max(targetMl - totalMl, 0),
-        percentage: Math.round((totalMl / targetMl) * 100),
+        percentage: getWaterDailyPercentage(totalMl, targetMl),
         completed: totalMl >= targetMl,
         glasses: Math.floor(totalMl / 250),
         logs: dayLogs,
@@ -550,6 +554,7 @@ export const getWaterOverview = async (req: Request, res: Response) => {
       let totalIntakeMl = 0;
       let totalTargetMl = 0;
       let completedDays = 0;
+      const dailyPercentages: number[] = [];
 
       for (
         let date = bucket.startDate;
@@ -561,6 +566,7 @@ export const getWaterOverview = async (req: Request, res: Response) => {
 
         totalIntakeMl += intake;
         totalTargetMl += target;
+        dailyPercentages.push(getWaterDailyPercentage(intake, target));
 
         if (intake >= target) {
           completedDays++;
@@ -574,10 +580,9 @@ export const getWaterOverview = async (req: Request, res: Response) => {
         totalIntakeMl,
         totalTargetMl,
         completionPercentage:
-          totalTargetMl > 0
-            ? Math.round((totalIntakeMl / totalTargetMl) * 100)
-            : 0,
+          averageWaterDailyPercentages(dailyPercentages),
         completedDays,
+        dailyPercentages,
       };
     });
 
@@ -595,6 +600,8 @@ export const getWaterOverview = async (req: Request, res: Response) => {
       (sum, item) => sum + item.completedDays,
       0,
     );
+    const dailyPercentages = results.flatMap((item) => item.dailyPercentages);
+    const bars = results.map(({ dailyPercentages: _dailyPercentages, ...bar }) => bar);
 
     const totalDays = results.reduce((sum, item) => {
       const start = new Date(`${item.startDate}T00:00:00.000Z`);
@@ -615,16 +622,13 @@ export const getWaterOverview = async (req: Request, res: Response) => {
         totalTargetMl,
         averageDailyIntakeMl:
           totalDays > 0 ? Math.round(totalIntakeMl / totalDays) : 0,
-        completionPercentage:
-          totalTargetMl > 0
-            ? Math.round((totalIntakeMl / totalTargetMl) * 100)
-            : 0,
+        completionPercentage: averageWaterDailyPercentages(dailyPercentages),
         completedDays,
         totalDays,
         dailyGoalSuccessRate:
           totalDays > 0 ? Math.round((completedDays / totalDays) * 100) : 0,
       },
-      bars: results,
+      bars,
     });
   } catch (error) {
     console.error("Get water overview error:", error);

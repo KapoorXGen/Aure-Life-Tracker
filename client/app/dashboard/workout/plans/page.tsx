@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from "lucide-react";
 
@@ -49,10 +49,12 @@ const WorkoutPlansPage = () => {
   const [showArchived, setShowArchived] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [archivingPlanId, setArchivingPlanId] = useState<string | null>(null);
+  const archivingPlanRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
     let isActive = true;
     const loadPlans = async () => {
       try {
@@ -60,7 +62,7 @@ const WorkoutPlansPage = () => {
         setErrorMessage("");
         const response = await fetch(
           `${API_BASE_URL}/workouts/plans${showArchived ? "?includeArchived=true" : ""}`,
-          { credentials: "include" },
+          { credentials: "include", signal: controller.signal },
         );
         const data: PlansResponse = await response.json();
         if (!response.ok || !data.success) {
@@ -68,7 +70,7 @@ const WorkoutPlansPage = () => {
         }
         if (isActive) setPlans(data.plans);
       } catch (error) {
-        if (isActive) {
+        if (isActive && !controller.signal.aborted) {
           setErrorMessage(
             reportApiFailure(
               "Loading workout plans failed",
@@ -85,18 +87,30 @@ const WorkoutPlansPage = () => {
     void loadPlans();
     return () => {
       isActive = false;
+      controller.abort();
     };
   }, [showArchived]);
 
   const archivePlan = async (plan: WorkoutPlan) => {
+    if (archivingPlanRef.current) return;
     const confirmed = window.confirm(
       `Delete "${plan.name}" from the regular plans list? Its plan versions and workout history will be preserved in archived plans.`,
     );
     if (!confirmed) return;
 
+    archivingPlanRef.current = true;
+    const previousPlans = plans;
     setArchivingPlanId(plan._id);
     setErrorMessage("");
-    setNotice("");
+    setNotice(`Archiving "${plan.name}"...`);
+    setPlans((current) =>
+      showArchived
+        ? current.map((item) =>
+            item._id === plan._id ? { ...item, status: "archived" } : item,
+          )
+        : current.filter((item) => item._id !== plan._id),
+    );
+
     try {
       const response = await fetch(
         `${API_BASE_URL}/workouts/plans/${plan._id}`,
@@ -129,6 +143,8 @@ const WorkoutPlansPage = () => {
         `"${plan.name}" was archived. Its versions and completion history are preserved.`,
       );
     } catch (error) {
+      setPlans(previousPlans);
+      setNotice("");
       setErrorMessage(
         reportApiFailure(
           "Archiving workout plan failed",
@@ -137,6 +153,7 @@ const WorkoutPlansPage = () => {
         ),
       );
     } finally {
+      archivingPlanRef.current = false;
       setArchivingPlanId(null);
     }
   };
@@ -159,6 +176,7 @@ const WorkoutPlansPage = () => {
               type="button"
               className={styles.secondaryButton}
               onClick={() => setShowArchived((current) => !current)}
+              disabled={Boolean(archivingPlanId)}
             >
               {showArchived ? "Hide archived" : "Show archived"}
             </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Apple,
@@ -83,6 +83,7 @@ type NutritionOverview = {
   dateRange: { startDate: string; endDate: string };
   summary: {
     totalCalories: number;
+    completionPercentage: number;
     averageDailyCalories: number;
     mealCount: number;
     loggedDays: number;
@@ -155,7 +156,27 @@ const emptyMealDraft = (): MealDraft => ({
   fatG: "",
 });
 
+const withNutritionTotals = (
+  dashboard: NutritionDashboard,
+  entries: NutritionEntry[],
+): NutritionDashboard => ({
+  ...dashboard,
+  entries,
+  totals: entries.reduce(
+    (totals, entry) => ({
+      calories: totals.calories + entry.calories,
+      proteinG: totals.proteinG + entry.proteinG,
+      carbsG: totals.carbsG + entry.carbsG,
+      fatG: totals.fatG + entry.fatG,
+    }),
+    { calories: 0, proteinG: 0, carbsG: 0, fatG: 0 },
+  ),
+});
+
 const formatNumber = (value: number) => value.toLocaleString("en-IN");
+
+const clampNutritionPercentage = (percentage: number) =>
+  Math.min(110, Math.max(0, percentage));
 
 const formatDisplayDate = (date: string) =>
   new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
@@ -177,6 +198,7 @@ export default function NutrientIntakePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const savingRef = useRef(false);
   const [modal, setModal] = useState<"goals" | "meal" | null>(null);
   const [goalDraft, setGoalDraft] = useState<GoalDraft>({
     currentWeightKg: "",
@@ -188,19 +210,23 @@ export default function NutrientIntakePage() {
   });
   const [mealDraft, setMealDraft] = useState<MealDraft>(emptyMealDraft);
 
-  const fetchDashboard = useCallback(async (date: string) => {
-    const response = await fetch(`${API_BASE_URL}/nutrition?date=${date}`, {
-      credentials: "include",
-    });
-    const data: NutritionDashboard & { message?: string } =
-      await response.json();
+  const fetchDashboard = useCallback(
+    async (date: string, signal?: AbortSignal) => {
+      const response = await fetch(`${API_BASE_URL}/nutrition?date=${date}`, {
+        credentials: "include",
+        signal,
+      });
+      const data: NutritionDashboard & { message?: string } =
+        await response.json();
 
-    if (!response.ok) {
-      throw new Error(data.message || "Unable to load nutrition data.");
-    }
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to load nutrition data.");
+      }
 
-    return data;
-  }, []);
+      return data;
+    },
+    [],
+  );
 
   const fetchOverview = useCallback(
     async (date: string, period: OverviewPeriod, signal: AbortSignal) => {
@@ -212,7 +238,7 @@ export default function NutrientIntakePage() {
       const data: NutritionOverview & { message?: string } =
         await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || !data.success) {
         throw new Error(data.message || "Unable to load nutrition overview.");
       }
 
@@ -221,13 +247,8 @@ export default function NutrientIntakePage() {
     [],
   );
 
-  const refreshDashboard = useCallback(async () => {
-    const data = await fetchDashboard(today);
-    setDashboard(data);
-    setOverviewRevision((revision) => revision + 1);
-  }, [fetchDashboard, today]);
-
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
 
     const loadDashboard = async () => {
@@ -235,11 +256,11 @@ export default function NutrientIntakePage() {
       setError("");
 
       try {
-        const data = await fetchDashboard(today);
+        const data = await fetchDashboard(today, controller.signal);
 
         if (active) setDashboard(data);
       } catch (requestError) {
-        if (active) {
+        if (active && !controller.signal.aborted) {
           setError(
             reportApiFailure(
               "Loading nutrition data failed",
@@ -257,6 +278,7 @@ export default function NutrientIntakePage() {
 
     return () => {
       active = false;
+      controller.abort();
     };
   }, [fetchDashboard, today]);
 
@@ -338,6 +360,8 @@ export default function NutrientIntakePage() {
         };
 
   const saveGoals = async () => {
+    if (savingRef.current || !dashboard) return;
+
     const weight =
       goalDraft.currentWeightKg.trim() === ""
         ? null
@@ -381,6 +405,27 @@ export default function NutrientIntakePage() {
       return;
     }
 
+    const previousDashboard = dashboard;
+    const optimisticGoals = goals ?? suggestedGoals;
+    if (!optimisticGoals) {
+      setError("Enter a valid weight before saving suggested goals.");
+      return;
+    }
+
+    savingRef.current = true;
+    setDashboard((current) =>
+      current
+        ? {
+            ...current,
+            profile: {
+              currentWeightKg: weight,
+              goalsMode: goalDraft.goalsMode,
+              goals: optimisticGoals,
+            },
+          }
+        : current,
+    );
+    setModal(null);
     setSaving(true);
     setError("");
 
@@ -392,18 +437,27 @@ export default function NutrientIntakePage() {
         body: JSON.stringify({
           currentWeightKg: weight,
           goalsMode: goalDraft.goalsMode,
+          effectiveFrom: today,
           ...(goals ? { goals } : {}),
         }),
       });
-      const data: { message?: string } = await response.json();
+      const data: {
+        success?: boolean;
+        message?: string;
+        profile?: NutritionProfile;
+      } = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || data.success !== true || !data.profile) {
         throw new Error(data.message || "Unable to save nutrition goals.");
       }
 
-      await refreshDashboard();
-      setModal(null);
+      setDashboard((current) =>
+        current ? { ...current, profile: data.profile! } : current,
+      );
+      setOverviewRevision((revision) => revision + 1);
     } catch (requestError) {
+      setDashboard(previousDashboard);
+      setModal("goals");
       setError(
         reportApiFailure(
           "Saving nutrition goals failed",
@@ -412,11 +466,14 @@ export default function NutrientIntakePage() {
         ),
       );
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   const addMeal = async () => {
+    if (savingRef.current || !dashboard) return;
+
     const quantity = Number(mealDraft.quantity);
 
     const values = {
@@ -446,6 +503,24 @@ export default function NutrientIntakePage() {
       return;
     }
 
+    const previousDashboard = dashboard;
+    const temporaryId = `pending:${crypto.randomUUID()}`;
+    const optimisticEntry: NutritionEntry = {
+      _id: temporaryId,
+      mealType: mealDraft.mealType,
+      name: mealDraft.name.trim(),
+      quantity,
+      quantityUnit: mealDraft.quantityUnit,
+      ...values,
+    };
+
+    savingRef.current = true;
+    setDashboard((current) =>
+      current
+        ? withNutritionTotals(current, [...current.entries, optimisticEntry])
+        : current,
+    );
+    setModal(null);
     setSaving(true);
     setError("");
 
@@ -464,16 +539,31 @@ export default function NutrientIntakePage() {
         }),
       });
 
-      const data: { message?: string } = await response.json();
+      const data: {
+        success?: boolean;
+        message?: string;
+        entry?: NutritionEntry;
+      } = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || data.success !== true || !data.entry) {
         throw new Error(data.message || "Unable to add meal.");
       }
 
-      await refreshDashboard();
+      setDashboard((current) =>
+        current
+          ? withNutritionTotals(
+              current,
+              current.entries.map((entry) =>
+                entry._id === temporaryId ? data.entry! : entry,
+              ),
+            )
+          : current,
+      );
       setMealDraft(emptyMealDraft());
-      setModal(null);
+      setOverviewRevision((revision) => revision + 1);
     } catch (requestError) {
+      setDashboard(previousDashboard);
+      setModal("meal");
       setError(
         reportApiFailure(
           "Adding nutrition entry failed",
@@ -482,11 +572,26 @@ export default function NutrientIntakePage() {
         ),
       );
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   const removeMeal = async (entryId: string) => {
+    if (savingRef.current || !dashboard) return;
+    const entry = dashboard.entries.find((meal) => meal._id === entryId);
+    if (!entry) return;
+
+    const previousDashboard = dashboard;
+    savingRef.current = true;
+    setDashboard((current) =>
+      current
+        ? withNutritionTotals(
+            current,
+            current.entries.filter((meal) => meal._id !== entryId),
+          )
+        : current,
+    );
     setSaving(true);
     setError("");
 
@@ -495,14 +600,16 @@ export default function NutrientIntakePage() {
         `${API_BASE_URL}/nutrition/meals/${entryId}`,
         { method: "DELETE", credentials: "include" },
       );
-      const data: { message?: string } = await response.json();
+      const data: { success?: boolean; message?: string } =
+        await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || data.success !== true) {
         throw new Error(data.message || "Unable to remove meal.");
       }
 
-      await refreshDashboard();
+      setOverviewRevision((revision) => revision + 1);
     } catch (requestError) {
+      setDashboard(previousDashboard);
       setError(
         reportApiFailure(
           "Removing nutrition entry failed",
@@ -511,6 +618,7 @@ export default function NutrientIntakePage() {
         ),
       );
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -529,7 +637,9 @@ export default function NutrientIntakePage() {
   };
   const goals = dashboard?.profile.goals ?? null;
   const calorieProgress = goals
-    ? Math.round((totals.calories / goals.calories) * 100)
+    ? clampNutritionPercentage(
+        Math.round((totals.calories / goals.calories) * 100),
+      )
     : 0;
   const ringCircumference = 2 * Math.PI * 94;
   const ringOffset =
@@ -565,10 +675,6 @@ export default function NutrientIntakePage() {
       ? overview
       : null;
   const overviewBars = activeOverview?.bars ?? [];
-  const chartMaxCalories = Math.max(
-    1,
-    ...overviewBars.map((bar) => Math.max(bar.calories, bar.goalCalories ?? 0)),
-  );
 
   if (loading && !dashboard) {
     return (
@@ -612,6 +718,11 @@ export default function NutrientIntakePage() {
           </button>
         </div>
       )}
+      {saving && !modal && (
+        <p role="status" aria-live="polite">
+          Syncing nutrition changes...
+        </p>
+      )}
 
       <section className={styles.topGrid}>
         <article className={styles.card}>
@@ -621,6 +732,7 @@ export default function NutrientIntakePage() {
               type="button"
               className={styles.outlineButton}
               onClick={openGoalEditor}
+              disabled={saving || !dashboard}
             >
               <Pencil size={16} />
               Edit Goals
@@ -686,6 +798,7 @@ export default function NutrientIntakePage() {
             <button
               type="button"
               className={styles.addButton}
+              disabled={saving || !dashboard}
               onClick={() => {
                 setMealDraft(emptyMealDraft());
                 setError("");
@@ -749,6 +862,14 @@ export default function NutrientIntakePage() {
           <div className={`${styles.cardHeading} ${styles.overviewHeading}`}>
             <h2>Nutrient Overview</h2>
             <div className={styles.overviewControls}>
+              {activeOverview && (
+                <span className={styles.overviewCompletion}>
+                  {formatNumber(
+                    activeOverview.summary.completionPercentage,
+                  )}
+                  % average
+                </span>
+              )}
               <PeriodDropdown
                 ariaLabel="Nutrient overview period"
                 options={OVERVIEW_PERIODS}
@@ -778,9 +899,12 @@ export default function NutrientIntakePage() {
                 aria-busy={overviewLoading}
               >
                 {overviewBars.map((bar) => {
+                  const completionPercentage = clampNutritionPercentage(
+                    bar.completionPercentage,
+                  );
                   const height = Math.max(
                     3,
-                    (bar.calories / chartMaxCalories) * 100,
+                    (completionPercentage / 110) * 100,
                   );
                   const historyDateLabel =
                     bar.startDate === bar.endDate
@@ -792,16 +916,16 @@ export default function NutrientIntakePage() {
                       className={styles.overviewBar}
                       href={`/dashboard/nutrient-intake/history/${bar.startDate}/${bar.endDate}`}
                       key={`${bar.startDate}-${bar.endDate}`}
-                      aria-label={`View nutrition history for ${historyDateLabel}: ${formatNumber(bar.completionPercentage)}% of goal, ${formatNumber(bar.calories)} calories`}
+                      aria-label={`View nutrition history for ${historyDateLabel}: ${formatNumber(completionPercentage)}% of goal, ${formatNumber(bar.calories)} calories`}
                       title={`${historyDateLabel}: ${formatNumber(bar.calories)} kcal${
                         bar.goalCalories
-                          ? `, ${bar.completionPercentage}% of goal`
+                          ? `, ${completionPercentage}% of goal`
                           : ""
                       }`}
                     >
                       {overviewPeriod !== "monthly" && (
                         <strong className={styles.overviewBarValue}>
-                          {formatNumber(bar.completionPercentage)}%
+                          {formatNumber(completionPercentage)}%
                         </strong>
                       )}
                       <div className={styles.overviewBarTrack}>
@@ -834,7 +958,9 @@ export default function NutrientIntakePage() {
             {macroRows.map((macro) => {
               const Icon = macro.icon;
               const percentage = macro.goal
-                ? Math.round((macro.amount / macro.goal) * 100)
+                ? clampNutritionPercentage(
+                    Math.round((macro.amount / macro.goal) * 100),
+                  )
                 : 0;
 
               return (
@@ -876,6 +1002,12 @@ export default function NutrientIntakePage() {
             aria-labelledby="nutrition-modal-title"
             onClick={(event) => event.stopPropagation()}
           >
+            {error && (
+              <p className={styles.errorMessage} role="alert">
+                {error}
+              </p>
+            )}
+
             <button
               type="button"
               className={styles.modalClose}

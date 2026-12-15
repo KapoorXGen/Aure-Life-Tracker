@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Apple,
@@ -146,11 +146,16 @@ const TodoPage = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [moduleErrorMessage, setModuleErrorMessage] = useState("");
+  const [pendingTaskIds, setPendingTaskIds] = useState<Set<string>>(new Set());
+  const pendingTaskIdsRef = useRef(new Set<string>());
+  const addInFlightRef = useRef(false);
 
   const today = getLocalDate();
 
   // Fetch tasks from backend
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchTasks = async () => {
       try {
         setIsLoading(true);
@@ -159,11 +164,12 @@ const TodoPage = () => {
         const response = await fetch(`${API_BASE_URL}/todos`, {
           method: "GET",
           credentials: "include",
+          signal: controller.signal,
         });
 
         const data: ApiResponse<ApiTask> = await response.json();
 
-        if (!response.ok) {
+        if (!response.ok || data.success !== true) {
           throw new Error(
             data.message ||
               (response.status === 401
@@ -178,6 +184,7 @@ const TodoPage = () => {
             .sort((a, b) => b.priority - a.priority),
         );
       } catch (error) {
+        if (controller.signal.aborted) return;
         setErrorMessage(
           reportApiFailure(
             "Loading tasks failed",
@@ -186,19 +193,20 @@ const TodoPage = () => {
           ),
         );
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     };
 
-    fetchTasks();
+    void fetchTasks();
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
+    const controller = new AbortController();
     let isActive = true;
 
     const loadModuleTasks = async () => {
       setIsModulesLoading(true);
-      setLinkedTasks([]);
       setModuleErrorMessage("");
       const moduleTasks: Task[] = [];
       const moduleErrors: string[] = [];
@@ -259,7 +267,7 @@ const TodoPage = () => {
       try {
         const response = await fetch(
           `${API_BASE_URL}/nutrition?date=${today}`,
-          { credentials: "include" },
+          { credentials: "include", signal: controller.signal },
         );
         const data: NutritionTodoResponse = await response.json();
 
@@ -289,6 +297,8 @@ const TodoPage = () => {
           });
         }
       } catch (error) {
+        if (controller.signal.aborted) return;
+
         moduleErrors.push(
           reportApiFailure(
             "Loading nutrition task failed",
@@ -308,6 +318,7 @@ const TodoPage = () => {
     void loadModuleTasks();
     return () => {
       isActive = false;
+      controller.abort();
     };
   }, [today, user?.id]);
 
@@ -360,12 +371,45 @@ const TodoPage = () => {
 
   const filteredCompletedTasks = filteredTasks.filter(isTaskCompleted).length;
 
+  const beginTaskRequest = (id: string) => {
+    if (pendingTaskIdsRef.current.has(id)) return false;
+    pendingTaskIdsRef.current.add(id);
+    setPendingTaskIds(new Set(pendingTaskIdsRef.current));
+    return true;
+  };
+
+  const endTaskRequest = (id: string) => {
+    pendingTaskIdsRef.current.delete(id);
+    setPendingTaskIds(new Set(pendingTaskIdsRef.current));
+  };
+
   // Add task
   const handleAddTask = async (task: TaskFormData) => {
-    try {
-      setIsSaving(true);
-      setErrorMessage("");
+    if (addInFlightRef.current) return;
 
+    addInFlightRef.current = true;
+    const temporaryId = `pending:${crypto.randomUUID()}`;
+    const optimisticTask: Task = {
+      id: temporaryId,
+      title: task.title,
+      category: task.category,
+      time: "—",
+      priority: task.priority,
+      icon: categoryIcons[task.category] ?? CalendarCheck,
+      completed: false,
+      repeat: task.repeat,
+      dueDate: task.dueDate,
+      sourceType: "manual",
+    };
+
+    beginTaskRequest(temporaryId);
+    setTaskList((previousTasks) =>
+      [...previousTasks, optimisticTask].sort(sortTasks),
+    );
+    setIsSaving(true);
+    setErrorMessage("");
+
+    try {
       const response = await fetch(`${API_BASE_URL}/todos`, {
         method: "POST",
         headers: {
@@ -377,18 +421,25 @@ const TodoPage = () => {
 
       const data: ApiResponse<ApiTask> = await response.json();
 
-      if (!response.ok || !data.task) {
+      if (!response.ok || data.success !== true || !data.task) {
         throw new Error(data.message || "Unable to create task.");
       }
 
       const newTask = mapApiTask(data.task);
 
       setTaskList((previousTasks) =>
-        [...previousTasks, newTask].sort((a, b) => b.priority - a.priority),
+        previousTasks
+          .map((previousTask) =>
+            previousTask.id === temporaryId ? newTask : previousTask,
+          )
+          .sort(sortTasks),
       );
-
+      setEditingTask(null);
       setIsModalOpen(false);
     } catch (error) {
+      setTaskList((previousTasks) =>
+        previousTasks.filter((previousTask) => previousTask.id !== temporaryId),
+      );
       setErrorMessage(
         reportApiFailure(
           "Creating task failed",
@@ -397,6 +448,8 @@ const TodoPage = () => {
         ),
       );
     } finally {
+      endTaskRequest(temporaryId);
+      addInFlightRef.current = false;
       setIsSaving(false);
     }
   };
@@ -406,8 +459,18 @@ const TodoPage = () => {
     const selectedTask = taskList.find((task) => task.id === id);
 
     if (!selectedTask || selectedTask.sourceType !== "manual") return;
+    if (!beginTaskRequest(id)) return;
 
     const nextCompleted = !isTaskCompleted(selectedTask);
+    const optimisticTask: Task = {
+      ...selectedTask,
+      completed: nextCompleted,
+      completedDate: nextCompleted ? today : "",
+    };
+
+    setTaskList((previousTasks) =>
+      previousTasks.map((task) => (task.id === id ? optimisticTask : task)),
+    );
 
     try {
       setErrorMessage("");
@@ -426,7 +489,7 @@ const TodoPage = () => {
 
       const data: ApiResponse<ApiTask> = await response.json();
 
-      if (!response.ok || !data.task) {
+      if (!response.ok || data.success !== true || !data.task) {
         throw new Error(data.message || "Unable to update task completion.");
       }
 
@@ -436,6 +499,9 @@ const TodoPage = () => {
         previousTasks.map((task) => (task.id === id ? updatedTask : task)),
       );
     } catch (error) {
+      setTaskList((previousTasks) =>
+        previousTasks.map((task) => (task.id === id ? selectedTask : task)),
+      );
       setErrorMessage(
         reportApiFailure(
           "Updating task completion failed",
@@ -443,11 +509,20 @@ const TodoPage = () => {
           "Unable to update this task. Please try again.",
         ),
       );
+    } finally {
+      endTaskRequest(id);
     }
   };
 
   // Delete task
   const handleDeleteTask = async (id: string) => {
+    const selectedTask = taskList.find((task) => task.id === id);
+    if (!selectedTask || !beginTaskRequest(id)) return;
+
+    setTaskList((previousTasks) =>
+      previousTasks.filter((task) => task.id !== id),
+    );
+
     try {
       setErrorMessage("");
 
@@ -458,14 +533,15 @@ const TodoPage = () => {
 
       const data: ApiResponse<ApiTask> = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || data.success !== true) {
         throw new Error(data.message || "Unable to delete task.");
       }
-
-      setTaskList((previousTasks) =>
-        previousTasks.filter((task) => task.id !== id),
-      );
     } catch (error) {
+      setTaskList((previousTasks) =>
+        previousTasks.some((task) => task.id === id)
+          ? previousTasks
+          : [...previousTasks, selectedTask].sort(sortTasks),
+      );
       setErrorMessage(
         reportApiFailure(
           "Deleting task failed",
@@ -473,6 +549,8 @@ const TodoPage = () => {
           "Unable to delete this task. Please try again.",
         ),
       );
+    } finally {
+      endTaskRequest(id);
     }
   };
 
@@ -480,7 +558,13 @@ const TodoPage = () => {
   const handleEditTask = (id: string) => {
     const selectedTask = taskList.find((task) => task.id === id);
 
-    if (!selectedTask || selectedTask.sourceType !== "manual") return;
+    if (
+      !selectedTask ||
+      selectedTask.sourceType !== "manual" ||
+      pendingTaskIdsRef.current.has(id)
+    ) {
+      return;
+    }
 
     setEditingTask(selectedTask);
     setIsModalOpen(true);
@@ -489,6 +573,23 @@ const TodoPage = () => {
   // Update task
   const handleUpdateTask = async (updatedTask: TaskFormData) => {
     if (!editingTask) return;
+    const selectedTask = editingTask;
+    if (!beginTaskRequest(selectedTask.id)) return;
+
+    const optimisticTask: Task = {
+      ...selectedTask,
+      title: updatedTask.title,
+      category: updatedTask.category,
+      icon: categoryIcons[updatedTask.category] ?? CalendarCheck,
+      priority: updatedTask.priority,
+      repeat: updatedTask.repeat,
+      dueDate: updatedTask.dueDate,
+    };
+    setTaskList((previousTasks) =>
+      previousTasks
+        .map((task) => (task.id === selectedTask.id ? optimisticTask : task))
+        .sort(sortTasks),
+    );
 
     try {
       setIsSaving(true);
@@ -505,7 +606,7 @@ const TodoPage = () => {
 
       const data: ApiResponse<ApiTask> = await response.json();
 
-      if (!response.ok || !data.task) {
+      if (!response.ok || data.success !== true || !data.task) {
         throw new Error(data.message || "Unable to update task.");
       }
 
@@ -520,6 +621,11 @@ const TodoPage = () => {
       setEditingTask(null);
       setIsModalOpen(false);
     } catch (error) {
+      setTaskList((previousTasks) =>
+        previousTasks.map((task) =>
+          task.id === selectedTask.id ? selectedTask : task,
+        ),
+      );
       setErrorMessage(
         reportApiFailure(
           "Updating task failed",
@@ -528,6 +634,7 @@ const TodoPage = () => {
         ),
       );
     } finally {
+      endTaskRequest(selectedTask.id);
       setIsSaving(false);
     }
   };
@@ -583,6 +690,7 @@ const TodoPage = () => {
         <button
           type="button"
           className={styles.addTaskButton}
+          disabled={isLoading}
           onClick={() => {
             setEditingTask(null);
             setIsModalOpen(true);
@@ -618,7 +726,7 @@ const TodoPage = () => {
         )}
 
         <div className={styles.taskList}>
-          {isLoading || isModulesLoading ? (
+          {isLoading ? (
             <div className={styles.emptyState}>
               <h3>Loading tasks...</h3>
             </div>
@@ -640,6 +748,7 @@ const TodoPage = () => {
                     isModuleTask ||
                     (activeFilter === "Upcoming" && task.repeat === "Daily")
                   }
+                  isPending={pendingTaskIds.has(task.id)}
                   onToggle={handleToggleTask}
                   onEdit={handleEditTask}
                   onDelete={handleDeleteTask}
@@ -651,9 +760,11 @@ const TodoPage = () => {
               <h3>No tasks found</h3>
 
               <p>
-                {activeFilter === "Today"
-                  ? "You're all caught up for today."
-                  : "You don't have any upcoming tasks."}
+                {isModulesLoading
+                  ? "Loading linked tasks..."
+                  : activeFilter === "Today"
+                    ? "You're all caught up for today."
+                    : "You don't have any upcoming tasks."}
               </p>
             </div>
           )}
@@ -666,6 +777,8 @@ const TodoPage = () => {
           onClose={handleCloseModal}
           initialTask={editingTask}
           onSubmit={editingTask ? handleUpdateTask : handleAddTask}
+          isSaving={isSaving}
+          errorMessage={errorMessage}
         />
       )}
     </main>

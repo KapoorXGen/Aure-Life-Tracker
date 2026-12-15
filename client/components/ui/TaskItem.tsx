@@ -11,6 +11,7 @@ interface TaskItemProps {
   icon: LucideIcon;
   showCheckbox?: boolean;
   readOnly?: boolean;
+  isPending?: boolean;
   onToggle: (id: string) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
@@ -25,6 +26,7 @@ const TaskItem = ({
   icon: Icon,
   showCheckbox = true,
   readOnly = false,
+  isPending = false,
   onToggle,
   onEdit,
   onDelete,
@@ -32,7 +34,7 @@ const TaskItem = ({
   const showCompletedStyle = completed && showCheckbox;
 
   return (
-    <article className={styles.taskItem}>
+    <article className={styles.taskItem} aria-busy={isPending}>
       {showCheckbox && (
         <button
           type="button"
@@ -42,7 +44,7 @@ const TaskItem = ({
           aria-label={completed ? "Mark as incomplete" : "Mark as complete"}
           aria-pressed={completed}
           onClick={() => onToggle(id)}
-          disabled={readOnly}
+          disabled={readOnly || isPending}
         >
           {completed && <Check />}
         </button>
@@ -74,6 +76,7 @@ const TaskItem = ({
             type="button"
             aria-label={`Edit ${title}`}
             onClick={() => onEdit(id)}
+            disabled={isPending}
           >
             <Pencil />
           </button>
@@ -83,6 +86,7 @@ const TaskItem = ({
             className={styles.deleteAction}
             aria-label={`Delete ${title}`}
             onClick={() => onDelete(id)}
+            disabled={isPending}
           >
             <Trash2 />
           </button>

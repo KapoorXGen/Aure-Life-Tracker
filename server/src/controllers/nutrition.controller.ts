@@ -3,6 +3,14 @@ import mongoose from "mongoose";
 
 import NutritionEntry from "../models/NutritionEntry.js";
 import NutritionProfile from "../models/NutritionProfile.js";
+import {
+  averageNutritionDailyPercentages,
+  getNutritionDailyPercentage,
+  getNutritionGoalsForDate,
+  replaceNutritionGoalsForDate,
+  type DatedNutritionGoals,
+  type NutritionGoalValues,
+} from "../nutritionMetrics.js";
 
 const getUserId = (req: Request): string => req.session.userId!;
 
@@ -30,15 +38,19 @@ const getSuggestedGoals = (weightKg: number) => {
   return { calories, proteinG, carbsG, fatG };
 };
 
+type NutritionProfileData = {
+  currentWeightKg?: number | null;
+  goalsMode?: "suggested" | "custom";
+  caloriesGoal?: number;
+  proteinGoalG?: number;
+  carbsGoalG?: number;
+  fatGoalG?: number;
+  goalHistory?: DatedNutritionGoals[];
+  updatedAt?: Date;
+};
+
 const getProfileResponse = (
-  profile: {
-    currentWeightKg?: number | null;
-    goalsMode?: "suggested" | "custom";
-    caloriesGoal?: number;
-    proteinGoalG?: number;
-    carbsGoalG?: number;
-    fatGoalG?: number;
-  } | null,
+  profile: NutritionProfileData | null,
 ) => {
   const currentWeightKg = profile?.currentWeightKg ?? null;
   const goalsMode = profile?.goalsMode ?? "suggested";
@@ -57,6 +69,16 @@ const getProfileResponse = (
 
   return { currentWeightKg, goalsMode, goals };
 };
+
+const getGoalsForDate = (
+  profile: NutritionProfileData | null,
+  date: string,
+): NutritionGoalValues | null =>
+  getNutritionGoalsForDate(
+    profile?.goalHistory ?? [],
+    date,
+    getProfileResponse(profile).goals,
+  );
 
 type OverviewPeriod = "weekly" | "monthly" | "yearly";
 
@@ -161,7 +183,7 @@ export const getNutritionOverview = async (req: Request, res: Response) => {
         .lean(),
     ]);
 
-    const goals = getProfileResponse(profile).goals;
+    const goals = getGoalsForDate(profile, date);
     const totalsByDate = new Map<
       string,
       NutritionTotals & { mealCount: number }
@@ -181,10 +203,13 @@ export const getNutritionOverview = async (req: Request, res: Response) => {
       totalsByDate.set(entry.localDate, totals);
     }
 
+    const periodDailyPercentages: number[] = [];
     const bars = buckets.map((bucket) => {
       const totals = emptyNutritionTotals();
       let mealCount = 0;
-      let days = 0;
+      let totalGoalCalories = 0;
+      let hasGoalCalories = false;
+      const dailyPercentages: number[] = [];
 
       for (
         let currentDate = bucket.startDate;
@@ -192,7 +217,19 @@ export const getNutritionOverview = async (req: Request, res: Response) => {
         currentDate = addDays(currentDate, 1)
       ) {
         const dailyTotals = totalsByDate.get(currentDate);
-        days += 1;
+        const dailyGoals = getGoalsForDate(profile, currentDate);
+        if (dailyGoals) {
+          totalGoalCalories += dailyGoals.calories;
+          hasGoalCalories = true;
+        }
+        const dailyPercentage = dailyGoals
+          ? getNutritionDailyPercentage(
+              dailyTotals?.calories ?? 0,
+              dailyGoals.calories,
+            )
+          : 0;
+        dailyPercentages.push(dailyPercentage);
+        periodDailyPercentages.push(dailyPercentage);
 
         if (!dailyTotals) continue;
 
@@ -203,7 +240,7 @@ export const getNutritionOverview = async (req: Request, res: Response) => {
         mealCount += dailyTotals.mealCount;
       }
 
-      const goalCalories = goals ? goals.calories * days : null;
+      const goalCalories = hasGoalCalories ? totalGoalCalories : null;
 
       return {
         ...bucket,
@@ -211,9 +248,7 @@ export const getNutritionOverview = async (req: Request, res: Response) => {
         mealCount,
         goalCalories,
         completionPercentage:
-          goalCalories && goalCalories > 0
-            ? Math.round((totals.calories / goalCalories) * 100)
-            : 0,
+          averageNutritionDailyPercentages(dailyPercentages),
       };
     });
 
@@ -232,6 +267,9 @@ export const getNutritionOverview = async (req: Request, res: Response) => {
       dateRange: { startDate, endDate },
       summary: {
         totalCalories,
+        completionPercentage: averageNutritionDailyPercentages(
+          periodDailyPercentages,
+        ),
         averageDailyCalories:
           totalDays > 0 ? Math.round(totalCalories / totalDays) : 0,
         mealCount: bars.reduce((total, bar) => total + bar.mealCount, 0),
@@ -362,7 +400,10 @@ export const getNutritionDashboard = async (req: Request, res: Response) => {
     return res.status(200).json({
       success: true,
       date,
-      profile: getProfileResponse(profile),
+      profile: {
+        ...getProfileResponse(profile),
+        goals: getGoalsForDate(profile, date),
+      },
       totals,
       entries,
     });
@@ -380,13 +421,21 @@ export const getNutritionDashboard = async (req: Request, res: Response) => {
 export const updateNutritionProfile = async (req: Request, res: Response) => {
   try {
     const userId = getUserId(req);
-    const { currentWeightKg, goalsMode, goals } = req.body ?? {};
+    const {
+      currentWeightKg,
+      goalsMode,
+      goals,
+      effectiveFrom: requestedEffectiveFrom,
+    } = req.body ?? {};
+    const effectiveFrom =
+      requestedEffectiveFrom ?? new Date().toISOString().slice(0, 10);
 
     const validWeight =
       currentWeightKg === null || isNumberInRange(currentWeightKg, 20, 350);
 
     if (
       !validWeight ||
+      !isValidDate(effectiveFrom) ||
       (goalsMode !== "suggested" && goalsMode !== "custom") ||
       (goalsMode === "suggested" && !isNumberInRange(currentWeightKg, 20, 350))
     ) {
@@ -434,11 +483,53 @@ export const updateNutritionProfile = async (req: Request, res: Response) => {
       update.fatGoalG = goals.fatG;
     }
 
+    const existingProfile = await NutritionProfile.findOne({ userId }).lean();
+    const previousGoals = getProfileResponse(existingProfile).goals;
+    let goalHistory = (existingProfile?.goalHistory ?? []).map(
+      (entry: DatedNutritionGoals) => ({
+        effectiveFrom: entry.effectiveFrom,
+        goals: { ...entry.goals },
+      }),
+    );
+
+    if (!goalHistory.length && previousGoals) {
+      const firstEntry = await NutritionEntry.findOne({ userId })
+        .sort({ localDate: 1 })
+        .select("localDate")
+        .lean();
+
+      goalHistory.push({
+        effectiveFrom: firstEntry?.localDate ?? effectiveFrom,
+        goals: previousGoals,
+      });
+    }
+
+    const nextGoals =
+      goalsMode === "custom" ? goals : getSuggestedGoals(currentWeightKg);
+    goalHistory = replaceNutritionGoalsForDate(goalHistory, {
+      effectiveFrom,
+      goals: nextGoals,
+    });
+
+    const profileFilter = existingProfile?.updatedAt
+      ? { userId, updatedAt: existingProfile.updatedAt }
+      : { userId };
     const profile = await NutritionProfile.findOneAndUpdate(
-      { userId },
-      { $set: update },
-      { returnDocument: "after", upsert: true, runValidators: true },
+      profileFilter,
+      { $set: { ...update, goalHistory } },
+      {
+        returnDocument: "after",
+        upsert: !existingProfile,
+        runValidators: true,
+      },
     ).lean();
+
+    if (!profile) {
+      return res.status(409).json({
+        success: false,
+        message: "Nutrition goals changed while saving. Please try again.",
+      });
+    }
 
     return res.status(200).json({
       success: true,

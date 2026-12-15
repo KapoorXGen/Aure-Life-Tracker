@@ -14,7 +14,6 @@ import {
   Utensils,
   Dumbbell,
   Target,
-  Wallet,
   Settings,
   BookOpen,
 } from "lucide-react";
@@ -41,7 +40,6 @@ const dashboardRouteOrder = [
   "/dashboard/workout",
   "/dashboard/goals",
   "/dashboard/studies",
-  "/dashboard/finance",
   "/dashboard/settings",
 ];
 
@@ -214,10 +212,6 @@ const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
         { label: "Goals", href: "/dashboard/goals", icon: Target },
         { label: "Studies", href: "/dashboard/studies", icon: BookOpen },
       ],
-    },
-    {
-      title: "MONEY",
-      items: [{ label: "Finance", href: "/dashboard/finance", icon: Wallet }],
     },
     {
       title: "SETTINGS",

@@ -1,346 +1,361 @@
-/* Main Layout */
+/* Main page layout */
 .main {
-    min-height: 100svh;
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    background-color: #ffffff;
-    padding: 40px 24px;
-    user-select: none;
+  min-height: 100svh;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ffffff;
+  padding: 40px 24px;
+  user-select: none;
 }
 
+/* Text animation line container */
 .line-mask {
-    overflow: hidden;
+  overflow: hidden;
 }
 
-/* Register Introduction */
+/* Registration introduction section */
 .registerIntro {
-    width: 50%;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px;
+  width: 50%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
 }
 
 .registerIntroContent {
-    width: 100%;
-    max-width: 500px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
-/* Heading */
+/* Page heading */
 .registerTitle {
-    margin: 0;
-    max-width: 450px;
-    font-size: clamp(64px, 6.2vw, 100px);
-    font-weight: 600;
-    line-height: 0.98;
-    letter-spacing: -4px;
-    color: #000000;
+  margin: 0;
+  max-width: 450px;
+  font-size: clamp(64px, 6.2vw, 100px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -4px;
+  color: #000000;
 }
 
-/* Description */
+/* Introduction description */
 .registerDescription {
-    margin: 28px 0 0;
-    max-width: 500px;
-    font-size: clamp(20px, 2vw, 32px);
-    font-weight: 400;
-    line-height: 1.35;
-    letter-spacing: -0.7px;
-    color: #343944;
+  margin: 28px 0 0;
+  max-width: 500px;
+  font-size: clamp(20px, 2vw, 32px);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -0.7px;
+  color: #343944;
 }
 
-/* Register Form Section */
+/* Registration form section */
 .registerFormSection {
-    width: 50%;
-    max-width: 700px;
-    min-width: 0;
-    padding: 0 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    text-align: center;
+  width: 50%;
+  max-width: 700px;
+  min-width: 0;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
 }
 
-/* Register Form */
+/* Form layout and spacing */
 .registerForm {
-    width: 80%;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
+  width: 80%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
 
-/* Full Name Input */
+/* Full name input field */
 .fullNameInput {
-    width: 100%;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    text-align: left;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
 }
 
+/* Full name input label */
 .fullNameInput label {
-    font-size: 14px;
-    font-weight: 500;
-    color: #000000;
+  font-size: 14px;
+  font-weight: 500;
+  color: #000000;
 }
 
-.fullNameInput>div {
-    width: 100%;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid #343944;
+/* Full name input container */
+.fullNameInput > div {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #343944;
 }
 
+/* Full name input icon */
 .fullNameInput svg {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    color: #343944;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: #343944;
 }
 
+/* Full name text input */
 .fullNameInput input {
-    width: 100%;
-    min-width: 0;
-    padding: 12px 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 16px;
-    color: #000000;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  color: #000000;
 }
 
+/* Full name input placeholder */
 .fullNameInput input::placeholder {
-    color: #9ca3af;
+  color: #9ca3af;
 }
 
-/* Register Button */
+/* Registration submit button */
 .registerButton {
-    width: 100%;
-    padding: 16px;
-    border: none;
-    border-radius: 50px;
-    background: #000000;
-    color: #ffffff;
-    font-size: 18px;
-    font-weight: 500;
-    cursor: pointer;
-    transition:
-        background 0.2s ease,
-        transform 0.2s ease;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 50px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
+/* Button hover state */
 .registerButton:hover {
-    background: #262626;
+  background: #262626;
 }
 
+/* Button active state */
 .registerButton:active {
-    transform: scale(0.98);
+  transform: scale(0.98);
 }
 
+.registerButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+/* Keyboard focus state */
 .registerButton:focus-visible {
-    outline: 2px solid #000000;
-    outline-offset: 4px;
+  outline: 2px solid #000000;
+  outline-offset: 4px;
 }
 
-/* Login Text */
+/* Login navigation text */
 .loginText {
-    margin: 48px 0 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 18px;
-    line-height: 1.5;
-    color: #343944;
-    text-align: center;
+  margin: 48px 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #343944;
+  text-align: center;
 }
 
-/* Login Link */
+/* Login navigation link */
 .loginLink {
-    color: #000000;
-    font-weight: 500;
-    text-decoration: none;
-    transition: opacity 0.2s ease;
+  color: #000000;
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
 }
 
+/* Link hover state */
 .loginLink:hover {
-    opacity: 0.65;
-    text-decoration: underline;
+  opacity: 0.65;
+  text-decoration: underline;
 }
 
-/* Common Form Error */
+/* Form validation and API error message */
 .formError {
-    width: 100%;
-    margin: 0;
-    padding: 12px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    background: #fff5f5;
-    color: #dc2626;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.5;
-    text-align: center;
-    overflow-wrap: anywhere;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-/* Tablet */
+/* Tablet layout */
 @media (max-width: 800px) {
-    .main {
-        flex-direction: column;
-        justify-content: center;
-        gap: 56px;
-        padding: 48px 32px;
-    }
+  .main {
+    flex-direction: column;
+    justify-content: center;
+    gap: 56px;
+    padding: 48px 32px;
+  }
 
-    .registerIntro {
-        width: 100%;
-        padding: 0;
-    }
+  .registerIntro {
+    width: 100%;
+    padding: 0;
+  }
 
-    .registerIntroContent {
-        max-width: 100%;
-        align-items: center;
-        text-align: center;
-    }
+  .registerIntroContent {
+    max-width: 100%;
+    align-items: center;
+    text-align: center;
+  }
 
-    .registerTitle {
-        max-width: none;
-        font-size: clamp(38px, 7vw, 56px);
-        letter-spacing: -2px;
-        line-height: 1;
-    }
+  .registerTitle {
+    max-width: none;
+    font-size: clamp(38px, 7vw, 56px);
+    letter-spacing: -2px;
+    line-height: 1;
+  }
 
-    .registerDescription {
-        max-width: 420px;
-        margin-top: 16px;
-        font-size: clamp(16px, 2.5vw, 19px);
-        line-height: 1.5;
-        letter-spacing: -0.2px;
-    }
+  .registerDescription {
+    max-width: 420px;
+    margin-top: 16px;
+    font-size: clamp(16px, 2.5vw, 19px);
+    line-height: 1.5;
+    letter-spacing: -0.2px;
+  }
 
-    .registerFormSection {
-        width: 100%;
-        max-width: 480px;
-        padding: 0;
-    }
+  .registerFormSection {
+    width: 100%;
+    max-width: 480px;
+    padding: 0;
+  }
 
-    .registerForm {
-        width: 100%;
-        gap: 28px;
-    }
+  .registerForm {
+    width: 100%;
+    gap: 28px;
+  }
 
-    .registerButton {
-        min-height: 62px;
-        font-size: 20px;
-    }
+  .registerButton {
+    min-height: 62px;
+    font-size: 20px;
+  }
 
-    .loginText {
-        margin-top: 34px;
-        font-size: 16px;
-    }
+  .loginText {
+    margin-top: 34px;
+    font-size: 16px;
+  }
 }
 
-/* Mobile */
+/* Mobile layout */
 @media (max-width: 480px) {
-    .main {
-        min-height: 100svh;
-        justify-content: center;
-        gap: 44px;
-        padding:
-            max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
-    }
+  .main {
+    min-height: 100svh;
+    justify-content: center;
+    gap: 44px;
+    padding: max(32px, env(safe-area-inset-top)) 24px
+      max(32px, env(safe-area-inset-bottom));
+  }
 
-    .registerIntro {
-        width: 100%;
-    }
+  .registerIntro {
+    width: 100%;
+  }
 
-    .registerTitle {
-        font-size: clamp(34px, 9vw, 42px);
-        letter-spacing: -1.8px;
-        line-height: 1.05;
-    }
+  .registerTitle {
+    font-size: clamp(34px, 9vw, 42px);
+    letter-spacing: -1.8px;
+    line-height: 1.05;
+  }
 
-    .registerDescription {
-        max-width: 340px;
-        margin-top: 12px;
-        font-size: 15px;
-        line-height: 1.5;
-        letter-spacing: -0.2px;
-    }
+  .registerDescription {
+    max-width: 340px;
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: -0.2px;
+  }
 
-    .registerFormSection {
-        width: 100%;
-        max-width: 380px;
-        padding: 0;
-    }
+  .registerFormSection {
+    width: 100%;
+    max-width: 380px;
+    padding: 0;
+  }
 
-    .registerForm {
-        width: 100%;
-        gap: 24px;
-    }
+  .registerForm {
+    width: 100%;
+    gap: 24px;
+  }
 
-    .registerButton {
-        min-height: 56px;
-        font-size: 18px;
-    }
+  .registerButton {
+    min-height: 56px;
+    font-size: 18px;
+  }
 
-    .loginText {
-        margin-top: 30px;
-        font-size: 14px;
-        gap: 6px;
-    }
+  .loginText {
+    margin-top: 30px;
+    font-size: 14px;
+    gap: 6px;
+  }
 }
 
-/* Extra Small Mobile */
+/* Extra small mobile layout */
 @media (max-width: 360px) {
-    .main {
-        gap: 38px;
-        padding-left: 20px;
-        padding-right: 20px;
-    }
+  .main {
+    gap: 38px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
 
-    .registerTitle {
-        font-size: 32px;
-        letter-spacing: -1.4px;
-    }
+  .registerTitle {
+    font-size: 32px;
+    letter-spacing: -1.4px;
+  }
 
-    .registerDescription {
-        font-size: 14px;
-    }
+  .registerDescription {
+    font-size: 14px;
+  }
 
-    .registerButton {
-        min-height: 52px;
-        font-size: 17px;
-    }
+  .registerButton {
+    min-height: 52px;
+    font-size: 17px;
+  }
 
-    .loginText {
-        font-size: 13px;
-    }
+  .loginText {
+    font-size: 13px;
+  }
 }
 
-/* Short Mobile Screens */
+/* Short mobile screens */
 @media (max-width: 480px) and (max-height: 650px) {
-    .main {
-        justify-content: flex-start;
-        gap: 32px;
-        padding-top: 40px;
-        padding-bottom: 40px;
-    }
+  .main {
+    justify-content: flex-start;
+    gap: 32px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
 }

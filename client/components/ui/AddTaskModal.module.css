@@ -205,6 +205,13 @@
   text-align: center;
 }
 
+.errorMessage {
+  margin: 12px 0 0;
+  color: #b42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* Mobile */
 @media (max-width: 500px) {
   .modal {

@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import {
@@ -88,12 +89,31 @@ const getLocalDate = () => {
 
 const formatLitres = (ml: number) => `${(ml / 1000).toFixed(2)} L`;
 
+const clampPercentage = (percentage: number) =>
+  Math.min(110, Math.max(0, percentage));
+
 const formatTime = (date: string) =>
   new Date(date).toLocaleTimeString("en-IN", {
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
   });
+
+const withWaterMetrics = (
+  dashboard: DashboardData,
+  logs: WaterLog[],
+  totalMl: number,
+  targetMl = dashboard.goal.targetMl,
+): DashboardData => ({
+  ...dashboard,
+  goal: { ...dashboard.goal, targetMl },
+  totalMl,
+  remainingMl: Math.max(targetMl - totalMl, 0),
+  percentage: clampPercentage(Math.round((totalMl / targetMl) * 100)),
+  completed: totalMl >= targetMl,
+  glasses: Math.floor(totalMl / 250),
+  logs,
+});
 
 export default function WaterIntakePage() {
   const [today] = useState(getLocalDate);
@@ -103,8 +123,11 @@ export default function WaterIntakePage() {
   const [period, setPeriod] = useState<Period>("weekly");
 
   const [loading, setLoading] = useState(true);
+  const [overviewLoading, setOverviewLoading] = useState(true);
+  const [overviewRevision, setOverviewRevision] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const savingRef = useRef(false);
 
   const [modal, setModal] = useState<ModalType>(null);
   const [customAmount, setCustomAmount] = useState("100");
@@ -113,79 +136,48 @@ export default function WaterIntakePage() {
   const [editingLog, setEditingLog] = useState<WaterLog | null>(null);
   const [editAmount, setEditAmount] = useState("");
 
-  const fetchDashboard = useCallback(async () => {
+  const fetchDashboard = useCallback(async (signal?: AbortSignal) => {
     const response = await fetch(`${API_BASE_URL}/water?date=${today}`, {
       credentials: "include",
+      signal,
     });
 
     const data: DashboardData & { message?: string } = await response.json();
 
-    if (!response.ok) {
+    if (!response.ok || !data.success) {
       throw new Error(data.message || "Unable to load water intake.");
     }
 
     return data;
   }, [today]);
 
-  const fetchOverview = useCallback(async () => {
+  const fetchOverview = useCallback(async (signal?: AbortSignal) => {
     const response = await fetch(
       `${API_BASE_URL}/water/overview?period=${period}&date=${today}`,
-      { credentials: "include" },
+      { credentials: "include", signal },
     );
 
     const data: OverviewData & { message?: string } = await response.json();
 
-    if (!response.ok) {
+    if (!response.ok || !data.success) {
       throw new Error(data.message || "Unable to load overview.");
     }
 
     return data;
   }, [period, today]);
 
-  const refreshData = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const [dashboardData, overviewData] = await Promise.all([
-        fetchDashboard(),
-        fetchOverview(),
-      ]);
-
-      setDashboard(dashboardData);
-      setNewGoal(String(dashboardData.goal.targetMl));
-      setOverview(overviewData);
-    } catch (err) {
-      setError(
-        reportApiFailure(
-          "Refreshing water intake failed",
-          err,
-          "Unable to refresh your water intake. Please try again.",
-        ),
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchDashboard, fetchOverview]);
-
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
 
-    const loadInitialData = async () => {
+    const loadDashboard = async () => {
       try {
-        const [dashboardData, overviewData] = await Promise.all([
-          fetchDashboard(),
-          fetchOverview(),
-        ]);
-
+        const dashboardData = await fetchDashboard(controller.signal);
         if (!active) return;
-
         setDashboard(dashboardData);
         setNewGoal(String(dashboardData.goal.targetMl));
-        setOverview(overviewData);
-        setError("");
       } catch (err) {
-        if (active) {
+        if (active && !controller.signal.aborted) {
           setError(
             reportApiFailure(
               "Loading water intake failed",
@@ -199,18 +191,76 @@ export default function WaterIntakePage() {
       }
     };
 
-    void loadInitialData();
+    void loadDashboard();
 
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [fetchDashboard, fetchOverview]);
+  }, [fetchDashboard]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
+    const loadOverview = async () => {
+      setOverviewLoading(true);
+      try {
+        const overviewData = await fetchOverview(controller.signal);
+        if (active) setOverview(overviewData);
+      } catch (err) {
+        if (active && !controller.signal.aborted) {
+          setError(
+            reportApiFailure(
+              "Loading water overview failed",
+              err,
+              "Unable to load your water overview. Please try again.",
+            ),
+          );
+        }
+      } finally {
+        if (active) setOverviewLoading(false);
+      }
+    };
+
+    void loadOverview();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [fetchOverview, overviewRevision]);
 
   const logWater = async (amountMl: number) => {
-    if (!Number.isSafeInteger(amountMl) || amountMl < 1) return;
+    if (
+      savingRef.current ||
+      !Number.isSafeInteger(amountMl) ||
+      amountMl < 1 ||
+      !dashboard
+    ) {
+      return;
+    }
 
+    savingRef.current = true;
     setSaving(true);
     setError("");
+    const previousDashboard = dashboard;
+    const temporaryId = `pending:${crypto.randomUUID()}`;
+    const loggedAt = new Date().toISOString();
+    const optimisticLog: WaterLog = {
+      _id: temporaryId,
+      amountMl,
+      localDate: today,
+      loggedAt,
+    };
+    setDashboard((current) =>
+      current
+        ? withWaterMetrics(
+            current,
+            [...current.logs, optimisticLog],
+            current.totalMl + amountMl,
+          )
+        : current,
+    );
 
     try {
       const response = await fetch(`${API_BASE_URL}/water/logs`, {
@@ -220,20 +270,42 @@ export default function WaterIntakePage() {
         body: JSON.stringify({
           amountMl,
           localDate: today,
-          loggedAt: new Date().toISOString(),
+          loggedAt,
         }),
       });
 
-      const data = await response.json();
+      const data: {
+        success?: boolean;
+        message?: string;
+        log?: WaterLog;
+        totalMl?: number;
+      } = await response.json();
 
-      if (!response.ok) {
+      if (
+        !response.ok ||
+        data.success !== true ||
+        !data.log ||
+        !Number.isFinite(data.totalMl)
+      ) {
         throw new Error(data.message || "Unable to log water.");
       }
 
+      setDashboard((current) =>
+        current
+          ? withWaterMetrics(
+              current,
+              current.logs.map((log) =>
+                log._id === temporaryId ? data.log! : log,
+              ),
+              data.totalMl!,
+            )
+          : current,
+      );
+      setOverviewRevision((revision) => revision + 1);
       setModal(null);
       setCustomAmount("100");
-      await refreshData();
     } catch (err) {
+      setDashboard(previousDashboard);
       setError(
         reportApiFailure(
           "Logging water failed",
@@ -242,6 +314,7 @@ export default function WaterIntakePage() {
         ),
       );
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -254,6 +327,21 @@ export default function WaterIntakePage() {
       return;
     }
 
+    if (savingRef.current || !dashboard) return;
+
+    savingRef.current = true;
+    const previousDashboard = dashboard;
+    setDashboard((current) =>
+      current
+        ? withWaterMetrics(
+            current,
+            current.logs,
+            current.totalMl,
+            targetMl,
+          )
+        : current,
+    );
+    setModal(null);
     setSaving(true);
     setError("");
 
@@ -268,15 +356,17 @@ export default function WaterIntakePage() {
         }),
       });
 
-      const data = await response.json();
+      const data: { success?: boolean; message?: string } =
+        await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || data.success !== true) {
         throw new Error(data.message || "Unable to update goal.");
       }
 
-      setModal(null);
-      await refreshData();
+      setOverviewRevision((revision) => revision + 1);
     } catch (err) {
+      setDashboard(previousDashboard);
+      setModal("goal");
       setError(
         reportApiFailure(
           "Updating water goal failed",
@@ -285,6 +375,7 @@ export default function WaterIntakePage() {
         ),
       );
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -299,6 +390,21 @@ export default function WaterIntakePage() {
       return;
     }
 
+    if (savingRef.current || !dashboard) return;
+
+    savingRef.current = true;
+    const previousDashboard = dashboard;
+    setDashboard((current) => {
+      if (!current) return current;
+      const logs = current.logs.map((log) =>
+        log._id === editingLog._id ? { ...log, amountMl: amount } : log,
+      );
+      return withWaterMetrics(
+        current,
+        logs,
+        current.totalMl - editingLog.amountMl + amount,
+      );
+    });
     setSaving(true);
     setError("");
 
@@ -318,16 +424,38 @@ export default function WaterIntakePage() {
         },
       );
 
-      const data = await response.json();
+      const data: {
+        success?: boolean;
+        message?: string;
+        log?: WaterLog;
+        totalMl?: number;
+      } = await response.json();
 
-      if (!response.ok) {
+      if (
+        !response.ok ||
+        data.success !== true ||
+        !data.log ||
+        !Number.isFinite(data.totalMl)
+      ) {
         throw new Error(data.message || "Unable to update entry.");
       }
 
+      setDashboard((current) =>
+        current
+          ? withWaterMetrics(
+              current,
+              current.logs.map((log) =>
+                log._id === editingLog._id ? data.log! : log,
+              ),
+              data.totalMl!,
+            )
+          : current,
+      );
+      setOverviewRevision((revision) => revision + 1);
       setModal(null);
       setEditingLog(null);
-      await refreshData();
     } catch (err) {
+      setDashboard(previousDashboard);
       setError(
         reportApiFailure(
           "Updating water entry failed",
@@ -336,13 +464,26 @@ export default function WaterIntakePage() {
         ),
       );
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   const deleteLog = async (logId: string) => {
-    if (saving) return;
+    if (savingRef.current || !dashboard) return;
 
+    savingRef.current = true;
+    const previousDashboard = dashboard;
+    const deletedLog = dashboard.logs.find((log) => log._id === logId);
+    if (!deletedLog) {
+      savingRef.current = false;
+      return;
+    }
+    setDashboard((current) => {
+      if (!current) return current;
+      const logs = current.logs.filter((log) => log._id !== logId);
+      return withWaterMetrics(current, logs, current.totalMl - deletedLog.amountMl);
+    });
     setSaving(true);
     setError("");
 
@@ -361,14 +502,32 @@ export default function WaterIntakePage() {
         },
       );
 
-      const data = await response.json();
+      const data: {
+        success?: boolean;
+        message?: string;
+        totalMl?: number;
+      } = await response.json();
 
-      if (!response.ok) {
+      if (
+        !response.ok ||
+        data.success !== true ||
+        !Number.isFinite(data.totalMl)
+      ) {
         throw new Error(data.message || "Unable to delete entry.");
       }
 
-      await refreshData();
+      setDashboard((current) =>
+        current
+          ? withWaterMetrics(
+              current,
+              current.logs,
+              data.totalMl!,
+            )
+          : current,
+      );
+      setOverviewRevision((revision) => revision + 1);
     } catch (err) {
+      setDashboard(previousDashboard);
       setError(
         reportApiFailure(
           "Deleting water entry failed",
@@ -377,6 +536,7 @@ export default function WaterIntakePage() {
         ),
       );
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -385,12 +545,14 @@ export default function WaterIntakePage() {
   const circumference = 2 * Math.PI * 145;
   const ringOffset = circumference - (progress / 100) * circumference;
 
-  const bars = useMemo(() => overview?.bars ?? [], [overview]);
+  const activeOverview =
+    overview?.period === period ? overview : null;
+  const bars = useMemo(
+    () => activeOverview?.bars ?? [],
+    [activeOverview],
+  );
 
-  const chartMax = useMemo(() => {
-    const max = Math.max(100, ...bars.map((bar) => bar.completionPercentage));
-    return Math.ceil(max / 20) * 20;
-  }, [bars]);
+  const chartMax = 110;
 
   const periodTitle = {
     weekly: "This Week Completion",
@@ -464,6 +626,7 @@ export default function WaterIntakePage() {
                 <button
                   type="button"
                   className={styles.goalEditButton}
+                  disabled={saving || !dashboard}
                   onClick={() => {
                     setNewGoal(String(dashboard?.goal.targetMl ?? 2500));
                     setError("");
@@ -498,7 +661,7 @@ export default function WaterIntakePage() {
               <div className={styles.statItem}>
                 <ChartNoAxesColumnIncreasing size={29} />
                 <div>
-                  <strong>{dashboard?.percentage ?? 0}%</strong>
+                  <strong>{clampPercentage(dashboard?.percentage ?? 0)}%</strong>
                   <span>Goal Completed</span>
                 </div>
               </div>
@@ -547,7 +710,7 @@ export default function WaterIntakePage() {
                       title="Delete entry"
                       aria-label="Delete water entry"
                       onClick={() => deleteLog(log._id)}
-                      disabled={saving}
+                      disabled={saving || !dashboard}
                     >
                       <Trash2 size={15} />
                     </button>
@@ -573,7 +736,7 @@ export default function WaterIntakePage() {
             type="button"
             className={styles.logButton}
             onClick={() => logWater(250)}
-            disabled={saving}
+            disabled={saving || !dashboard}
           >
             <GlassWater size={20} /> 250 ml
           </button>
@@ -582,7 +745,7 @@ export default function WaterIntakePage() {
             type="button"
             className={styles.logButton}
             onClick={() => logWater(500)}
-            disabled={saving}
+            disabled={saving || !dashboard}
           >
             <GlassWater size={20} /> 500 ml
           </button>
@@ -591,7 +754,7 @@ export default function WaterIntakePage() {
             type="button"
             className={styles.logButton}
             onClick={() => logWater(750)}
-            disabled={saving}
+            disabled={saving || !dashboard}
           >
             <GlassWater size={20} /> 750 ml
           </button>
@@ -608,7 +771,7 @@ export default function WaterIntakePage() {
       </section>
 
       <section className={styles.overviewSection}>
-        <div className={styles.overviewCard}>
+        <div className={styles.overviewCard} aria-busy={overviewLoading}>
           <div className={styles.overviewHeader}>
             <h2>Overview</h2>
 
@@ -620,7 +783,11 @@ export default function WaterIntakePage() {
             />
           </div>
 
-          {bars.length ? (
+          {overviewLoading && !activeOverview ? (
+            <div className={styles.emptyChart} role="status">
+              Loading overview...
+            </div>
+          ) : bars.length ? (
             <div
               className={`${styles.chart} ${
                 period === "monthly"
@@ -631,9 +798,12 @@ export default function WaterIntakePage() {
               }`}
             >
               {bars.map((bar, index) => {
+                const completionPercentage = clampPercentage(
+                  bar.completionPercentage,
+                );
                 const height = Math.max(
                   3,
-                  Math.min(100, (bar.completionPercentage / chartMax) * 100),
+                  (completionPercentage / chartMax) * 100,
                 );
                 const dateLabel = new Date(
                   `${bar.startDate}T00:00:00.000Z`,
@@ -659,7 +829,7 @@ export default function WaterIntakePage() {
                   <>
                     {period !== "monthly" && (
                       <strong className={styles.barPercentage}>
-                        {bar.completionPercentage}%
+                        {completionPercentage}%
                       </strong>
                     )}
 
@@ -667,7 +837,7 @@ export default function WaterIntakePage() {
                       <div
                         className={styles.barFill}
                         style={{ height: `${height}%` }}
-                        title={`${bar.label}: ${bar.completionPercentage}%`}
+                        title={`${bar.label}: ${completionPercentage}%`}
                       />
                     </div>
 
@@ -708,7 +878,10 @@ export default function WaterIntakePage() {
 
         <aside className={styles.completionCard}>
           <span className={styles.completionValue}>
-            {overview?.summary.completionPercentage ?? 0}%
+            {clampPercentage(
+              activeOverview?.summary.completionPercentage ?? 0,
+            )}
+            %
           </span>
 
           <div className={styles.completionDivider} />
@@ -732,6 +905,12 @@ export default function WaterIntakePage() {
             >
               <X size={20} />
             </button>
+
+            {error && (
+              <p className={styles.errorMessage} role="alert">
+                {error}
+              </p>
+            )}
 
             {modal === "custom" && (
               <>

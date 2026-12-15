@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import {
   BookOpen,
   CheckCircle2,
@@ -41,9 +42,18 @@ type OverviewBar = {
   completionPercentage: number;
 };
 
+type ModuleName = "Water Intake" | "Nutrient Intake" | "Workout" | "Studies";
+
 type ModulePercentage = {
-  name: string;
+  name: ModuleName;
   percentage: number;
+};
+
+const MODULE_ROUTES: Record<ModuleName, string> = {
+  "Water Intake": "/dashboard/water-intake",
+  "Nutrient Intake": "/dashboard/nutrient-intake",
+  Workout: "/dashboard/workout",
+  Studies: "/dashboard/studies",
 };
 
 const clamp = (value: number) => Math.min(100, Math.max(0, Math.round(value)));
@@ -52,6 +62,21 @@ const average = (values: number[]) =>
   values.length
     ? Math.round(values.reduce((total, value) => total + value, 0) / values.length)
     : 0;
+
+const loadStudiesState = (userId?: string): StudiesState => {
+  if (!userId) return { plans: [], records: [] };
+
+  const saved = window.localStorage.getItem(
+    `${STUDIES_STORAGE_KEY_PREFIX}:${userId}`,
+  );
+  if (!saved) return { plans: [], records: [] };
+
+  try {
+    return parseStudiesState(saved);
+  } catch {
+    return { plans: [], records: [] };
+  }
+};
 
 const addDays = (date: string, count: number) => {
   const value = new Date(`${date}T00:00:00`);
@@ -83,6 +108,8 @@ export default function Dashboard() {
   const timezoneOffset = new Date().getTimezoneOffset();
 
   const [loading, setLoading] = useState(true);
+  const [weeklyLoading, setWeeklyLoading] = useState(true);
+  const [yearlyLoading, setYearlyLoading] = useState(true);
   const [error, setError] = useState("");
   const [tasks, setTasks] = useState<ApiTask[]>([]);
   const [modulePercentages, setModulePercentages] = useState<ModulePercentage[]>([
@@ -101,97 +128,96 @@ export default function Dashboard() {
   const [completedTaskNames, setCompletedTaskNames] = useState<string[]>([]);
 
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
 
-    const load = async () => {
+    const loadTasks = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/todos`, {
+          credentials: "include",
+          signal: controller.signal,
+        });
+        const data: {
+          success?: boolean;
+          message?: string;
+          tasks?: ApiTask[];
+        } = await response.json();
+
+        if (!response.ok || data.success !== true) {
+          throw new Error(data.message || "Unable to load dashboard tasks.");
+        }
+        if (active) setTasks(data.tasks ?? []);
+      } catch (requestError) {
+        if (active && !controller.signal.aborted) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Unable to load dashboard tasks.",
+          );
+        }
+      }
+    };
+
+    void loadTasks();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    const getData = async <T,>(path: string): Promise<T> => {
+      const response = await fetch(`${API_BASE_URL}${path}`, {
+        credentials: "include",
+        signal: controller.signal,
+      });
+      const data = (await response.json()) as T & {
+        success?: boolean;
+        message?: string;
+      };
+      if (!response.ok || data.success !== true) {
+        throw new Error(data.message || "Unable to load dashboard data.");
+      }
+      return data;
+    };
+
+    const loadDailyData = async () => {
       setLoading(true);
       setError("");
-
       try {
         const [
-          tasksResponse,
-          waterResponse,
-          nutritionResponse,
-          workoutResponse,
-          waterWeekResponse,
-          nutritionWeekResponse,
-          workoutWeekResponse,
-          waterYearResponse,
-          nutritionYearResponse,
-        ] = await Promise.all([
-          fetch(`${API_BASE_URL}/todos`, { credentials: "include" }),
-          fetch(`${API_BASE_URL}/water?date=${today}`, { credentials: "include" }),
-          fetch(`${API_BASE_URL}/nutrition?date=${today}`, { credentials: "include" }),
-          fetch(
-            `${API_BASE_URL}/workouts?date=${today}&timezoneOffset=${timezoneOffset}`,
-            { credentials: "include" },
-          ),
-          fetch(`${API_BASE_URL}/water/overview?period=weekly&date=${today}`, {
-            credentials: "include",
-          }),
-          fetch(`${API_BASE_URL}/nutrition/overview?period=weekly&date=${today}`, {
-            credentials: "include",
-          }),
-          fetch(
-            `${API_BASE_URL}/workouts/overview?period=weekly&date=${today}&timezoneOffset=${timezoneOffset}`,
-            { credentials: "include" },
-          ),
-          fetch(`${API_BASE_URL}/water/overview?period=yearly&date=${today}`, {
-            credentials: "include",
-          }),
-          fetch(
-            `${API_BASE_URL}/nutrition/overview?period=yearly&date=${today}`,
-            { credentials: "include" },
-          ),
-        ]);
-
-        const [
-          tasksData,
           waterData,
           nutritionData,
           workoutData,
-          waterWeekData,
-          nutritionWeekData,
-          workoutWeekData,
-          waterYearData,
-          nutritionYearData,
         ] = await Promise.all([
-          tasksResponse.json(),
-          waterResponse.json(),
-          nutritionResponse.json(),
-          workoutResponse.json(),
-          waterWeekResponse.json(),
-          nutritionWeekResponse.json(),
-          workoutWeekResponse.json(),
-          waterYearResponse.json(),
-          nutritionYearResponse.json(),
+          getData<{ percentage?: number }>(`/water?date=${today}`),
+          getData<{
+            profile?: { goals?: { calories?: number } | null };
+            totals?: { calories?: number };
+          }>(`/nutrition?date=${today}`),
+          getData<{
+            plan?: {
+              versions?: Array<{
+                effectiveFrom: string;
+                version: number;
+                exercises: Array<{ exerciseKey: string }>;
+              }>;
+            } | null;
+            today?: {
+              completedExerciseIds?: string[];
+              isScheduled?: boolean;
+              status?: string;
+            } | null;
+          }>(
+            `/workouts?date=${today}&timezoneOffset=${timezoneOffset}`,
+          ),
         ]);
 
-        if (
-          !tasksResponse.ok ||
-          !waterResponse.ok ||
-          !nutritionResponse.ok ||
-          !workoutResponse.ok
-        ) {
-          throw new Error("Unable to load dashboard data.");
-        }
+        if (!active) return;
 
-        const apiTasks: ApiTask[] = tasksData.tasks ?? [];
-        setTasks(apiTasks);
-
-        let studies: StudiesState = { plans: [], records: [] };
-        if (user?.id) {
-          const saved = window.localStorage.getItem(
-            `${STUDIES_STORAGE_KEY_PREFIX}:${user.id}`,
-          );
-          if (saved) {
-            try {
-              studies = parseStudiesState(saved);
-            } catch {
-              studies = { plans: [], records: [] };
-            }
-          }
-        }
+        const studies = loadStudiesState(user?.id);
 
         const activeStudyPlan =
           studies.plans.find(
@@ -213,9 +239,10 @@ export default function Dashboard() {
           : 0;
 
         const calorieGoal = nutritionData.profile?.goals?.calories;
+        const caloriesConsumed = nutritionData.totals?.calories ?? 0;
         const nutritionPercentage =
           calorieGoal && calorieGoal > 0
-            ? clamp(nutritionData.totals?.calories / calorieGoal * 100)
+            ? clamp((caloriesConsumed / calorieGoal) * 100)
             : 0;
 
         const workoutExercises = workoutData.plan?.versions
@@ -242,60 +269,131 @@ export default function Dashboard() {
           { name: "Studies", percentage: studyPercentage },
         ];
         setModulePercentages(moduleData);
-
-        const waterBars: OverviewBar[] = waterWeekData.bars ?? [];
-        const nutritionBars: OverviewBar[] = nutritionWeekData.bars ?? [];
-        const workoutBars: Array<{
-          date: string;
-          isScheduled: boolean;
-          completed: boolean;
-        }> = workoutWeekData.bars ?? [];
-
-        const weekStart = getWeekStart(today);
-        const weeks = Array.from({ length: 7 }, (_, index) => {
-          const date = addDays(weekStart, index);
-          const values: number[] = [];
-          const water = waterBars.find((bar) => bar.startDate === date);
-          const nutrition = nutritionBars.find((bar) => bar.startDate === date);
-          const workout = workoutBars.find((bar) => bar.date === date);
-          if (water) values.push(clamp(water.completionPercentage));
-          if (nutrition) values.push(clamp(nutrition.completionPercentage));
-          if (workout?.isScheduled) values.push(workout.completed ? 100 : 0);
-
-          const studyRecords = studies.records.filter(
-            (record) =>
-              record.date === date &&
-              (!activeStudyPlan || record.planId === activeStudyPlan.id),
+      } catch (requestError) {
+        if (active && !controller.signal.aborted) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Unable to load dashboard data.",
           );
-          if (studyRecords.length) {
-            values.push(average(studyRecords.map((record) => record.completionPercentage)));
-          }
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
 
-          return {
-            date,
-            label: new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
-              weekday: "short",
-            }),
-            percentage: average(values),
-          };
-        });
-        setWeeklyBars(weeks);
+    const loadWeeklyData = async () => {
+      setWeeklyLoading(true);
+      try {
+        const [waterData, nutritionData, workoutData] = await Promise.all([
+          getData<{ bars?: OverviewBar[] }>(
+            `/water/overview?period=weekly&date=${today}`,
+          ),
+          getData<{ bars?: OverviewBar[] }>(
+            `/nutrition/overview?period=weekly&date=${today}`,
+          ),
+          getData<{
+            bars?: Array<{
+              date: string;
+              isScheduled: boolean;
+              completed: boolean;
+            }>;
+          }>(
+            `/workouts/overview?period=weekly&date=${today}&timezoneOffset=${timezoneOffset}`,
+          ),
+        ]);
+        if (!active) return;
 
-        const waterYearBars: OverviewBar[] = waterYearData.bars ?? [];
-        const nutritionYearBars: OverviewBar[] = nutritionYearData.bars ?? [];
+        const studies = loadStudiesState(user?.id);
+        const activeStudyPlan =
+          studies.plans.find(
+            (plan) =>
+              plan.status === "active" &&
+              plan.startDate <= today &&
+              plan.endDate >= today,
+          ) ?? null;
+        const waterBars = waterData.bars ?? [];
+        const nutritionBars = nutritionData.bars ?? [];
+        const workoutBars = workoutData.bars ?? [];
+        const weekStart = getWeekStart(today);
+        setWeeklyBars(
+          Array.from({ length: 7 }, (_, index) => {
+            const date = addDays(weekStart, index);
+            const values: number[] = [];
+            const water = waterBars.find((bar) => bar.startDate === date);
+            const nutrition = nutritionBars.find(
+              (bar) => bar.startDate === date,
+            );
+            const workout = workoutBars.find((bar) => bar.date === date);
+            if (water) values.push(clamp(water.completionPercentage));
+            if (nutrition) values.push(clamp(nutrition.completionPercentage));
+            if (workout?.isScheduled) values.push(workout.completed ? 100 : 0);
+
+            const studyRecords = studies.records.filter(
+              (record) =>
+                record.date === date &&
+                (!activeStudyPlan || record.planId === activeStudyPlan.id),
+            );
+            if (studyRecords.length) {
+              values.push(
+                average(
+                  studyRecords.map((record) => record.completionPercentage),
+                ),
+              );
+            }
+
+            return {
+              date,
+              label: new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+                weekday: "short",
+              }),
+              percentage: average(values),
+            };
+          }),
+        );
+      } catch (requestError) {
+        if (active && !controller.signal.aborted) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Unable to load weekly dashboard data.",
+          );
+        }
+      } finally {
+        if (active) setWeeklyLoading(false);
+      }
+    };
+
+    const loadYearlyData = async () => {
+      setYearlyLoading(true);
+      try {
+        const [waterData, nutritionData] = await Promise.all([
+          getData<{ bars?: OverviewBar[] }>(
+            `/water/overview?period=yearly&date=${today}`,
+          ),
+          getData<{ bars?: OverviewBar[] }>(
+            `/nutrition/overview?period=yearly&date=${today}`,
+          ),
+        ]);
+        if (!active) return;
+
+        const studies = loadStudiesState(user?.id);
+        const waterBars = waterData.bars ?? [];
+        const nutritionBars = nutritionData.bars ?? [];
         const monthNames = [
           "Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
         ];
-
         setYearlyBars(
           monthNames.map((label, monthIndex) => {
             const values: number[] = [];
-            if (waterYearBars[monthIndex]) {
-              values.push(clamp(waterYearBars[monthIndex].completionPercentage));
+            if (waterBars[monthIndex]) {
+              values.push(clamp(waterBars[monthIndex].completionPercentage));
             }
-            if (nutritionYearBars[monthIndex]) {
-              values.push(clamp(nutritionYearBars[monthIndex].completionPercentage));
+            if (nutritionBars[monthIndex]) {
+              values.push(
+                clamp(nutritionBars[monthIndex].completionPercentage),
+              );
             }
 
             const startDate = `${today.slice(0, 4)}-${String(monthIndex + 1).padStart(2, "0")}-01`;
@@ -310,8 +408,8 @@ export default function Dashboard() {
             if (monthStudyRecords.length) {
               values.push(
                 average(
-                  monthStudyRecords.map((record) =>
-                    record.completionPercentage,
+                  monthStudyRecords.map(
+                    (record) => record.completionPercentage,
                   ),
                 ),
               );
@@ -321,21 +419,25 @@ export default function Dashboard() {
           }),
         );
       } catch (requestError) {
-        if (active) {
+        if (active && !controller.signal.aborted) {
           setError(
             requestError instanceof Error
               ? requestError.message
-              : "Unable to load dashboard data.",
+              : "Unable to load yearly dashboard data.",
           );
         }
       } finally {
-        if (active) setLoading(false);
+        if (active) setYearlyLoading(false);
       }
     };
 
-    void load();
+    void loadDailyData();
+    void loadWeeklyData();
+    void loadYearlyData();
+
     return () => {
       active = false;
+      controller.abort();
     };
   }, [today, timezoneOffset, user?.id]);
 
@@ -495,13 +597,18 @@ export default function Dashboard() {
               <p className={styles.emptyState}>Loading progress...</p>
             ) : modulePercentages.length ? (
               modulePercentages.map((module) => (
-                <div className={styles.focusRow} key={module.name}>
+                <Link
+                  className={styles.focusRow}
+                  href={MODULE_ROUTES[module.name]}
+                  key={module.name}
+                  aria-label={`Open ${module.name}`}
+                >
                   <span>{module.name}</span>
                   <div className={styles.focusBar}>
                     <i style={{ width: `${module.percentage}%` }} />
                   </div>
                   <strong>{module.percentage}%</strong>
-                </div>
+                </Link>
               ))
             ) : (
               <p className={styles.emptyState}>No tasks scheduled for today.</p>
@@ -537,7 +644,12 @@ export default function Dashboard() {
                     ? Dumbbell
                     : BookOpen;
             return (
-              <article className={styles.moduleCard} key={module.name}>
+              <Link
+                className={styles.moduleCard}
+                href={MODULE_ROUTES[module.name]}
+                key={module.name}
+                aria-label={`Open ${module.name}`}
+              >
                 <Icon size={22} strokeWidth={1.8} />
                 <h3>{module.name}</h3>
                 <div className={styles.moduleRing} style={ringStyle(module.percentage)}>
@@ -554,7 +666,7 @@ export default function Dashboard() {
                   </svg>
                   <strong>{module.percentage}%</strong>
                 </div>
-              </article>
+              </Link>
             );
           })}
         </div>
@@ -563,8 +675,12 @@ export default function Dashboard() {
       <section className={styles.bottomGrid}>
         <article className={styles.chartCard}>
           <h2>Weekly Overview</h2>
-          <div className={styles.weeklyBars}>
-            {weeklyBars.map((bar) => (
+          <div className={styles.weeklyBars} aria-busy={weeklyLoading}>
+            {weeklyLoading && !weeklyBars.length ? (
+              <p className={styles.emptyState} role="status">
+                Loading weekly activity...
+              </p>
+            ) : weeklyBars.map((bar) => (
               <button
                 type="button"
                 className={styles.barColumn}
@@ -584,8 +700,12 @@ export default function Dashboard() {
 
         <article className={styles.chartCard}>
           <h2>Yearly Summary</h2>
-          <div className={styles.yearlyBars}>
-            {yearlyBars.map((bar) => (
+          <div className={styles.yearlyBars} aria-busy={yearlyLoading}>
+            {yearlyLoading && !yearlyBars.length ? (
+              <p className={styles.emptyState} role="status">
+                Loading yearly activity...
+              </p>
+            ) : yearlyBars.map((bar) => (
               <div className={styles.barColumn} key={bar.label}>
                 <strong>{bar.percentage}%</strong>
                 <span className={styles.verticalTrack}>

@@ -522,8 +522,13 @@
     gap: 10px;
   }
 
+  .topGrid {
+    flex: 0 1 clamp(245px, 36svh, 295px);
+  }
+
   .bottomGrid {
-    flex-basis: clamp(170px, 28svh, 200px);
+    flex: 1 1 0;
+    min-height: 180px;
   }
 
   .card {
@@ -550,19 +555,24 @@
 
   .barTrack {
     width: min(42px, 80%);
+    max-height: clamp(110px, 18svh, 150px);
+  }
+
+  .weekCard {
+    justify-content: space-between;
   }
 
   .weekPercentage {
-    margin-top: 8px;
+    margin-top: 0;
     font-size: 36px;
   }
 
   .weekProgressTrack {
-    margin-top: 10px;
+    margin-top: 8px;
   }
 
   .weekSummary {
-    margin-top: 6px;
+    margin-top: 0;
   }
 }
 

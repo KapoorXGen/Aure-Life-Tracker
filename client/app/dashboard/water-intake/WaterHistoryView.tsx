@@ -54,6 +54,23 @@ const formatTime = (date: string) =>
 
 const formatLitres = (amountMl: number) => `${(amountMl / 1000).toFixed(2)} L`;
 
+const clampPercentage = (percentage: number) =>
+  Math.min(110, Math.max(0, percentage));
+
+const withHistoryMetrics = (
+  day: WaterHistoryDay,
+  logs: WaterHistoryLog[],
+  totalMl: number,
+): WaterHistoryDay => ({
+  ...day,
+  logs,
+  totalMl,
+  remainingMl: Math.max(day.targetMl - totalMl, 0),
+  percentage: clampPercentage(Math.round((totalMl / day.targetMl) * 100)),
+  completed: totalMl >= day.targetMl,
+  glasses: Math.floor(totalMl / 250),
+});
+
 const getLocalDate = () => {
   const now = new Date();
 
@@ -77,7 +94,7 @@ const DailySummaryCard = ({ day }: { day: WaterHistoryDay }) => (
         </time>
         <span>{day.completed ? "Daily goal reached" : "Daily summary"}</span>
       </div>
-      <strong>{day.percentage}%</strong>
+      <strong>{clampPercentage(day.percentage)}%</strong>
     </header>
 
     <div className={styles.selectedDayMetrics}>
@@ -105,11 +122,11 @@ const DailySummaryCard = ({ day }: { day: WaterHistoryDay }) => (
       })}`}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.min(day.percentage, 100)}
+      aria-valuenow={Math.min(clampPercentage(day.percentage), 100)}
     >
       <span
         className={styles.progressFill}
-        style={{ width: `${Math.min(day.percentage, 100)}%` }}
+        style={{ width: `${Math.min(clampPercentage(day.percentage), 100)}%` }}
       />
     </div>
   </article>
@@ -127,7 +144,6 @@ export default function WaterHistoryView({
   const [editingLogId, setEditingLogId] = useState<string | null>(null);
   const [editAmount, setEditAmount] = useState("");
   const [savingLog, setSavingLog] = useState(false);
-  const [historyVersion, setHistoryVersion] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -145,7 +161,7 @@ export default function WaterHistoryView({
 
         const data: WaterHistoryResponse = await response.json();
 
-        if (!response.ok) {
+        if (!response.ok || !data.success || !Array.isArray(data.days)) {
           throw new Error(data.message || "Unable to load water history.");
         }
 
@@ -168,10 +184,10 @@ export default function WaterHistoryView({
     loadHistory();
 
     return () => controller.abort();
-  }, [endDate, historyVersion, startDate]);
+  }, [endDate, startDate]);
 
   const saveEditedLog = async () => {
-    if (!editingLogId) return;
+    if (!editingLogId || savingLog) return;
 
     const amountMl = Number(editAmount);
 
@@ -180,6 +196,31 @@ export default function WaterHistoryView({
       return;
     }
 
+    const previousDays = days;
+    const oldLog = days
+      .flatMap((day) => day.logs)
+      .find((log) => log._id === editingLogId);
+    const logDay = days.find((day) =>
+      day.logs.some((log) => log._id === editingLogId),
+    );
+    if (!oldLog || !logDay) {
+      setActionError("This entry is no longer available. Reload the page.");
+      return;
+    }
+
+    setDays((current) =>
+      current.map((day) => {
+        if (day.date !== logDay.date) return day;
+        const logs = day.logs.map((log) =>
+          log._id === editingLogId ? { ...log, amountMl } : log,
+        );
+        return withHistoryMetrics(
+          day,
+          logs,
+          day.totalMl - oldLog.amountMl + amountMl,
+        );
+      }),
+    );
     setSavingLog(true);
     setActionError("");
 
@@ -193,15 +234,38 @@ export default function WaterHistoryView({
           body: JSON.stringify({ amountMl, currentDate: getLocalDate() }),
         },
       );
-      const data = await response.json();
+      const data: {
+        success?: boolean;
+        message?: string;
+        log?: WaterHistoryLog;
+        totalMl?: number;
+      } = await response.json();
 
-      if (!response.ok) {
+      if (
+        !response.ok ||
+        data.success !== true ||
+        !data.log ||
+        !Number.isFinite(data.totalMl)
+      ) {
         throw new Error(data.message || "Unable to update entry.");
       }
 
+      setDays((current) =>
+        current.map((day) =>
+          day.date === logDay.date
+            ? withHistoryMetrics(
+                day,
+                day.logs.map((log) =>
+                  log._id === editingLogId ? data.log! : log,
+                ),
+                data.totalMl!,
+              )
+            : day,
+        ),
+      );
       setEditingLogId(null);
-      setHistoryVersion((version) => version + 1);
     } catch (saveError) {
+      setDays(previousDays);
       setActionError(
         reportApiFailure(
           "Updating water history entry failed",
@@ -217,6 +281,26 @@ export default function WaterHistoryView({
   const deleteLog = async (logId: string) => {
     if (savingLog) return;
 
+    const previousDays = days;
+    const deletedLog = days
+      .flatMap((day) => day.logs)
+      .find((log) => log._id === logId);
+    const logDay = days.find((day) =>
+      day.logs.some((log) => log._id === logId),
+    );
+    if (!deletedLog || !logDay) return;
+
+    setDays((current) =>
+      current.map((day) => {
+        if (day.date !== logDay.date) return day;
+        const logs = day.logs.filter((log) => log._id !== logId);
+        return withHistoryMetrics(
+          day,
+          logs,
+          day.totalMl - deletedLog.amountMl,
+        );
+      }),
+    );
     setSavingLog(true);
     setActionError("");
 
@@ -227,15 +311,30 @@ export default function WaterHistoryView({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ currentDate: getLocalDate() }),
       });
-      const data = await response.json();
+      const data: {
+        success?: boolean;
+        message?: string;
+        totalMl?: number;
+      } = await response.json();
 
-      if (!response.ok) {
+      if (
+        !response.ok ||
+        data.success !== true ||
+        !Number.isFinite(data.totalMl)
+      ) {
         throw new Error(data.message || "Unable to delete entry.");
       }
 
       if (editingLogId === logId) setEditingLogId(null);
-      setHistoryVersion((version) => version + 1);
+      setDays((current) =>
+        current.map((day) =>
+          day.date === logDay.date
+            ? withHistoryMetrics(day, day.logs, data.totalMl!)
+            : day,
+        ),
+      );
     } catch (deleteError) {
+      setDays(previousDays);
       setActionError(
         reportApiFailure(
           "Deleting water history entry failed",
@@ -249,10 +348,17 @@ export default function WaterHistoryView({
   };
 
   const totalIntakeMl = days.reduce((total, day) => total + day.totalMl, 0);
-  const totalGoalMl = days.reduce((total, day) => total + day.targetMl, 0);
   const completedDays = days.filter((day) => day.completed).length;
-  const completionPercentage =
-    totalGoalMl > 0 ? Math.round((totalIntakeMl / totalGoalMl) * 100) : 0;
+  const completionPercentage = clampPercentage(
+    days.length
+      ? Math.round(
+          days.reduce(
+            (total, day) => total + clampPercentage(day.percentage),
+            0,
+          ) / days.length,
+        )
+      : 0,
+  );
   const isSingleDay = startDate === endDate;
   const isDateRange = !isSingleDay;
   const firstDayOfWeek =
@@ -422,7 +528,7 @@ export default function WaterHistoryView({
                       </span>
                     </div>
                     <strong className={styles.dayPercentage}>
-                      {day.percentage}%
+                      {clampPercentage(day.percentage)}%
                     </strong>
                   </header>
 
@@ -444,11 +550,13 @@ export default function WaterHistoryView({
                     })}`}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-valuenow={Math.min(day.percentage, 100)}
+                    aria-valuenow={Math.min(clampPercentage(day.percentage), 100)}
                   >
                     <span
                       className={styles.progressFill}
-                      style={{ width: `${Math.min(day.percentage, 100)}%` }}
+                      style={{
+                        width: `${Math.min(clampPercentage(day.percentage), 100)}%`,
+                      }}
                     />
                   </div>
 

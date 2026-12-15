@@ -1,282 +1,325 @@
 "use client";
 
+// React hooks and form event type
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
+
+// Next.js navigation components
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
+// Icons
 import { UserRound, Mail, Lock } from "lucide-react";
 
+// UI components
 import EmailInput from "@/components/ui/EmailInput";
 import PasswordInput from "@/components/ui/PasswordInput";
+import ImageTrail from "@/components/ImageTrail/ImageTrail";
 
-import styles from "./Register.module.css";
-
+// GSAP animation imports
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { SplitText } from "gsap/SplitText";
-import ImageTrail from "@/components/ImageTrail/ImageTrail";
 
+// API utilities
 import API_BASE_URL from "@/lib/api";
 import { reportApiFailure } from "@/lib/apiErrors";
 
+// Component styles
+import styles from "./Register.module.css";
+
+// Register GSAP plugins used in this component
 gsap.registerPlugin(useGSAP, SplitText);
 
 const Register = () => {
-    const router = useRouter();
+  const router = useRouter();
 
-    const registerDescriptionRef = useRef<HTMLParagraphElement>(null);
+  // Reference used to target the description for animation
+  const registerDescriptionRef = useRef<HTMLParagraphElement>(null);
 
-    useGSAP(() => {
-        if (!registerDescriptionRef.current) return;
+  // Reveal the description line by line when the component loads
+  useGSAP(
+    () => {
+      if (!registerDescriptionRef.current) return;
 
-        const split = SplitText.create(registerDescriptionRef.current, {
-            type: "lines",
-            mask: "lines",
-            linesClass: "line",
-        });
+      const split = SplitText.create(registerDescriptionRef.current, {
+        type: "lines",
+        mask: "lines",
+        linesClass: "line",
+      });
 
-        gsap.set(split.lines, {
-            yPercent: 100,
-        });
+      // Set the initial position of each line
+      gsap.set(split.lines, {
+        yPercent: 100,
+      });
 
-        gsap.to(split.lines, {
-            yPercent: 0,
-            duration: 0.8,
-            stagger: 0.15,
-            ease: "power3.out",
-            delay: 1.5,
-        });
-    }, {
-        scope: registerDescriptionRef,
-    });
+      // Animate each line into its visible position
+      gsap.to(split.lines, {
+        yPercent: 0,
+        duration: 0.8,
+        stagger: 0.15,
+        ease: "power3.out",
+        delay: 1.5,
+      });
+    },
+    {
+      scope: registerDescriptionRef,
+    },
+  );
 
-    // Form States
-    const [fullName, setFullName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
+  // Store the user's registration details
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitInFlightRef = useRef(false);
 
-    // Common Form Error State
-    const [formError, setFormError] = useState("");
+  // Store form validation and API error messages
+  const [formError, setFormError] = useState("");
 
-    // Full Name Change Handler
-    const handleFullNameChange = (value: string) => {
-        setFullName(value);
+  // Update the full name and clear any previous error
+  const handleFullNameChange = (value: string) => {
+    setFullName(value);
 
-        if (formError) {
-            setFormError("");
-        }
-    };
+    if (formError) {
+      setFormError("");
+    }
+  };
 
-    // Email Change Handler
-    const handleEmailChange = (value: string) => {
-        setEmail(value);
+  // Update the email and clear any previous error
+  const handleEmailChange = (value: string) => {
+    setEmail(value);
 
-        if (formError) {
-            setFormError("");
-        }
-    };
+    if (formError) {
+      setFormError("");
+    }
+  };
 
-    // Password Change Handler
-    const handlePasswordChange = (value: string) => {
-        setPassword(value);
+  // Update the password and clear any previous error
+  const handlePasswordChange = (value: string) => {
+    setPassword(value);
 
-        if (formError) {
-            setFormError("");
-        }
-    };
+    if (formError) {
+      setFormError("");
+    }
+  };
 
-    // Confirm Password Change Handler
-    const handleConfirmPasswordChange = (value: string) => {
-        setConfirmPassword(value);
+  // Update the confirmation password and clear any previous error
+  const handleConfirmPasswordChange = (value: string) => {
+    setConfirmPassword(value);
 
-        if (formError) {
-            setFormError("");
-        }
-    };
+    if (formError) {
+      setFormError("");
+    }
+  };
 
-    // Form Submission Handler
-    const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+  // Validate registration details and submit the registration request
+  const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-        // Validate Full Name
-        if (!fullName.trim()) {
-            setFormError("Full name is required");
-            return;
-        }
+    // Check whether the full name field is empty
+    if (!fullName.trim()) {
+      setFormError("Full name is required");
+      return;
+    }
 
-        // Validate Email
-        if (!email.trim()) {
-            setFormError("Email is required");
-            return;
-        }
+    // Check whether the email field is empty
+    if (!email.trim()) {
+      setFormError("Email is required");
+      return;
+    }
 
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-            setFormError("Please enter a valid email address");
-            return;
-        }
+    // Check whether the email follows a valid format
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setFormError("Please enter a valid email address");
+      return;
+    }
 
-        // Validate Password
-        if (!password.trim()) {
-            setFormError("Password is required");
-            return;
-        }
+    // Check whether the password field is empty
+    if (!password.trim()) {
+      setFormError("Password is required");
+      return;
+    }
 
-        // Validate Confirm Password
-        if (!confirmPassword.trim()) {
-            setFormError("Please confirm your password");
-            return;
-        }
+    if (password.length < 8 || password.length > 128) {
+      setFormError("Password must be between 8 and 128 characters.");
+      return;
+    }
 
-        // Check Password Match
-        if (password !== confirmPassword) {
-            setFormError("Passwords do not match");
-            return;
-        }
+    // Check whether the confirmation password field is empty
+    if (!confirmPassword.trim()) {
+      setFormError("Please confirm your password");
+      return;
+    }
 
-        // Clear Form Error
-        setFormError("");
+    // Ensure both password fields contain the same value
+    if (password !== confirmPassword) {
+      setFormError("Passwords do not match");
+      return;
+    }
 
-        try {
-            const response = await fetch(`${API_BASE_URL}/auth/register`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                credentials: "include",
-                body: JSON.stringify({
-                    fullName: fullName.trim(),
-                    email: email.trim(),
-                    password,
-                    confirmPassword,
-                }),
-            });
+    // Clear any previous form error
+    setFormError("");
+    if (submitInFlightRef.current) return;
 
-            const data = await response.json();
+    submitInFlightRef.current = true;
+    setIsSubmitting(true);
 
-            if (!response.ok) {
-                throw new Error(data.message || `Registration request failed (${response.status}).`);
-            }
+    try {
+      // Send the registration details to the backend
+      const response = await fetch(`${API_BASE_URL}/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          password,
+          confirmPassword,
+        }),
+      });
 
-            router.replace("/dashboard");
+      const data: {
+        success?: boolean;
+        message?: unknown;
+        user?: { id?: unknown };
+      } = await response.json();
 
-        } catch (error) {
-            setFormError(
-                reportApiFailure(
-                    "Registration failed",
-                    error,
-                    "Unable to create your account. Please check your details and try again.",
-                ),
-            );
-        }
-    };
+      // Handle unsuccessful registration responses
+      if (!response.ok || data.success !== true) {
+        throw new Error(
+          (typeof data.message === "string" && data.message) ||
+            `Registration request failed (${response.status}).`,
+        );
+      }
 
-    return (
-        <main className={styles.main}>
-            {/* ImageTrail Animation */}
-            <ImageTrail />
+      if (typeof data.user?.id !== "string" || !data.user.id) {
+        throw new Error(
+          "The registration response was incomplete. Please try again.",
+        );
+      }
 
-            {/* Register Introduction */}
-            <section className={styles.registerIntro}>
-                <div className={styles.registerIntroContent}>
-                    <h1 className={styles.registerTitle}>
-                        Create Account
-                    </h1>
+      // Redirect to the dashboard after successful registration
+      router.replace("/dashboard");
+    } catch (error) {
+      // Display a readable error message if registration fails
+      setFormError(
+        reportApiFailure(
+          "Registration failed",
+          error,
+          "Unable to create your account. Please check your details and try again.",
+        ),
+      );
+    } finally {
+      submitInFlightRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
 
-                    <p
-                        className={styles.registerDescription}
-                        ref={registerDescriptionRef}
-                    >
-                        Create your account to get started and enjoy our services.
-                    </p>
-                </div>
-            </section>
+  return (
+    <main className={styles.main}>
+      {/* Background image trail animation */}
+      <ImageTrail />
 
-            {/* Register Form Section */}
-            <section className={styles.registerFormSection}>
-                <form
-                    className={styles.registerForm}
-                    onSubmit={handleRegister}
-                    noValidate
-                >
-                    {/* Full Name Input */}
-                    <div className={styles.fullNameInput}>
-                        <label htmlFor="register-name">
-                            Full Name
-                        </label>
+      {/* Registration introduction section */}
+      <section className={styles.registerIntro}>
+        <div className={styles.registerIntroContent}>
+          <h1 className={styles.registerTitle}>Create Account</h1>
 
-                        <div>
-                            <UserRound aria-hidden="true" />
+          <p
+            className={styles.registerDescription}
+            ref={registerDescriptionRef}
+          >
+            Create your account to get started and enjoy our services.
+          </p>
+        </div>
+      </section>
 
-                            <input
-                                type="text"
-                                id="register-name"
-                                name="fullName"
-                                placeholder="Enter your full name"
-                                value={fullName}
-                                onChange={(event) =>
-                                    handleFullNameChange(event.target.value)
-                                }
-                            />
-                        </div>
-                    </div>
+      {/* Registration form section */}
+      <section className={styles.registerFormSection}>
+        <form
+          className={styles.registerForm}
+          onSubmit={handleRegister}
+          noValidate
+        >
+          {/* Full name input field */}
+          <div className={styles.fullNameInput}>
+            <label htmlFor="register-name">Full Name</label>
 
-                    {/* Email Input */}
-                    <EmailInput
-                        id="register-email"
-                        label="Email"
-                        placeholder="Enter your email"
-                        icon={Mail}
-                        value={email}
-                        onChange={handleEmailChange}
-                    />
+            <div>
+              <UserRound aria-hidden="true" />
 
-                    {/* Password Input */}
-                    <PasswordInput
-                        id="register-password"
-                        label="Password"
-                        placeholder="Enter your password"
-                        icon={Lock}
-                        value={password}
-                        onChange={handlePasswordChange}
-                    />
+              <input
+                type="text"
+                id="register-name"
+                name="fullName"
+                placeholder="Enter your full name"
+                value={fullName}
+                onChange={(event) => handleFullNameChange(event.target.value)}
+              />
+            </div>
+          </div>
 
-                    {/* Confirm Password Input */}
-                    <PasswordInput
-                        id="confirm-password"
-                        label="Confirm Password"
-                        placeholder="Confirm your password"
-                        icon={Lock}
-                        value={confirmPassword}
-                        onChange={handleConfirmPasswordChange}
-                    />
+          {/* Email input field */}
+          <EmailInput
+            id="register-email"
+            label="Email"
+            placeholder="Enter your email"
+            icon={Mail}
+            value={email}
+            onChange={handleEmailChange}
+          />
 
-                    {/* Common Form Error */}
-                    {formError && (
-                        <p className={styles.formError} role="alert">
-                            {formError}
-                        </p>
-                    )}
+          {/* Password input field */}
+          <PasswordInput
+            id="register-password"
+            label="Password"
+            placeholder="Enter your password"
+            icon={Lock}
+            value={password}
+            onChange={handlePasswordChange}
+          />
 
-                    {/* Register Button */}
-                    <button
-                        type="submit"
-                        className={styles.registerButton}
-                    >
-                        Create Account
-                    </button>
-                </form>
+          {/* Confirm password input field */}
+          <PasswordInput
+            id="confirm-password"
+            label="Confirm Password"
+            placeholder="Confirm your password"
+            icon={Lock}
+            value={confirmPassword}
+            onChange={handleConfirmPasswordChange}
+          />
 
-                {/* Login Navigation */}
-                <p className={styles.loginText}>
-                    Already have an account?{" "}
-                    <Link href="/auth/login" className={styles.loginLink}>
-                        Log in
-                    </Link>
-                </p>
-            </section>
-        </main>
-    );
+          {/* Display validation or API errors */}
+          {formError && (
+            <p className={styles.formError} role="alert">
+              {formError}
+            </p>
+          )}
+
+          {/* Submit the registration form */}
+          <button
+            type="submit"
+            className={styles.registerButton}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Creating account..." : "Create Account"}
+          </button>
+        </form>
+
+        {/* Navigation to the login page */}
+        <p className={styles.loginText}>
+          Already have an account?{" "}
+          <Link href="/auth/login" className={styles.loginLink}>
+            Log in
+          </Link>
+        </p>
+      </section>
+    </main>
+  );
 };
 
 export default Register;

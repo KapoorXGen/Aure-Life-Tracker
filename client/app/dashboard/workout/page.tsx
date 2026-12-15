@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   BedDouble,
@@ -43,6 +43,7 @@ interface DashboardResponse {
 interface OverviewResponse {
   success: boolean;
   message?: string;
+  period: Period;
   summary: {
     completed: number;
     totalScheduled: number;
@@ -86,41 +87,42 @@ const WorkoutPage = () => {
   >(null);
   const [period, setPeriod] = useState<Period>("weekly");
   const [isLoading, setIsLoading] = useState(true);
+  const [isOverviewLoading, setIsOverviewLoading] = useState(true);
   const [savingExerciseIds, setSavingExerciseIds] = useState<Set<string>>(
     new Set(),
   );
+  const savingCompletionRef = useRef(false);
+  const [overviewRevision, setOverviewRevision] = useState(0);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const fetchDashboard = useCallback(async () => {
+  const fetchDashboard = useCallback(async (signal?: AbortSignal) => {
     const response = await fetch(
       `${API_BASE_URL}/workouts?date=${today}&timezoneOffset=${timezoneOffset}`,
-      { credentials: "include" },
+      { credentials: "include", signal },
     );
     const data: DashboardResponse = await response.json();
     if (!response.ok || !data.success) {
       throw new Error(data.message || "Unable to load workouts.");
     }
-    setDashboard(data);
+    return data;
   }, [today, timezoneOffset]);
 
-  const fetchOverview = useCallback(async () => {
+  const fetchOverview = useCallback(async (signal?: AbortSignal) => {
     const response = await fetch(
       `${API_BASE_URL}/workouts/overview?period=${period}&date=${today}&timezoneOffset=${timezoneOffset}`,
-      { credentials: "include" },
+      { credentials: "include", signal },
     );
     const data: OverviewResponse = await response.json();
     if (!response.ok || !data.success) {
       throw new Error(data.message || "Unable to load workout overview.");
     }
-    setOverview(data);
     if (period === "weekly") {
-      setWeekSummary(data.summary);
-      return;
+      return { overview: data, weekSummary: data.summary };
     }
 
     const weeklyResponse = await fetch(
       `${API_BASE_URL}/workouts/overview?period=weekly&date=${today}&timezoneOffset=${timezoneOffset}`,
-      { credentials: "include" },
+      { credentials: "include", signal },
     );
     const weeklyData: OverviewResponse = await weeklyResponse.json();
     if (!weeklyResponse.ok || !weeklyData.success) {
@@ -128,22 +130,26 @@ const WorkoutPage = () => {
         weeklyData.message || "Unable to load this week's workout summary.",
       );
     }
-    setWeekSummary(weeklyData.summary);
+    return { overview: data, weekSummary: weeklyData.summary };
   }, [period, today, timezoneOffset]);
 
   useEffect(() => {
+    const controller = new AbortController();
     let isActive = true;
-    const load = async () => {
+
+    const loadDashboard = async () => {
+      setIsLoading(true);
       try {
         setErrorMessage("");
-        await Promise.all([fetchDashboard(), fetchOverview()]);
+        const data = await fetchDashboard(controller.signal);
+        if (isActive) setDashboard(data);
       } catch (error) {
-        if (isActive) {
+        if (isActive && !controller.signal.aborted) {
           setErrorMessage(
             reportApiFailure(
-              "Loading workouts failed",
+              "Loading workout plan failed",
               error,
-              "Unable to load workout data. Please try again.",
+              "Unable to load your workout plan. Please try again.",
             ),
           );
         }
@@ -151,16 +157,79 @@ const WorkoutPage = () => {
         if (isActive) setIsLoading(false);
       }
     };
-    void load();
+
+    void loadDashboard();
     return () => {
       isActive = false;
+      controller.abort();
     };
-  }, [fetchDashboard, fetchOverview]);
+  }, [fetchDashboard]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let isActive = true;
+
+    const loadOverview = async () => {
+      setIsOverviewLoading(true);
+      try {
+        const data = await fetchOverview(controller.signal);
+        if (isActive && !controller.signal.aborted) {
+          setOverview(data.overview);
+          setWeekSummary(data.weekSummary);
+        }
+      } catch (error) {
+        if (isActive) {
+          setErrorMessage(
+            reportApiFailure(
+              "Loading workout overview failed",
+              error,
+              "Unable to load workout progress. Please try again.",
+            ),
+          );
+        }
+      } finally {
+        if (isActive) setIsOverviewLoading(false);
+      }
+    };
+
+    void loadOverview();
+    return () => {
+      isActive = false;
+      controller.abort();
+    };
+  }, [fetchOverview, overviewRevision]);
 
   const toggleExerciseCompletion = async (
     exerciseKey: string,
     completed: boolean,
   ) => {
+    if (savingCompletionRef.current || !dashboard?.today) return;
+
+    savingCompletionRef.current = true;
+    const previousDay = dashboard.today;
+    const completedExerciseIds = new Set(
+      previousDay.completedExerciseIds ?? [],
+    );
+    if (completed) completedExerciseIds.add(exerciseKey);
+    else completedExerciseIds.delete(exerciseKey);
+
+    const exercises = dashboard.plan?.exercises ?? [];
+    const optimisticDay: WorkoutDay = {
+      ...previousDay,
+      completedExerciseIds: [...completedExerciseIds],
+      status:
+        exercises.length > 0 &&
+        exercises.every((exercise) =>
+          completedExerciseIds.has(exercise.exerciseKey),
+        )
+          ? "completed"
+          : "scheduled",
+    };
+
+    setDashboard((current) =>
+      current ? { ...current, today: optimisticDay } : current,
+    );
+
     try {
       setSavingExerciseIds((previous) => new Set(previous).add(exerciseKey));
       setErrorMessage("");
@@ -175,16 +244,22 @@ const WorkoutPage = () => {
           completed,
         }),
       });
-      const data: { success: boolean; message?: string; day: WorkoutDay } =
-        await response.json();
-      if (!response.ok || !data.success) {
+      const data: {
+        success: boolean;
+        message?: string;
+        day?: WorkoutDay;
+      } = await response.json();
+      if (!response.ok || !data.success || !data.day) {
         throw new Error(data.message || "Unable to update workout.");
       }
       setDashboard((current) =>
-        current ? { ...current, today: data.day } : current,
+        current ? { ...current, today: data.day! } : current,
       );
-      await fetchOverview();
+      setOverviewRevision((revision) => revision + 1);
     } catch (error) {
+      setDashboard((current) =>
+        current ? { ...current, today: previousDay } : current,
+      );
       setErrorMessage(
         reportApiFailure(
           "Updating workout completion failed",
@@ -193,6 +268,7 @@ const WorkoutPage = () => {
         ),
       );
     } finally {
+      savingCompletionRef.current = false;
       setSavingExerciseIds((previous) => {
         const next = new Set(previous);
         next.delete(exerciseKey);
@@ -202,6 +278,8 @@ const WorkoutPage = () => {
   };
 
   const plan = dashboard?.plan ?? null;
+  const activeOverview =
+    overview?.period === period ? overview : null;
   const exercises = plan?.exercises ?? [];
   const completedExerciseIds = new Set(
     dashboard?.today?.completedExerciseIds ?? [],
@@ -359,11 +437,12 @@ const WorkoutPage = () => {
                       <label
                         key={exercise.exerciseKey}
                         className={`${styles.exerciseRow} ${checked ? styles.exerciseCompleted : ""}`}
+                        aria-busy={savingExerciseIds.has(exercise.exerciseKey)}
                       >
                         <input
                           type="checkbox"
                           checked={checked}
-                          disabled={savingExerciseIds.has(exercise.exerciseKey)}
+                          disabled={savingExerciseIds.size > 0}
                           onChange={(event) =>
                             void toggleExerciseCompletion(
                               exercise.exerciseKey,
@@ -402,8 +481,14 @@ const WorkoutPage = () => {
               <div
                 className={styles.chart}
                 aria-label={`${period} workout completion`}
+                aria-busy={isOverviewLoading}
               >
-                {(overview?.bars ?? []).map((bar) => (
+                {isOverviewLoading && !activeOverview ? (
+                  <p className={styles.chartEmpty} role="status">
+                    Loading workout overview...
+                  </p>
+                ) : activeOverview?.bars.length ? (
+                  activeOverview.bars.map((bar) => (
                   <div className={styles.chartDay} key={bar.date}>
                     <strong
                       className={
@@ -427,12 +512,12 @@ const WorkoutPage = () => {
                     </div>
                     <span>{bar.label}</span>
                   </div>
-                ))}
-                {!overview?.bars.length && (
+                  ))
+                ) : !activeOverview?.bars.length ? (
                   <p className={styles.chartEmpty}>
                     Your scheduled workout days will appear here.
                   </p>
-                )}
+                ) : null}
               </div>
             </article>
 

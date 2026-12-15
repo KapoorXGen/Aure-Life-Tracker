@@ -13,12 +13,16 @@ interface AddTaskModalProps {
   onClose: () => void;
   onSubmit: (task: TaskFormData) => void;
   initialTask?: TaskFormData | null;
+  isSaving?: boolean;
+  errorMessage?: string;
 }
 
 const AddTaskModal = ({
   onClose,
   onSubmit,
   initialTask = null,
+  isSaving = false,
+  errorMessage = "",
 }: AddTaskModalProps) => {
   const [title, setTitle] = useState(initialTask?.title ?? "");
   const [category, setCategory] = useState(initialTask?.category ?? "");
@@ -89,7 +93,12 @@ const AddTaskModal = ({
         <div className={styles.modalHeader}>
           <h2>{initialTask ? "Edit Task" : "Add New Task"}</h2>
 
-          <button type="button" onClick={onClose} aria-label="Close modal">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close modal"
+            disabled={isSaving}
+          >
             ×
           </button>
         </div>
@@ -106,6 +115,7 @@ const AddTaskModal = ({
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               required
+              disabled={isSaving}
             />
           </div>
 
@@ -120,6 +130,7 @@ const AddTaskModal = ({
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
                 required
+                disabled={isSaving}
               >
                 <option value="">Select category</option>
                 <option value="Work">Work</option>
@@ -143,6 +154,7 @@ const AddTaskModal = ({
                 value={priority}
                 onChange={(event) => handlePriorityChange(event.target.value)}
                 required
+                disabled={isSaving}
               />
             </div>
           </div>
@@ -161,6 +173,7 @@ const AddTaskModal = ({
                     event.target.value as "Once" | "Daily" | "Custom",
                   )
                 }
+                disabled={isSaving}
               >
                 <option value="Once">Once</option>
                 <option value="Daily">Daily</option>
@@ -178,19 +191,30 @@ const AddTaskModal = ({
                   value={dueDate}
                   onChange={(event) => handleDueDateChange(event.target.value)}
                   required={repeat === "Custom"}
+                  disabled={isSaving}
                 />
               </div>
             )}
           </div>
 
+          {errorMessage && (
+            <p role="alert" className={styles.errorMessage}>
+              {errorMessage}
+            </p>
+          )}
+
           {/* Modal Actions */}
           <div className={styles.modalActions}>
-            <button type="button" onClick={onClose}>
+            <button type="button" onClick={onClose} disabled={isSaving}>
               Cancel
             </button>
 
-            <button type="submit">
-              {initialTask ? "Save Changes" : "Add Task"}
+            <button type="submit" disabled={isSaving}>
+              {isSaving
+                ? "Saving..."
+                : initialTask
+                  ? "Save Changes"
+                  : "Add Task"}
             </button>
           </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -201,6 +201,7 @@ const ProfilePage = () => {
   const [logoutError, setLogoutError] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const savingProfileRef = useRef(false);
   const [profileError, setProfileError] = useState("");
   const [monthlySuccessRate, setMonthlySuccessRate] =
     useState<MonthlySuccessRate | null>(null);
@@ -220,6 +221,7 @@ const ProfilePage = () => {
 
   useEffect(() => {
     if (!currentUser?.id) return;
+    const controller = new AbortController();
     let isActive = true;
 
     const loadMonthlySuccessRate = async () => {
@@ -234,6 +236,7 @@ const ProfilePage = () => {
         const getData = async <T extends ApiResponse>(path: string) => {
           const response = await fetch(`${API_BASE_URL}${path}`, {
             credentials: "include",
+            signal: controller.signal,
           });
           const data: T = await response.json();
           if (!response.ok || !data.success) {
@@ -296,7 +299,7 @@ const ProfilePage = () => {
           { month: "long", year: "numeric" },
         );
 
-        if (isActive) {
+        if (isActive && !controller.signal.aborted) {
           setMonthlySuccessRate({
             ...totals,
             percentage,
@@ -321,6 +324,7 @@ const ProfilePage = () => {
     void loadMonthlySuccessRate();
     return () => {
       isActive = false;
+      controller.abort();
     };
   }, [currentUser?.id]);
 
@@ -368,6 +372,18 @@ const ProfilePage = () => {
 
   const handleSaveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (savingProfileRef.current || !currentUser || !userContext) return;
+
+    savingProfileRef.current = true;
+    const previousUser = currentUser;
+    const optimisticUser: CurrentUser = {
+      ...currentUser,
+      title: editTitle,
+      bio: editBio,
+      dateOfBirth: editDateOfBirth,
+    };
+    userContext.updateUser(optimisticUser);
+    setIsEditing(false);
     setIsSavingProfile(true);
     setProfileError("");
 
@@ -385,10 +401,13 @@ const ProfilePage = () => {
         }),
       });
 
-      const data: { message?: string; user?: CurrentUser } =
-        await response.json();
+      const data: {
+        success?: boolean;
+        message?: string;
+        user?: CurrentUser;
+      } = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || data.success !== true) {
         throw new Error(data.message || "Unable to save profile changes.");
       }
 
@@ -397,8 +416,9 @@ const ProfilePage = () => {
       }
 
       userContext.updateUser(data.user);
-      setIsEditing(false);
     } catch (error) {
+      userContext.updateUser(previousUser);
+      setIsEditing(true);
       setProfileError(
         reportApiFailure(
           "Profile update failed",
@@ -407,6 +427,7 @@ const ProfilePage = () => {
         ),
       );
     } finally {
+      savingProfileRef.current = false;
       setIsSavingProfile(false);
     }
   };
@@ -417,6 +438,11 @@ const ProfilePage = () => {
         {logoutError && (
           <p className={styles.logoutError} role="alert">
             {logoutError}
+          </p>
+        )}
+        {isSavingProfile && (
+          <p role="status" aria-live="polite">
+            Saving profile changes...
           </p>
         )}
         <button
@@ -521,6 +547,7 @@ const ProfilePage = () => {
               type="button"
               className={styles.editButton}
               onClick={openProfileEditor}
+              disabled={isSavingProfile}
             >
               <Pencil aria-hidden="true" />
               <span>Edit Profile</span>

@@ -1,5 +1,27 @@
 import mongoose, { Schema } from "mongoose";
 
+const nutritionGoalValuesSchema = new Schema(
+  {
+    calories: { type: Number, min: 1, max: 15000, required: true },
+    proteinG: { type: Number, min: 0, max: 1000, required: true },
+    carbsG: { type: Number, min: 0, max: 1000, required: true },
+    fatG: { type: Number, min: 0, max: 1000, required: true },
+  },
+  { _id: false },
+);
+
+const datedNutritionGoalsSchema = new Schema(
+  {
+    effectiveFrom: {
+      type: String,
+      required: true,
+      match: /^\d{4}-\d{2}-\d{2}$/,
+    },
+    goals: { type: nutritionGoalValuesSchema, required: true },
+  },
+  { _id: false },
+);
+
 const nutritionProfileSchema = new Schema(
   {
     userId: {
@@ -38,6 +60,10 @@ const nutritionProfileSchema = new Schema(
       type: Number,
       min: 0,
       max: 1000,
+    },
+    goalHistory: {
+      type: [datedNutritionGoalsSchema],
+      default: [],
     },
   },
   { timestamps: true },

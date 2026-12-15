@@ -1,3 +1,4 @@
+/* Main page layout */
 .page {
   width: 100%;
   max-width: 1100px;
@@ -6,6 +7,7 @@
   color: #111;
 }
 
+/* Navigation back to the nutrition dashboard */
 .backLink {
   display: inline-flex;
   align-items: center;
@@ -16,16 +18,19 @@
   text-decoration: none;
 }
 
+/* Back link hover state */
 .backLink:hover {
   color: #000;
 }
 
+/* Keyboard focus states */
 .backLink:focus-visible,
 .errorMessage a:focus-visible {
   outline: 2px solid #555;
   outline-offset: 4px;
 }
 
+/* Page heading layout */
 .header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -38,6 +43,7 @@
   min-width: 0;
 }
 
+/* Small heading above the page description */
 .eyebrow {
   color: #777;
   font-size: 12px;
@@ -45,6 +51,7 @@
   letter-spacing: 0.06em;
 }
 
+/* Selected date or date range */
 .header h1 {
   position: fixed;
   top: 24px;
@@ -64,12 +71,14 @@
   white-space: nowrap;
 }
 
+/* Page description */
 .headerInfo p {
   margin: 6px 0 0;
   color: #666;
   font-size: 15px;
 }
 
+/* Nutrition period summary */
 .summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -77,6 +86,7 @@
   margin-bottom: 24px;
 }
 
+/* Shared card styles */
 .summaryCard,
 .dayCard {
   border: 1px solid #dedede;
@@ -84,6 +94,7 @@
   background: #fff;
 }
 
+/* Summary card layout */
 .summaryCard {
   min-width: 0;
   padding: 16px 18px;
@@ -101,11 +112,13 @@
   font-size: 22px;
 }
 
+/* Calendar section layout */
 .calendarSection {
   display: grid;
   gap: 14px;
 }
 
+/* Calendar heading */
 .calendarHeader {
   display: flex;
   justify-content: space-between;
@@ -124,6 +137,7 @@
   font-size: 13px;
 }
 
+/* Calendar grid layout */
 .calendarGrid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -134,6 +148,7 @@
   background: #fff;
 }
 
+/* Calendar weekday labels */
 .weekdayLabel {
   padding: 0 0 4px;
   color: #777;
@@ -142,11 +157,13 @@
   text-align: center;
 }
 
+/* Calendar spacing and date buttons */
 .calendarBlank,
 .calendarDay {
   min-height: 48px;
 }
 
+/* Calendar date button */
 .calendarDay {
   position: relative;
   display: grid;
@@ -164,23 +181,27 @@
     color 160ms ease;
 }
 
+/* Calendar date hover state */
 .calendarDay:hover {
   border-color: #171717;
   background: #171717;
   color: #fff;
 }
 
+/* Calendar date keyboard focus */
 .calendarDay:focus-visible {
   outline: 2px solid #555;
   outline-offset: 2px;
 }
 
+/* Selected calendar date */
 .calendarDaySelected {
   border-color: #171717;
   background: #171717;
   color: #fff;
 }
 
+/* Indicator for dates containing meal entries */
 .calendarDayHasMeals::after {
   position: absolute;
   bottom: 6px;
@@ -191,14 +212,17 @@
   content: "";
 }
 
+/* Calendar instruction text */
 .calendarHint {
   margin: 0;
 }
 
+/* Selected day's nutrition card */
 .dayCard {
   padding: 20px 22px;
 }
 
+/* Selected day heading */
 .dayHeader {
   display: flex;
   justify-content: space-between;
@@ -217,6 +241,7 @@
   font-weight: 700;
 }
 
+/* Supporting labels */
 .dayHeader span,
 .dayMetrics span,
 .mealInfo span,
@@ -225,6 +250,7 @@
   font-size: 12px;
 }
 
+/* Daily nutrition metrics */
 .dayMetrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -244,10 +270,12 @@
   font-size: 15px;
 }
 
+/* List of recorded meals */
 .mealList {
   display: grid;
 }
 
+/* Individual meal row */
 .mealRow {
   min-width: 0;
   display: grid;
@@ -262,6 +290,7 @@
   color: #444;
 }
 
+/* Meal name and nutritional information */
 .mealInfo {
   display: grid;
   gap: 4px;
@@ -274,6 +303,7 @@
   white-space: nowrap;
 }
 
+/* Meal calories and recorded time */
 .mealAmount {
   display: grid;
   gap: 4px;
@@ -285,6 +315,7 @@
   font-size: 13px;
 }
 
+/* Empty state and loading messages */
 .emptyDay,
 .message {
   margin: 0;
@@ -292,6 +323,7 @@
   font-size: 13px;
 }
 
+/* API error message */
 .errorMessage {
   display: flex;
   justify-content: space-between;
@@ -314,6 +346,7 @@
   font-weight: 650;
 }
 
+/* Mobile and tablet layout */
 @media (max-width: 700px) {
   .page {
     padding: 22px 15px 35px;

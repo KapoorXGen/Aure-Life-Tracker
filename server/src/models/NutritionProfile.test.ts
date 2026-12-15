@@ -47,3 +47,30 @@ test("custom nutrition profiles accept valid goals and reject zero calories", as
     return true;
   });
 });
+
+test("nutrition profiles retain date-effective goal snapshots", async () => {
+  const profile = new NutritionProfile({
+    userId: new mongoose.Types.ObjectId(),
+    currentWeightKg: null,
+    goalsMode: "custom",
+    caloriesGoal: 6000,
+    proteinGoalG: 120,
+    carbsGoalG: 300,
+    fatGoalG: 70,
+    goalHistory: [
+      {
+        effectiveFrom: "2026-01-01",
+        goals: {
+          calories: 5000,
+          proteinG: 100,
+          carbsG: 250,
+          fatG: 60,
+        },
+      },
+    ],
+  });
+
+  await assert.doesNotReject(profile.validate());
+  assert.equal(profile.goalHistory[0].effectiveFrom, "2026-01-01");
+  assert.equal(profile.goalHistory[0].goals.calories, 5000);
+});
