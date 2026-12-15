@@ -261,6 +261,45 @@ export const parseStudiesState = (value: string): StudiesState => {
   return parsed;
 };
 
+export const mergeStudiesStates = (
+  current: StudiesState,
+  legacy: StudiesState,
+): StudiesState => {
+  const plansById = new Map(legacy.plans.map((plan) => [plan.id, plan]));
+  for (const plan of current.plans) {
+    plansById.set(plan.id, plan);
+  }
+
+  const plans = [...plansById.values()];
+  const activePlans = plans
+    .filter((plan) => plan.status === "active")
+    .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+  const activePlanId = activePlans[0]?.id;
+  const normalizedPlans = plans.map((plan) =>
+    plan.status === "active" && plan.id !== activePlanId
+      ? { ...plan, status: "replaced" as const }
+      : plan,
+  );
+
+  const recordsByKey = new Map(
+    legacy.records.map((record) => [
+      `${record.planId}:${record.taskId}:${record.date}`,
+      record,
+    ]),
+  );
+  for (const record of current.records) {
+    recordsByKey.set(
+      `${record.planId}:${record.taskId}:${record.date}`,
+      record,
+    );
+  }
+
+  return {
+    plans: normalizedPlans,
+    records: [...recordsByKey.values()],
+  };
+};
+
 const isObject = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
 

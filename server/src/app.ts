@@ -8,6 +8,7 @@ import sessionConfig from "./config/session.js";
 import waterRoutes from "./routes/water.routes.js";
 import nutritionRoutes from "./routes/nutrition.routes.js";
 import workoutRoutes from "./routes/workout.routes.js";
+import studiesRoutes from "./routes/studies.routes.js";
 
 const app = express();
 let dbConnection: Promise<void> | null = null;
@@ -39,7 +40,7 @@ app.use(
   }),
 );
 
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/api/health", (_req, res) => {
@@ -70,5 +71,6 @@ app.use("/api/todos", todoRoutes);
 app.use("/api/water", waterRoutes);
 app.use("/api/nutrition", nutritionRoutes);
 app.use("/api/workouts", workoutRoutes);
+app.use("/api/studies", studiesRoutes);
 
 export default app;

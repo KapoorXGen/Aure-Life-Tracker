@@ -19,6 +19,10 @@ import {
 
 import DashboardDate from "@/components/dashboard/DashboardDate";
 import { useCurrentUser } from "@/components/dashboard/CurrentUserContext";
+import {
+  loadStudiesState,
+  saveStudiesState,
+} from "@/components/studies/api";
 import StudiesEditorModal, {
   type StudyPlanDraft,
 } from "@/components/studies/StudiesEditorModal";
@@ -49,7 +53,6 @@ import {
   taskTargetLabel,
   unitLabel,
   updateRecordProgress,
-  parseStudiesState,
 } from "@/components/studies/utils";
 import styles from "./page.module.css";
 
@@ -81,7 +84,7 @@ const StudiesPage = () => {
   const today = localDate();
   const storageKey = `${STUDIES_STORAGE_KEY_PREFIX}:${user?.id ?? "unavailable"}`;
   const [data, setData] = useState<StudiesState>(emptyStudiesState);
-  const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
   const [canPersist, setCanPersist] = useState(false);
   const [storageError, setStorageError] = useState("");
   const [notice, setNotice] = useState("");
@@ -99,42 +102,66 @@ const StudiesPage = () => {
 
   useEffect(() => {
     if (!user?.id) return;
-    const timer = window.setTimeout(() => {
-      try {
-        const saved = window.localStorage.getItem(storageKey);
-        setData(saved === null ? emptyStudiesState() : parseStudiesState(saved));
+    let isActive = true;
+
+    void loadStudiesState(user.id)
+      .then((studies) => {
+        if (!isActive) return;
+        setData(studies);
         setCanPersist(true);
         setStorageError("");
-      } catch (error) {
-        setData(emptyStudiesState());
+      })
+      .catch((error: unknown) => {
+        if (!isActive) return;
         setCanPersist(false);
         setStorageError(
           error instanceof Error
-            ? error.message
-            : "Unable to read saved Studies data.",
+            ? `Unable to load saved study plans: ${error.message}`
+            : "Unable to load saved study plans.",
         );
-      } finally {
-        setLoadedStorageKey(storageKey);
-      }
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [storageKey, user?.id]);
+      })
+      .finally(() => {
+        if (isActive) setLoadedUserId(user.id);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [user?.id]);
 
   useEffect(() => {
-    if (!canPersist || loadedStorageKey !== storageKey) return;
-    const timer = window.setTimeout(() => {
-      try {
-        window.localStorage.setItem(storageKey, JSON.stringify(data));
-      } catch (error) {
-        setStorageError(
-          error instanceof Error
-            ? `Unable to save Studies data: ${error.message}`
-            : "Unable to save Studies data.",
-        );
-      }
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [canPersist, data, loadedStorageKey, storageKey]);
+    if (!user?.id || !canPersist || loadedUserId !== user.id) return;
+    const snapshot = JSON.stringify(data);
+    try {
+      window.localStorage.setItem(storageKey, snapshot);
+    } catch (error) {
+      console.error("Saving the local Studies backup failed:", error);
+    }
+
+    let isActive = true;
+    void saveStudiesState(user.id, data)
+      .then(() => {
+        if (isActive) setStorageError("");
+      })
+      .catch((error: unknown) => {
+        try {
+          window.localStorage.setItem(storageKey, snapshot);
+        } catch (backupError) {
+          console.error("Saving the local Studies backup failed:", backupError);
+        }
+        if (isActive) {
+          setStorageError(
+            error instanceof Error
+              ? `Unable to sync study plans: ${error.message}`
+              : "Unable to sync study plans. Your local backup was retained.",
+          );
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [canPersist, data, loadedUserId, storageKey, user?.id]);
 
   const activePlan = data.plans.find((plan) => plan.status === "active") ?? null;
   const planPercent = activePlan
@@ -426,11 +453,22 @@ const StudiesPage = () => {
           ?.tasks.find((task) => task.id === editor.taskId)
       : undefined;
 
-  if (!user?.id || loadedStorageKey !== storageKey) {
+  if (!user?.id || loadedUserId !== user.id) {
     return (
       <main className={`${styles.studiesPage} aurePage`}>
         <DashboardDate date={today} />
         <div className={styles.loadingPanel}>Loading your study plans...</div>
+      </main>
+    );
+  }
+
+  if (!canPersist) {
+    return (
+      <main className={`${styles.studiesPage} aurePage`}>
+        <DashboardDate date={today} />
+        <p role="alert" className={styles.errorMessage}>
+          {storageError || "Unable to sync study plans. Please refresh to retry."}
+        </p>
       </main>
     );
   }

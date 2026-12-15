@@ -21,4 +21,6 @@ Deploy the client and API as two separate Vercel projects from this repository:
 - `API_SERVER_ORIGIN`: Required in the client Vercel project. Set it to the server project's origin, without a path (for example, `https://your-server.vercel.app`).
 - `NEXT_PUBLIC_API_URL`: Optional for local development; defaults to `http://localhost:5000/api`. Production builds use the same-origin `/api` proxy instead.
 
+Study plans and progress are stored per account in MongoDB and shared between local and deployed clients. Existing browser-saved Studies data is merged into the account the next time the Studies page loads.
+
 For local development, run the API from `server` with `npm run dev` and the client from `client` with `npm run dev`. Copy `server/.env.example` to `server/.env`; never commit populated environment files.

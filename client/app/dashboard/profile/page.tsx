@@ -23,12 +23,8 @@ import {
   getUserInitials,
   useCurrentUserContext,
 } from "@/components/dashboard/CurrentUserContext";
-import {
-  STUDIES_STORAGE_KEY_PREFIX,
-  emptyStudiesState,
-  parseStudiesState,
-  recordRatio,
-} from "@/components/studies/utils";
+import { loadStudiesState } from "@/components/studies/api";
+import { recordRatio } from "@/components/studies/utils";
 import type {
   StudiesState,
   StudyDailyRecord,
@@ -245,7 +241,7 @@ const ProfilePage = () => {
           return data;
         };
 
-        const [todoData, workoutData, waterData, nutritionData] =
+        const [todoData, workoutData, waterData, nutritionData, studies] =
           await Promise.all([
             getData<ApiResponse & { tasks: TodoTask[] }>("/todos"),
             getData<WorkoutOverview>(
@@ -257,6 +253,7 @@ const ProfilePage = () => {
             getData<NutritionOverview>(
               `/nutrition/overview?period=monthly&date=${today}`,
             ),
+            loadStudiesState(currentUser.id),
           ]);
 
         const totals = { completed: 0, total: 0 };
@@ -268,13 +265,6 @@ const ProfilePage = () => {
           }
         }
 
-        const savedStudies = window.localStorage.getItem(
-          `${STUDIES_STORAGE_KEY_PREFIX}:${currentUser.id}`,
-        );
-        const studies =
-          savedStudies === null
-            ? emptyStudiesState()
-            : parseStudiesState(savedStudies);
         addStudyCompletion(studies, monthStart, today, totals);
 
         for (const day of waterData.bars) {

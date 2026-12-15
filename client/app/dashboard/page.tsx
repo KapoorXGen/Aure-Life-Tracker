@@ -17,12 +17,9 @@ import {
 import API_BASE_URL from "@/lib/api";
 import { useCurrentUser } from "@/components/dashboard/CurrentUserContext";
 import DashboardDate from "@/components/dashboard/DashboardDate";
-import {
-  STUDIES_STORAGE_KEY_PREFIX,
-  localDate,
-  parseStudiesState,
-} from "@/components/studies/utils";
-import type { StudyDailyRecord, StudiesState } from "@/components/studies/types";
+import { loadStudiesState } from "@/components/studies/api";
+import { localDate } from "@/components/studies/utils";
+import type { StudyDailyRecord } from "@/components/studies/types";
 import styles from "./page.module.css";
 
 type ApiTask = {
@@ -62,21 +59,6 @@ const average = (values: number[]) =>
   values.length
     ? Math.round(values.reduce((total, value) => total + value, 0) / values.length)
     : 0;
-
-const loadStudiesState = (userId?: string): StudiesState => {
-  if (!userId) return { plans: [], records: [] };
-
-  const saved = window.localStorage.getItem(
-    `${STUDIES_STORAGE_KEY_PREFIX}:${userId}`,
-  );
-  if (!saved) return { plans: [], records: [] };
-
-  try {
-    return parseStudiesState(saved);
-  } catch {
-    return { plans: [], records: [] };
-  }
-};
 
 const addDays = (date: string, count: number) => {
   const value = new Date(`${date}T00:00:00`);
@@ -187,11 +169,8 @@ export default function Dashboard() {
       setLoading(true);
       setError("");
       try {
-        const [
-          waterData,
-          nutritionData,
-          workoutData,
-        ] = await Promise.all([
+        const [waterData, nutritionData, workoutData, studies] =
+          await Promise.all([
           getData<{ percentage?: number }>(`/water?date=${today}`),
           getData<{
             profile?: { goals?: { calories?: number } | null };
@@ -213,11 +192,10 @@ export default function Dashboard() {
           }>(
             `/workouts?date=${today}&timezoneOffset=${timezoneOffset}`,
           ),
+          loadStudiesState(user?.id),
         ]);
 
         if (!active) return;
-
-        const studies = loadStudiesState(user?.id);
 
         const activeStudyPlan =
           studies.plans.find(
@@ -285,7 +263,8 @@ export default function Dashboard() {
     const loadWeeklyData = async () => {
       setWeeklyLoading(true);
       try {
-        const [waterData, nutritionData, workoutData] = await Promise.all([
+        const [waterData, nutritionData, workoutData, studies] =
+          await Promise.all([
           getData<{ bars?: OverviewBar[] }>(
             `/water/overview?period=weekly&date=${today}`,
           ),
@@ -301,10 +280,10 @@ export default function Dashboard() {
           }>(
             `/workouts/overview?period=weekly&date=${today}&timezoneOffset=${timezoneOffset}`,
           ),
+          loadStudiesState(user?.id),
         ]);
         if (!active) return;
 
-        const studies = loadStudiesState(user?.id);
         const activeStudyPlan =
           studies.plans.find(
             (plan) =>
@@ -367,17 +346,17 @@ export default function Dashboard() {
     const loadYearlyData = async () => {
       setYearlyLoading(true);
       try {
-        const [waterData, nutritionData] = await Promise.all([
+        const [waterData, nutritionData, studies] = await Promise.all([
           getData<{ bars?: OverviewBar[] }>(
             `/water/overview?period=yearly&date=${today}`,
           ),
           getData<{ bars?: OverviewBar[] }>(
             `/nutrition/overview?period=yearly&date=${today}`,
           ),
+          loadStudiesState(user?.id),
         ]);
         if (!active) return;
 
-        const studies = loadStudiesState(user?.id);
         const waterBars = waterData.bars ?? [];
         const nutritionBars = nutritionData.bars ?? [];
         const monthNames = [
@@ -469,9 +448,10 @@ export default function Dashboard() {
             { credentials: "include" },
           ),
         ]);
-      const [waterHistory, nutritionDashboard] = await Promise.all([
+      const [waterHistory, nutritionDashboard, studies] = await Promise.all([
         waterHistoryResponse.json(),
         nutritionDashboardResponse.json(),
+        loadStudiesState(user?.id),
       ]);
 
       const waterDay = waterHistory.days?.[0];
@@ -488,26 +468,16 @@ export default function Dashboard() {
         names.add("Nutrient Intake Goal");
       }
 
-      const savedStudies = user?.id
-        ? window.localStorage.getItem(`${STUDIES_STORAGE_KEY_PREFIX}:${user.id}`)
-        : null;
-      if (savedStudies) {
-        try {
-          const studies = parseStudiesState(savedStudies);
-          studies.records
-            .filter(
-              (record: StudyDailyRecord) =>
-                record.date === date && record.status === "completed",
-            )
-            .forEach((record) => {
-              const plan = studies.plans.find((item) => item.id === record.planId);
-              const task = plan?.tasks.find((item) => item.id === record.taskId);
-              if (task) names.add(task.name);
-            });
-        } catch {
-          // A malformed local Studies record should not block the dashboard popup.
-        }
-      }
+      studies.records
+        .filter(
+          (record: StudyDailyRecord) =>
+            record.date === date && record.status === "completed",
+        )
+        .forEach((record) => {
+          const plan = studies.plans.find((item) => item.id === record.planId);
+          const task = plan?.tasks.find((item) => item.id === record.taskId);
+          if (task) names.add(task.name);
+        });
 
       setCompletedTaskNames(Array.from(names));
     } catch {

@@ -28,11 +28,8 @@ import AddTaskModal, {
   type TaskFormData,
 } from "../../../components/ui/AddTaskModal";
 import { useCurrentUser } from "@/components/dashboard/CurrentUserContext";
-import {
-  STUDIES_STORAGE_KEY_PREFIX,
-  parseStudiesState,
-  taskTargetLabel,
-} from "@/components/studies/utils";
+import { loadStudiesState } from "@/components/studies/api";
+import { taskTargetLabel } from "@/components/studies/utils";
 import type { StudyDailyRecord } from "@/components/studies/types";
 
 interface Task {
@@ -213,45 +210,40 @@ const TodoPage = () => {
 
       try {
         if (user?.id) {
-          const savedStudies = window.localStorage.getItem(
-            `${STUDIES_STORAGE_KEY_PREFIX}:${user.id}`,
+          const studies = await loadStudiesState(user.id);
+          const activePlan = studies.plans.find(
+            (plan) => plan.status === "active" && plan.endDate >= today,
           );
-          if (savedStudies) {
-            const studies = parseStudiesState(savedStudies);
-            const activePlan = studies.plans.find(
-              (plan) => plan.status === "active" && plan.endDate >= today,
+
+          if (activePlan) {
+            const isFuturePlan = activePlan.startDate > today;
+            moduleTasks.push(
+              ...activePlan.tasks.map((task): Task => {
+                const record = studies.records.find(
+                  (item: StudyDailyRecord) =>
+                    item.planId === activePlan.id &&
+                    item.taskId === task.id &&
+                    item.date === today,
+                );
+                const completed = Boolean(
+                  !isFuturePlan && record?.status === "completed",
+                );
+
+                return {
+                  id: `study:${activePlan.id}:${task.id}`,
+                  title: task.name,
+                  category: "Study",
+                  time: taskTargetLabel(task),
+                  priority: 2,
+                  icon: categoryIcons.Study,
+                  completed,
+                  completedDate: completed ? today : "",
+                  repeat: isFuturePlan ? "Once" : "Daily",
+                  dueDate: isFuturePlan ? activePlan.startDate : today,
+                  sourceType: "studies",
+                };
+              }),
             );
-
-            if (activePlan) {
-              const isFuturePlan = activePlan.startDate > today;
-              moduleTasks.push(
-                ...activePlan.tasks.map((task): Task => {
-                  const record = studies.records.find(
-                    (item: StudyDailyRecord) =>
-                      item.planId === activePlan.id &&
-                      item.taskId === task.id &&
-                      item.date === today,
-                  );
-                  const completed = Boolean(
-                    !isFuturePlan && record?.status === "completed",
-                  );
-
-                  return {
-                    id: `study:${activePlan.id}:${task.id}`,
-                    title: task.name,
-                    category: "Study",
-                    time: taskTargetLabel(task),
-                    priority: 2,
-                    icon: categoryIcons.Study,
-                    completed,
-                    completedDate: completed ? today : "",
-                    repeat: isFuturePlan ? "Once" : "Daily",
-                    dueDate: isFuturePlan ? activePlan.startDate : today,
-                    sourceType: "studies",
-                  };
-                }),
-              );
-            }
           }
         }
       } catch (error) {
