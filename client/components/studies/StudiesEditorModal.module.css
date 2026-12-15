@@ -159,6 +159,12 @@
   margin-bottom: 13px;
 }
 
+.addTaskFooter {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .addButton,
 .textButton {
   min-height: 34px;

@@ -326,16 +326,6 @@ const StudiesEditorModal = ({
                   </p>
                 )}
               </div>
-              {!isTaskEditor && (
-                <button
-                  type="button"
-                  className={styles.addButton}
-                  onClick={() => setTasks((current) => [...current, blankTask()])}
-                >
-                  <Plus aria-hidden="true" />
-                  Add task
-                </button>
-              )}
             </div>
 
             {tasks.length ? (
@@ -589,6 +579,19 @@ const StudiesEditorModal = ({
             ) : (
               <div className={styles.emptyTasks}>
                 Add at least one daily task to this plan.
+              </div>
+            )}
+
+            {!isTaskEditor && (
+              <div className={styles.addTaskFooter}>
+                <button
+                  type="button"
+                  className={styles.addButton}
+                  onClick={() => setTasks((current) => [...current, blankTask()])}
+                >
+                  <Plus aria-hidden="true" />
+                  Add task
+                </button>
               </div>
             )}
           </section>

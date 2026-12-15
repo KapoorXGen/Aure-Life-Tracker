@@ -42,6 +42,13 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Aure API server is running!",
+  });
+});
+
 app.use(async (_req, res, next) => {
   try {
     await ensureDBConnection();
@@ -63,12 +70,5 @@ app.use("/api/todos", todoRoutes);
 app.use("/api/water", waterRoutes);
 app.use("/api/nutrition", nutritionRoutes);
 app.use("/api/workouts", workoutRoutes);
-
-app.get("/api/health", (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Aure API server is running!",
-  });
-});
 
 export default app;

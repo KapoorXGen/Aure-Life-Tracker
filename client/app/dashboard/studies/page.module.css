@@ -210,6 +210,18 @@
   flex-direction: column;
 }
 
+@media (min-width: 641px) {
+  .taskList {
+    max-height: min(40svh, 360px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .taskList::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .taskRow {
   position: relative;
   min-width: 0;
@@ -1011,6 +1023,188 @@
   }
 }
 
+@media (min-width: 1181px) and (max-height: 850px) {
+  :root main.studiesPage {
+    min-height: calc(100svh - 72px);
+    gap: 8px;
+    padding: 0 26px 8px;
+  }
+
+  .pageHeader h1 {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+
+  .pageHeader p {
+    font-size: 13px;
+  }
+
+  .topGrid,
+  .bottomGrid {
+    gap: 10px;
+  }
+
+  .topGrid {
+    flex: 0 0 230px;
+    height: 230px;
+    min-height: 0;
+  }
+
+  .bottomGrid {
+    flex: 1;
+    min-height: 180px;
+    max-height: 240px;
+  }
+
+  .card {
+    padding: 12px 14px;
+    border-radius: 16px;
+  }
+
+  .card h2 {
+    font-size: 17px;
+  }
+
+  .todayOverview {
+    grid-template-columns: minmax(160px, 0.62fr) minmax(0, 2fr);
+    gap: 12px;
+  }
+
+  .todayOverview,
+  .insightsCard {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .tasksPanel {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .taskList {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .progressPanel {
+    padding-right: 12px;
+  }
+
+  .progressRing {
+    width: clamp(112px, 10vw, 138px);
+    margin-top: 8px;
+    padding: 7px;
+  }
+
+  .progressRingInner strong {
+    font-size: clamp(21px, 2vw, 29px);
+  }
+
+  .progressSummary {
+    margin-top: 5px;
+    font-size: 10px;
+  }
+
+  .taskList {
+    margin-top: 4px;
+  }
+
+  .taskRow {
+    grid-template-columns:
+      minmax(80px, 1.15fr)
+      minmax(56px, 1fr)
+      minmax(130px, auto)
+      auto
+      22px;
+    gap: 5px;
+    padding: 4px 0;
+  }
+
+  .taskInfo strong {
+    font-size: 11px;
+  }
+
+  .taskInfo span {
+    font-size: 9px;
+  }
+
+  .statusBadge {
+    min-height: 21px;
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+
+  .insightScore {
+    margin: 4px auto 6px;
+  }
+
+  .insightScore strong {
+    font-size: clamp(40px, 3vw, 48px);
+  }
+
+  .insightMetrics > div {
+    padding: 7px 3px 2px;
+  }
+
+  .currentPlanCard {
+    min-height: 78px;
+    grid-template-columns: minmax(150px, 1.3fr) repeat(3, minmax(110px, 1fr)) auto;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .currentPlanIdentity h2 {
+    font-size: 17px;
+  }
+
+  .currentPlanIdentity > span {
+    font-size: 12px;
+  }
+
+  .currentPlanIdentity .statusBadge {
+    font-size: 10px;
+  }
+
+  .currentPlanFact {
+    gap: 7px;
+    font-size: 11px;
+  }
+
+  .viewPlanButton {
+    min-height: 32px;
+    padding: 6px 12px;
+  }
+
+  .chartCard {
+    min-height: 0;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chartHeader {
+    margin-bottom: 4px;
+  }
+
+  .weeklyChart,
+  .yearlyChart {
+    min-height: 0;
+    height: auto;
+    flex: 1;
+  }
+
+  .chartTrack {
+    min-height: 0;
+    height: auto;
+    flex: 1;
+    max-height: 120px;
+  }
+}
+
 @media (max-width: 1180px) {
   .topGrid {
     grid-template-columns: minmax(0, 1fr);
@@ -1196,22 +1390,22 @@
 }
 
 @media (min-width: 1181px) and (max-height: 740px) {
-  .studiesPage {
-    gap: 9px;
-    padding-bottom: 0;
+  :root main.studiesPage {
+    gap: 7px;
+    padding-bottom: 4px;
   }
 
   .chartCard {
-    min-height: 200px;
+    min-height: 0;
   }
 
   .weeklyChart,
   .yearlyChart {
-    height: 98px;
+    height: auto;
   }
 
   .chartTrack {
-    height: 68px;
+    height: auto;
   }
 }
 
