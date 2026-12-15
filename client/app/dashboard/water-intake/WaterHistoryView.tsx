@@ -55,7 +55,7 @@ const formatTime = (date: string) =>
 const formatLitres = (amountMl: number) => `${(amountMl / 1000).toFixed(2)} L`;
 
 const clampPercentage = (percentage: number) =>
-  Math.min(110, Math.max(0, percentage));
+  Math.min(100, Math.max(0, percentage));
 
 const withHistoryMetrics = (
   day: WaterHistoryDay,

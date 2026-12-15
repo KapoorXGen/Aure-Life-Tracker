@@ -1,4 +1,4 @@
-export const MAX_WATER_DAILY_PERCENTAGE = 110;
+export const MAX_WATER_DAILY_PERCENTAGE = 100;
 
 export const getWaterDailyPercentage = (intakeMl: number, targetMl: number) => {
   if (targetMl <= 0) return 0;

@@ -90,7 +90,7 @@ const getLocalDate = () => {
 const formatLitres = (ml: number) => `${(ml / 1000).toFixed(2)} L`;
 
 const clampPercentage = (percentage: number) =>
-  Math.min(110, Math.max(0, percentage));
+  Math.min(100, Math.max(0, percentage));
 
 const formatTime = (date: string) =>
   new Date(date).toLocaleTimeString("en-IN", {
@@ -552,7 +552,7 @@ export default function WaterIntakePage() {
     [activeOverview],
   );
 
-  const chartMax = 110;
+  const chartMax = 100;
 
   const periodTitle = {
     weekly: "This Week Completion",
